@@ -11,12 +11,11 @@ DEFAULT_THRESHOLDS: Dict[str, float] = {
 }
 
 DEFAULT_LOW_LIQUIDITY_JPY: Dict[str, float] = {
-    "ETF": 300_000_000.0,
-    "PX": 100_000_000.0,
-    "TH": 100_000_000.0,
+    "ETF": 100_000_000.0,
+    "PX": 50_000_000.0,
+    "TH": 50_000_000.0,
     "BM": 1_000_000_000.0,
 }
-
 
 def resolve_low_liquidity_jpy(src: Optional[str]) -> float:
     key = (src or "").upper()
