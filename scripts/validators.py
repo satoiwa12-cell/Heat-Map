@@ -1,14 +1,26 @@
 from __future__ import annotations
 
 import math
-from typing import List, Optional, Tuple
+from typing import Dict, List, Optional, Tuple
 import pandas as pd
 
-DEFAULT_THRESHOLDS = {
+DEFAULT_THRESHOLDS: Dict[str, float] = {
     "ETF": 1.2,
     "PX": 1.5,
     "TH": 1.2,
 }
+
+DEFAULT_LOW_LIQUIDITY_JPY: Dict[str, float] = {
+    "ETF": 300_000_000.0,
+    "PX": 100_000_000.0,
+    "TH": 100_000_000.0,
+    "BM": 1_000_000_000.0,
+}
+
+
+def resolve_low_liquidity_jpy(src: Optional[str]) -> float:
+    key = (src or "").upper()
+    return DEFAULT_LOW_LIQUIDITY_JPY.get(key, 100_000_000.0)
 
 
 def is_valid_number(value: Optional[float]) -> bool:
