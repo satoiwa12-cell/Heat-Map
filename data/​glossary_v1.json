@@ -1,0 +1,133 @@
+{
+  "schema_version": "1.0.0",
+  "updated_at": "2026-12-24",
+  "layers": ["id", "label", "scope", "summary", "formula_or_rule", "how_to_read", "caveats"],
+  "entries": [
+    {
+      "id": "ret",
+      "label": "Ret（騰落率）",
+      "scope": ["COMMON"],
+      "summary": "選択期間（1D / 3D / 5D / 20D）における価格変化率。",
+      "formula_or_rule": "(当日終値 / N営業日前終値) - 1。バスケット化セクターは合成系列から算出。",
+      "how_to_read": "単体では地合い（ベータ）を含むため RS とセットで見る。Ret > 0 でも RS < 0 なら相対的に資金流出寄り。",
+      "caveats": "短期（1D/3D）で null が出る場合は直近営業日の欠損や休場・窓境界を確認する。"
+    },
+    {
+      "id": "rs",
+      "label": "RS（相対強度）",
+      "scope": ["COMMON"],
+      "summary": "基準ベンチマーク（BM）に対する超過騰落率。",
+      "formula_or_rule": "対象 Ret - BM_Ret（東証BMは 1306.T。米国SPDR枠は別BMを分離設定）。",
+      "how_to_read": "ヒートマップの主軸。5D と 20D で符号が一致していればトレンド持続性が高い。",
+      "caveats": "BM急落日の「下げ渋り」で大きくプラスに見えることがあるため、Ret と代金比を併用する。"
+    },
+    {
+      "id": "vol_ratio",
+      "label": "vol_ratio（代金比）",
+      "scope": ["COMMON"],
+      "summary": "直近20営業日平均（t-1 基準）に対する当日の売買代金倍率。",
+      "formula_or_rule": "当日売買代金 / 直近20営業日平均売買代金。",
+      "how_to_read": "1.0x が平時基準。th（1.2x / 1.5x）超えで RS が動くと実需伴う動き。0.5x 未満は商い薄で信頼度低下。",
+      "caveats": "現行契約では 1D/3D/5D/20D に同一の日次比率が入る。年末や祝日周辺は全体が 0.5x〜0.8x へ低下しやすい。"
+    },
+    {
+      "id": "corr",
+      "label": "corr（相関係数）",
+      "scope": ["JP", "US"],
+      "summary": "基準BMに対する連動度合いの目安（-1.0〜+1.0）。",
+      "formula_or_rule": "Band 配置（topInner / bottomInner / bottomOuter）と分類の基準値。",
+      "how_to_read": "0.80 以上は高連動、0.50 未満は独自材料・金利・為替要因が優位。マイナスは逆相関ヘッジ枠。",
+      "caveats": "分類設計用の固定メタ値を含む場合があり、短期の動的相関と一致しないことがある。"
+    },
+    {
+      "id": "buy",
+      "label": "BUY（流入シグナル）",
+      "scope": ["COMMON"],
+      "summary": "相対強度と売買代金の両面で基準以上の資金流入を検知した状態。",
+      "formula_or_rule": "RS > 0 かつ vol_ratio >= th（ETF/TH: 1.2、PX: 1.5）。",
+      "how_to_read": "値上がり＋商い増加の初動・加速。複数ホライズン連動や低水準からの急拡大に注目。",
+      "caveats": "決算・リバランス・月末の単日突出でも点灯する。バスケット切替直後は翌営業日の継続性を確認。"
+    },
+    {
+      "id": "sell",
+      "label": "SELL（流出シグナル）",
+      "scope": ["COMMON"],
+      "summary": "相対強度と売買代金の両面で基準以上の資金流出を検知した状態。",
+      "formula_or_rule": "RS < 0 かつ vol_ratio >= th。",
+      "how_to_read": "商いを伴う売り崩しやローテーションの売り側。防御資産の SELL はリスクオン傾倒の示唆にもなる。",
+      "caveats": "急落翌日の反発局面では 1D がプラスでも 5D/20D に SELL が残ることがある。"
+    },
+    {
+      "id": "th",
+      "label": "th（閾値）",
+      "scope": ["COMMON"],
+      "summary": "BUY/SELL 判定に用いる代金比のハードル。",
+      "formula_or_rule": "デフォルトは ETF: 1.2 / TH: 1.2 / PX: 1.5。",
+      "how_to_read": "ノイズが大きい枠や合成バスケット（PX）ほど厳しめ（1.5x）にしてダマシを抑制。",
+      "caveats": "PX バスケット化後も th: 1.5 の契約は維持。境界付近（1.48x〜1.52x）は日次で入れ替わりやすい。"
+    },
+    {
+      "id": "low",
+      "label": "LOW（低流動性フラグ）",
+      "scope": ["COMMON"],
+      "summary": "当日売買代金または流動性基準が下限を下回っている警告。",
+      "formula_or_rule": "resolve_low_liquidity_jpy(src) 等に基づき flags 配列へ 'LOW' を付与。",
+      "how_to_read": "点灯中は値動きやシグナルの信頼度を割り引く。単一ETFの代金比率低下が主因になりやすい。",
+      "caveats": "「板が消えるほど薄商い」とは限らない。合成化済みタイルと未化単一ETFを区別して扱う。"
+    },
+    {
+      "id": "stale",
+      "label": "STALE（データ遅延フラグ）",
+      "scope": ["COMMON"],
+      "summary": "基準日（calendar_as_of）に対して最新営業日データが遅れている状態。",
+      "formula_or_rule": "lag_bdays >= 1。",
+      "how_to_read": "取得エラー、更新遅れ、休場カレンダー差を疑う。STALE: 0 が正常運用の目安。",
+      "caveats": "米国SPDR枠を混ぜると時差・祝日差で誤爆しやすいため、米国指標は別判定に分離する。"
+    },
+    {
+      "id": "missing",
+      "label": "MISSING（欠損フラグ）",
+      "scope": ["COMMON"],
+      "summary": "計算に必要な価格・売買代金データが取得できていない状態。",
+      "formula_or_rule": "有効シリーズが空、または必要日が欠損。",
+      "how_to_read": "ティッカー変更、上場廃止、タイムアウト、キャッシュ破損の切り分けに使う。",
+      "caveats": "一時的な取得失敗か構造的な欠損かを archive 履歴と照合する。"
+    },
+    {
+      "id": "as_of_provisional",
+      "label": "as_of / is_provisional",
+      "scope": ["COMMON"],
+      "summary": "最終確定データ日付（as_of）と、更新途中・引け前を示す暫定フラグ。",
+      "formula_or_rule": "is_provisional: true は最終フレームの暫定状態を示す。",
+      "how_to_read": "検証時は calendar_as_of と末尾フレーム date の一致を確認する。",
+      "caveats": "アーカイブ上書きやキャッシュ参照ズレが起きるとメタデータと中身が食い違うことがある。"
+    },
+    {
+      "id": "px",
+      "label": "PX（合成バスケット化セクター）",
+      "scope": ["JP"],
+      "summary": "業種代表の個別株複数銘柄を加重平均で合成したセクター枠。",
+      "formula_or_rule": "BASKET_CONFIGS の weights と min_constituents で合成（欠損日は再正規化）。",
+      "how_to_read": "東証 PX 全10セクターは合成稼働中。単一銘柄の突発的な出来高枯れによる LOW 誤爆を抑制。",
+      "caveats": "構成銘柄の決算・株式分割・入れ替え時はウェイト妥当性を点検する。"
+    },
+    {
+      "id": "etf",
+      "label": "ETF（セクターETF枠）",
+      "scope": ["JP", "US"],
+      "summary": "業種ETFをベースにしたセクター枠。",
+      "formula_or_rule": "東証では 1625/1632/1626/1617 が合成化済み。1615 等は単一ETFのまま維持。",
+      "how_to_read": "src が ETF でも内部で合成されているタイルがあるため、vol_ratio と flags を併読する。",
+      "caveats": "米国SPDR導入時は、同ラベルでも合成なし・別BMであることを明記する。"
+    },
+    {
+      "id": "th_band",
+      "label": "TH（テーマ・ヘッジ・参考枠）",
+      "scope": ["JP"],
+      "summary": "bottomOuter に配置されるテーマ型・逆相関ヘッジ・参考指数。",
+      "formula_or_rule": "1489 / 200A / 1540 / 1357 / 1321 等の外周枠。",
+      "how_to_read": "セクターローテーションの外周として、リスクオン/オフの傾きや乖離を確認する。",
+      "caveats": "逆相関ヘッジ（1357 等）は RS と Ret の符号を通常セクターと逆転させて読む必要がある。"
+    }
+  ]
+}
