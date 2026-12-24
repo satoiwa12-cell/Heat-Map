@@ -47,6 +47,15 @@ BASKET_CONFIGS: Dict[str, Dict[str, object]] = {
             "1925.T": 0.20,  # 大和ハウス工業
         },
     },
+    "1633.T": {
+        "min_constituents": 3,
+        "weights": {
+            "8801.T": 0.30,  # 三井不動産
+            "8802.T": 0.30,  # 三菱地所
+            "8830.T": 0.20,  # 住友不動産
+            "3289.T": 0.20,  # 東急不動産HD
+        },
+    },
 }
 
 UNIVERSE: List[Dict[str, object]] = [
