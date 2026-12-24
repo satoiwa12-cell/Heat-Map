@@ -27,7 +27,7 @@ BENCHMARK_TICKER = "1306.T"
 BENCHMARK_NAME = "TOPIX連動(基準BM)"
 
 BASKET_CONFIGS: Dict[str, Dict[str, object]] = {
-    # 既存反映済み（3セクター）
+    # PX 系（10セクター）
     "1628.T": {
         "min_constituents": 3,
         "weights": {
@@ -57,7 +57,6 @@ BASKET_CONFIGS: Dict[str, Dict[str, object]] = {
             "3289.T": 0.20,  # 東急不動産HD
         },
     },
-    # PX 系横展開（7セクター）
     "1623.T": {
         "min_constituents": 3,
         "weights": {
@@ -118,6 +117,16 @@ BASKET_CONFIGS: Dict[str, Dict[str, object]] = {
             "9502.T": 0.25,  # 中部電力
             "9503.T": 0.25,  # 関西電力
             "9531.T": 0.30,  # 東京ガス
+        },
+    },
+    # ETF 系追加（1625.T 電機精密）
+    "1625.T": {
+        "min_constituents": 3,
+        "weights": {
+            "6758.T": 0.30,  # ソニーグループ
+            "6861.T": 0.25,  # キーエンス
+            "8035.T": 0.25,  # 東京エレクトロン
+            "6501.T": 0.20,  # 日立製作所
         },
     },
 }
