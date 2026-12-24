@@ -9,6 +9,14 @@ on:
         description: "Mark latest frame as provisional (1D interim)"
         required: false
         default: "false"
+      use_live:
+        description: "Fetch live market data via fetchers.py"
+        required: false
+        default: "false"
+
+concurrency:
+  group: build-heatmap-${{ github.ref }}
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -16,26 +24,40 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.11"
+          cache: "pip"
 
       - name: Install dependencies
         run: python -m pip install --upgrade pip && pip install pandas numpy
 
+      - name: Restore market cache
+        uses: actions/cache@v4
+        with:
+          path: data/cache
+          key: heatmap-market-cache-${{ runner.os }}-${{ github.run_id }}
+          restore-keys: |
+            heatmap-market-cache-${{ runner.os }}-
+
       - name: Build dataset JSON
         env:
           PROVISIONAL: ${{ inputs.provisional }}
+          USE_LIVE: ${{ inputs.use_live }}
           PYTHONPATH: scripts
         run: |
-          ARGS="--out data/heatmap_dataset_v1.json --archive-dir data/archive --frames 15"
+          ARGS="--out data/heatmap_dataset_v1.json --archive-dir data/archive --frames 15 --cache-dir data/cache"
           if [ "$PROVISIONAL" = "true" ]; then
             ARGS="$ARGS --provisional"
+          fi
+          if [ "$USE_LIVE" = "true" ]; then
+            ARGS="$ARGS --live --strict-bm"
           fi
           python scripts/build_heatmap_dataset.py $ARGS
 
