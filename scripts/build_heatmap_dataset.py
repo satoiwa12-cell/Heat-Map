@@ -30,10 +30,15 @@ UNIVERSE: List[Dict[str, object]] = [
     {"band": "bottomInner", "ticker": "1617.T", "name": "食品", "src": "ETF", "corr": 0.56, "th": 1.2},
     {"band": "bottomInner", "ticker": "1621.T", "name": "医薬品", "src": "ETF", "corr": 0.48, "th": 1.2},
     {"band": "bottomInner", "ticker": "1630.T", "name": "小売", "src": "PX", "corr": 0.42, "th": 1.5},
+    {"band": "bottomInner", "ticker": "1628.T", "name": "運輸物流", "src": "PX", "corr": 0.46, "th": 1.5},
+    {"band": "bottomInner", "ticker": "1633.T", "name": "不動産", "src": "PX", "corr": 0.42, "th": 1.5},
+    {"band": "bottomOuter", "ticker": "1627.T", "name": "電力ガス", "src": "PX", "corr": 0.34, "th": 1.5},
+    {"band": "bottomOuter", "ticker": "1489.T", "name": "高配当50", "src": "TH", "corr": 0.51, "th": 1.2},
+    {"band": "bottomOuter", "ticker": "200A.T", "name": "日経半導", "src": "TH", "corr": 0.78, "th": 1.2},
     {"band": "bottomOuter", "ticker": "1540.T", "name": "純金信託", "src": "TH", "corr": 0.15, "th": 1.2},
-    {"band": "bottomOuter", "ticker": "1357.T", "name": "日経ダブルインバース", "src": "TH", "corr": -0.85, "th": 1.2},
+    {"band": "bottomOuter", "ticker": "1357.T", "name": "日経ダブルインバース", "src": -0.85, "th": 1.2},
+    {"band": "bottomOuter", "ticker": "1321.T", "name": "N225参考", "src": "TH", "corr": 0.93, "th": 1.2},
 ]
-
 
 def _make_synthetic_ohlcv(days: int = 45) -> tuple[pd.DataFrame, pd.DataFrame]:
     rng = np.random.default_rng(42)
