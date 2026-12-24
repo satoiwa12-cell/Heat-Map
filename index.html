@@ -416,15 +416,15 @@
     <section class="band" data-band="bottomInner">
       <button class="band-hdr" type="button">
         <span class="band-title">▼ bottomInner（金融・内需・ディフェンシブ）</span>
-        <span class="band-sub" id="sub-bottomInner">6銘柄・corr 0.42~0.71</span>
+        <span class="band-sub" id="sub-bottomInner">8銘柄・corr 0.42~0.71</span>
       </button>
       <div class="grid" id="grid-bottomInner"></div>
     </section>
 
     <section class="band" data-band="bottomOuter">
       <button class="band-hdr" type="button">
-        <span class="band-title">▼ bottomOuter（テーマ・ヘッジ）</span>
-        <span class="band-sub" id="sub-bottomOuter">2銘柄・別枠</span>
+        <span class="band-title">▼ bottomOuter（別枠TH・ヘッジ・N225参考）</span>
+        <span class="band-sub" id="sub-bottomOuter">6銘柄・TH / 逆相関</span>
       </button>
       <div class="grid" id="grid-bottomOuter"></div>
     </section>
@@ -442,7 +442,7 @@
       topOuter: "景気感応・代替",
       topInner: "コア・高連動",
       bottomInner: "金融・内需・ディフェンシブ",
-      bottomOuter: "テーマ・ヘッジ"
+      bottomOuter: "別枠TH・ヘッジ・N225参考"
     };
 
     const ITEMS = [
@@ -462,9 +462,15 @@
       { band: "bottomInner", ticker: "1617.T", name: "食品", src: "ETF", corr: 0.56, th: 1.2, pair: "XLP" },
       { band: "bottomInner", ticker: "1621.T", name: "医薬品", src: "ETF", corr: 0.48, th: 1.2, pair: "XLV" },
       { band: "bottomInner", ticker: "1630.T", name: "小売", src: "PX", corr: 0.42, th: 1.5, pair: "XRT" },
+      { band: "bottomInner", ticker: "1628.T", name: "運輸物流", src: "PX", corr: 0.46, th: 1.5, pair: "XLI" },
+      { band: "bottomInner", ticker: "1633.T", name: "不動産", src: "PX", corr: 0.42, th: 1.5, pair: "XLRE" },
 
-      { band: "bottomOuter", ticker: "1540.T", name: "純金信託", src: "TH", corr: 0.15, th: 1.2, pair: "GLD" },
-      { band: "bottomOuter", ticker: "1357.T", name: "日経ダブルインバース", src: "TH", corr: -0.85, th: 1.2, pair: "SH" }
+      { band: "bottomOuter", ticker: "1627.T", name: "電力ガス", src: "PX", corr: 0.34, th: 1.5, pair: "XLU" },
+      { band: "bottomOuter", ticker: "1489.T", name: "高配当50", src: "TH", corr: 0.51, th: 1.2, pair: "XLF" },
+      { band: "bottomOuter", ticker: "200A.T", name: "日経半導", src: "TH", corr: 0.78, th: 1.2, pair: "SMH" },
+      { band: "bottomOuter", ticker: "1540.T", name: "純金信託", src: "TH", corr: -0.18, th: 1.2, pair: "GLD" },
+      { band: "bottomOuter", ticker: "1357.T", name: "日経ダブルインバース", src: "TH", corr: -0.94, th: 1.2, pair: "SH" },
+      { band: "bottomOuter", ticker: "1321.T", name: "N225参考", src: "TH", corr: 0.93, th: 1.2, pair: "SPY" }
     ];
 
     const DATES = [
@@ -1006,3 +1012,4 @@
   </script>
 </body>
 </html>
+```[cite: 7, 8]
