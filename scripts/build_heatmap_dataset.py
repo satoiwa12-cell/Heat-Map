@@ -1,1 +1,203 @@
+from __future__ import annotations
 
+import argparse
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Dict, List, Optional
+import numpy as np
+import pandas as pd
+
+from calculators import HORIZON_WINDOWS, compute_returns_and_rs, compute_turnover_ratio
+from exporter import build_horizon_entry, write_dataset_outputs
+from validators import DEFAULT_THRESHOLDS, build_flags, classify_signal, compute_lag_bdays
+
+BENCHMARK_TICKER = "1306.T"
+BENCHMARK_NAME = "TOPIX連動(基準BM)"
+
+UNIVERSE: List[Dict[str, object]] = [
+    {"band": "topOuter", "ticker": "1623.T", "name": "鉄鋼非鉄", "src": "PX", "corr": 0.72, "th": 1.5},
+    {"band": "topOuter", "ticker": "1620.T", "name": "素材化学", "src": "PX", "corr": 0.69, "th": 1.5},
+    {"band": "topOuter", "ticker": "1619.T", "name": "建設資材", "src": "PX", "corr": 0.64, "th": 1.5},
+    {"band": "topOuter", "ticker": "1618.T", "name": "エネルギー", "src": "PX", "corr": 0.58, "th": 1.5},
+    {"band": "topInner", "ticker": "1625.T", "name": "電機精密", "src": "ETF", "corr": 0.91, "th": 1.2},
+    {"band": "topInner", "ticker": "1629.T", "name": "商社卸売", "src": "ETF", "corr": 0.86, "th": 1.2},
+    {"band": "topInner", "ticker": "1624.T", "name": "機械", "src": "PX", "corr": 0.83, "th": 1.5},
+    {"band": "topInner", "ticker": "1622.T", "name": "自動車", "src": "PX", "corr": 0.80, "th": 1.5},
+    {"band": "bottomInner", "ticker": "1615.T", "name": "銀行", "src": "ETF", "corr": 0.71, "th": 1.2},
+    {"band": "bottomInner", "ticker": "1632.T", "name": "金融除銀", "src": "ETF", "corr": 0.67, "th": 1.2},
+    {"band": "bottomInner", "ticker": "1626.T", "name": "情報通信", "src": "ETF", "corr": 0.63, "th": 1.2},
+    {"band": "bottomInner", "ticker": "1617.T", "name": "食品", "src": "ETF", "corr": 0.56, "th": 1.2},
+    {"band": "bottomInner", "ticker": "1621.T", "name": "医薬品", "src": "ETF", "corr": 0.48, "th": 1.2},
+    {"band": "bottomInner", "ticker": "1630.T", "name": "小売", "src": "PX", "corr": 0.42, "th": 1.5},
+    {"band": "bottomOuter", "ticker": "1540.T", "name": "純金信託", "src": "TH", "corr": 0.15, "th": 1.2},
+    {"band": "bottomOuter", "ticker": "1357.T", "name": "日経ダブルインバース", "src": "TH", "corr": -0.85, "th": 1.2},
+]
+
+
+def _make_synthetic_ohlcv(days: int = 45) -> tuple[pd.DataFrame, pd.DataFrame]:
+    rng = np.random.default_rng(42)
+    idx = pd.bdate_range("2026-10-20", periods=days)
+    tickers = [BENCHMARK_TICKER] + [str(u["ticker"]) for u in UNIVERSE]
+
+    close_data: Dict[str, List[float]] = {}
+    turnover_data: Dict[str, List[float]] = {}
+    bm_ret = rng.normal(0.0005, 0.011, size=days)
+    bm_close = 2800.0 * np.cumprod(1.0 + bm_ret)
+    close_data[BENCHMARK_TICKER] = bm_close.tolist()
+    turnover_data[BENCHMARK_TICKER] = (rng.uniform(2.5e10, 5.5e10, size=days)).tolist()
+
+    for i, t in enumerate(tickers[1:]):
+        alpha = rng.normal(0.0, 0.008, size=days)
+        beta = 0.85 if i % 2 == 0 else 0.55
+        ret = bm_ret * beta + alpha
+        close_data[t] = (1500.0 * np.cumprod(1.0 + ret)).tolist()
+        turnover_data[t] = (rng.uniform(3.0e8, 2.5e9, size=days)).tolist()
+
+    return pd.DataFrame(close_data, index=idx), pd.DataFrame(turnover_data, index=idx)
+
+
+def load_inputs(close_csv: Optional[Path], turnover_csv: Optional[Path]) -> tuple[pd.DataFrame, pd.DataFrame]:
+    if close_csv and turnover_csv and close_csv.exists() and turnover_csv.exists():
+        close_df = pd.read_csv(close_csv, index_col=0, parse_dates=True).sort_index()
+        turnover_df = pd.read_csv(turnover_csv, index_col=0, parse_dates=True).sort_index()
+        return close_df, turnover_df
+    return _make_synthetic_ohlcv()
+
+
+def build_payload(
+    close_df: pd.DataFrame,
+    turnover_df: pd.DataFrame,
+    lookback_frames: int = 15,
+    provisional: bool = False,
+) -> Dict[str, object]:
+    metrics_by_horizon = compute_returns_and_rs(close_df, BENCHMARK_TICKER)
+    vol_ratio_df = compute_turnover_ratio(turnover_df, window=20)
+
+    trading_index = pd.DatetimeIndex(close_df.index).sort_values()
+    frame_dates = trading_index[-lookback_frames:]
+    calendar_as_of = frame_dates[-1]
+
+    frames: List[Dict[str, object]] = []
+    for dt in frame_dates:
+        dt_str = dt.strftime("%Y-%m-%d")
+
+        # Benchmark
+        bm_series = close_df[BENCHMARK_TICKER].loc[:dt].dropna()
+        bm_last_dt = bm_series.index[-1] if not bm_series.empty else None
+        bm_lag, bm_missing = compute_lag_bdays(trading_index, dt, bm_last_dt)
+        bm_turnover = float(turnover_df.loc[dt, BENCHMARK_TICKER]) if BENCHMARK_TICKER in turnover_df.columns else None
+        bm_flags = build_flags(
+            is_missing=bm_missing,
+            lag_bdays=bm_lag,
+            turnover_jpy=bm_turnover,
+            low_liquidity_jpy=1_000_000_000.0,
+        )
+        bm_horizons: Dict[str, object] = {}
+        for h in HORIZON_WINDOWS:
+            ret_val = float(metrics_by_horizon[h]["ret"].loc[dt, BENCHMARK_TICKER]) if pd.notna(metrics_by_horizon[h]["ret"].loc[dt, BENCHMARK_TICKER]) else None
+            vol_val = float(vol_ratio_df.loc[dt, BENCHMARK_TICKER]) if pd.notna(vol_ratio_df.loc[dt, BENCHMARK_TICKER]) else None
+            sig = classify_signal(
+                ticker=BENCHMARK_TICKER,
+                benchmark_ticker=BENCHMARK_TICKER,
+                ret=ret_val,
+                rs=0.0,
+                vol_ratio=vol_val,
+                threshold=DEFAULT_THRESHOLDS["ETF"],
+                flags=bm_flags,
+                is_missing=bm_missing,
+            )
+            bm_horizons[h] = build_horizon_entry(ret_val, 0.0, vol_val, sig)
+
+        # Tiles
+        tiles: List[Dict[str, object]] = []
+        for item in UNIVERSE:
+            ticker = str(item["ticker"])
+            th = float(item["th"])
+            series = close_df[ticker].loc[:dt].dropna() if ticker in close_df.columns else pd.Series(dtype=float)
+            last_dt = series.index[-1] if not series.empty else None
+            lag_bdays, is_missing = compute_lag_bdays(trading_index, dt, last_dt)
+            turnover_val = float(turnover_df.loc[dt, ticker]) if (ticker in turnover_df.columns and pd.notna(turnover_df.loc[dt, ticker])) else None
+            flags = build_flags(is_missing=is_missing, lag_bdays=lag_bdays, turnover_jpy=turnover_val)
+
+            h_map: Dict[str, object] = {}
+            for h in HORIZON_WINDOWS:
+                ret_raw = metrics_by_horizon[h]["ret"].loc[dt, ticker] if ticker in metrics_by_horizon[h]["ret"].columns else np.nan
+                rs_raw = metrics_by_horizon[h]["rs"].loc[dt, ticker] if ticker in metrics_by_horizon[h]["rs"].columns else np.nan
+                vol_raw = vol_ratio_df.loc[dt, ticker] if ticker in vol_ratio_df.columns else np.nan
+                ret_val = None if pd.isna(ret_raw) else float(ret_raw)
+                rs_val = None if pd.isna(rs_raw) else float(rs_raw)
+                vol_val = None if pd.isna(vol_raw) else float(vol_raw)
+                sig = classify_signal(
+                    ticker=ticker,
+                    benchmark_ticker=BENCHMARK_TICKER,
+                    ret=ret_val,
+                    rs=rs_val,
+                    vol_ratio=vol_val,
+                    threshold=th,
+                    flags=flags,
+                    is_missing=is_missing,
+                )
+                h_map[h] = build_horizon_entry(ret_val, rs_val, vol_val, sig)
+
+            tiles.append(
+                {
+                    "band": item["band"],
+                    "ticker": ticker,
+                    "name": item["name"],
+                    "src": item["src"],
+                    "corr": item["corr"],
+                    "th": th,
+                    "as_of": last_dt.strftime("%Y-%m-%d") if last_dt is not None else dt_str,
+                    "lag_bdays": lag_bdays,
+                    "flags": flags,
+                    "horizons": h_map,
+                }
+            )
+
+        frames.append(
+            {
+                "date": dt_str,
+                "is_provisional": provisional and (dt == calendar_as_of),
+                "benchmark": {
+                    "ticker": BENCHMARK_TICKER,
+                    "name": BENCHMARK_NAME,
+                    "as_of": bm_last_dt.strftime("%Y-%m-%d") if bm_last_dt is not None else dt_str,
+                    "lag_bdays": bm_lag,
+                    "flags": bm_flags,
+                    "horizons": bm_horizons,
+                },
+                "tiles": tiles,
+            }
+        )
+
+    return {
+        "schema_version": "1.0.0",
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "calendar_as_of": calendar_as_of.strftime("%Y-%m-%d"),
+        "thresholds": DEFAULT_THRESHOLDS,
+        "frames": frames,
+    }
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Build sector heatmap JSON dataset.")
+    parser.add_argument("--close-csv", type=Path, default=None)
+    parser.add_argument("--turnover-csv", type=Path, default=None)
+    parser.add_argument("--out", type=Path, default=Path("data/heatmap_dataset_v1.json"))
+    parser.add_argument("--archive-dir", type=Path, default=Path("data/archive"))
+    parser.add_argument("--frames", type=int, default=15)
+    parser.add_argument("--provisional", action="store_true")
+    args = parser.parse_args()
+
+    close_df, turnover_df = load_inputs(args.close_csv, args.turnover_csv)
+    payload = build_payload(
+        close_df=close_df,
+        turnover_df=turnover_df,
+        lookback_frames=args.frames,
+        provisional=args.provisional,
+    )
+    write_dataset_outputs(payload, latest_path=args.out, archive_dir=args.archive_dir)
+
+
+if __name__ == "__main__":
+    main()
