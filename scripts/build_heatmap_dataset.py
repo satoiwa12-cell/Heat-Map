@@ -26,15 +26,28 @@ from validators import (
 BENCHMARK_TICKER = "1306.T"
 BENCHMARK_NAME = "TOPIX連動(基準BM)"
 
-TRANSPORT_BASKET_TICKER = "1628.T"
-TRANSPORT_BASKET_WEIGHTS: Dict[str, float] = {
-    "9020.T": 0.25,  # JR東日本
-    "9022.T": 0.25,  # JR東海
-    "9101.T": 0.20,  # 日本郵船
-    "9107.T": 0.10,  # 川崎汽船
-    "9064.T": 0.20,  # ヤマトHD
+BASKET_CONFIGS: Dict[str, Dict[str, object]] = {
+    "1628.T": {
+        "min_constituents": 3,
+        "weights": {
+            "9020.T": 0.25,  # JR東日本
+            "9022.T": 0.25,  # JR東海
+            "9101.T": 0.20,  # 日本郵船
+            "9107.T": 0.10,  # 川崎汽船
+            "9064.T": 0.20,  # ヤマトHD
+        },
+    },
+    "1619.T": {
+        "min_constituents": 3,
+        "weights": {
+            "5332.T": 0.20,  # TOTO
+            "5938.T": 0.20,  # LIXIL
+            "5201.T": 0.20,  # AGC
+            "5233.T": 0.20,  # 太平洋セメント
+            "1925.T": 0.20,  # 大和ハウス工業
+        },
+    },
 }
-TRANSPORT_MIN_CONSTITUENTS = 3
 
 UNIVERSE: List[Dict[str, object]] = [
     {"band": "topOuter", "ticker": "1623.T", "name": "鉄鋼非鉄", "src": "PX", "corr": 0.72, "th": 1.5},
@@ -62,6 +75,15 @@ UNIVERSE: List[Dict[str, object]] = [
 ]
 
 
+def _collect_basket_tickers() -> List[str]:
+    tickers: List[str] = []
+    for cfg in BASKET_CONFIGS.values():
+        weights = cfg.get("weights", {})
+        if isinstance(weights, dict):
+            tickers.extend(str(t) for t in weights.keys())
+    return tickers
+
+
 def _make_synthetic_ohlcv(days: int = 45) -> tuple[pd.DataFrame, pd.DataFrame]:
     rng = np.random.default_rng(42)
     idx = pd.bdate_range("2026-10-20", periods=days)
@@ -69,7 +91,7 @@ def _make_synthetic_ohlcv(days: int = 45) -> tuple[pd.DataFrame, pd.DataFrame]:
         dict.fromkeys(
             [BENCHMARK_TICKER]
             + [str(u["ticker"]) for u in UNIVERSE]
-            + list(TRANSPORT_BASKET_WEIGHTS.keys())
+            + _collect_basket_tickers()
         )
     )
 
@@ -102,7 +124,7 @@ def load_inputs(
             dict.fromkeys(
                 [BENCHMARK_TICKER]
                 + [str(u["ticker"]) for u in UNIVERSE]
-                + list(TRANSPORT_BASKET_WEIGHTS.keys())
+                + _collect_basket_tickers()
             )
         )
         fetched = fetch_market_data(
@@ -136,16 +158,25 @@ def build_payload(
         raise RuntimeError(f"Benchmark {BENCHMARK_TICKER} has no valid observations")
 
     calc_close_df = close_df.sort_index().copy()
-    calc_turnover_df = turnover_df.sort_index().copy() if not turnover_df.empty else pd.DataFrame(index=calc_close_df.index)
-
-    basket_close, basket_turnover, _ = synthesize_basket_series(
-        close_df=calc_close_df,
-        turnover_df=calc_turnover_df,
-        weights=TRANSPORT_BASKET_WEIGHTS,
-        min_constituents=TRANSPORT_MIN_CONSTITUENTS,
+    calc_turnover_df = (
+        turnover_df.sort_index().copy()
+        if not turnover_df.empty
+        else pd.DataFrame(index=calc_close_df.index)
     )
-    calc_close_df[TRANSPORT_BASKET_TICKER] = basket_close
-    calc_turnover_df[TRANSPORT_BASKET_TICKER] = basket_turnover
+
+    for target_ticker, cfg in BASKET_CONFIGS.items():
+        weights = cfg.get("weights", {})
+        min_constituents = int(cfg.get("min_constituents", 3))
+        if not isinstance(weights, dict) or not weights:
+            continue
+        basket_close, basket_turnover, _ = synthesize_basket_series(
+            close_df=calc_close_df,
+            turnover_df=calc_turnover_df,
+            weights=weights,
+            min_constituents=min_constituents,
+        )
+        calc_close_df[target_ticker] = basket_close
+        calc_turnover_df[target_ticker] = basket_turnover
 
     metrics_by_horizon = compute_returns_and_rs(calc_close_df, BENCHMARK_TICKER)
     vol_ratio_df = compute_turnover_ratio(calc_turnover_df, window=20)
