@@ -7,7 +7,12 @@ from typing import Dict, List, Optional
 import numpy as np
 import pandas as pd
 
-from calculators import HORIZON_WINDOWS, compute_returns_and_rs, compute_turnover_ratio
+from calculators import (
+    HORIZON_WINDOWS,
+    compute_returns_and_rs,
+    compute_turnover_ratio,
+    synthesize_basket_series,
+)
 from exporter import build_horizon_entry, write_dataset_outputs
 from fetchers import fetch_market_data
 from validators import (
@@ -20,6 +25,16 @@ from validators import (
 
 BENCHMARK_TICKER = "1306.T"
 BENCHMARK_NAME = "TOPIX連動(基準BM)"
+
+TRANSPORT_BASKET_TICKER = "1628.T"
+TRANSPORT_BASKET_WEIGHTS: Dict[str, float] = {
+    "9020.T": 0.25,  # JR東日本
+    "9022.T": 0.25,  # JR東海
+    "9101.T": 0.20,  # 日本郵船
+    "9107.T": 0.10,  # 川崎汽船
+    "9064.T": 0.20,  # ヤマトHD
+}
+TRANSPORT_MIN_CONSTITUENTS = 3
 
 UNIVERSE: List[Dict[str, object]] = [
     {"band": "topOuter", "ticker": "1623.T", "name": "鉄鋼非鉄", "src": "PX", "corr": 0.72, "th": 1.5},
@@ -50,7 +65,13 @@ UNIVERSE: List[Dict[str, object]] = [
 def _make_synthetic_ohlcv(days: int = 45) -> tuple[pd.DataFrame, pd.DataFrame]:
     rng = np.random.default_rng(42)
     idx = pd.bdate_range("2026-10-20", periods=days)
-    tickers = [BENCHMARK_TICKER] + [str(u["ticker"]) for u in UNIVERSE]
+    tickers = list(
+        dict.fromkeys(
+            [BENCHMARK_TICKER]
+            + [str(u["ticker"]) for u in UNIVERSE]
+            + list(TRANSPORT_BASKET_WEIGHTS.keys())
+        )
+    )
 
     close_data: Dict[str, List[float]] = {}
     turnover_data: Dict[str, List[float]] = {}
@@ -77,7 +98,13 @@ def load_inputs(
     turnover_override_csv: Optional[Path] = None,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     if live:
-        tickers = [BENCHMARK_TICKER] + [str(u["ticker"]) for u in UNIVERSE]
+        tickers = list(
+            dict.fromkeys(
+                [BENCHMARK_TICKER]
+                + [str(u["ticker"]) for u in UNIVERSE]
+                + list(TRANSPORT_BASKET_WEIGHTS.keys())
+            )
+        )
         fetched = fetch_market_data(
             tickers=tickers,
             lookback_days=120,
@@ -108,10 +135,22 @@ def build_payload(
     if bm_valid.empty and strict_bm:
         raise RuntimeError(f"Benchmark {BENCHMARK_TICKER} has no valid observations")
 
-    metrics_by_horizon = compute_returns_and_rs(close_df, BENCHMARK_TICKER)
-    vol_ratio_df = compute_turnover_ratio(turnover_df, window=20)
+    calc_close_df = close_df.sort_index().copy()
+    calc_turnover_df = turnover_df.sort_index().copy() if not turnover_df.empty else pd.DataFrame(index=calc_close_df.index)
 
-    trading_index = pd.DatetimeIndex(close_df.index).sort_values()
+    basket_close, basket_turnover, _ = synthesize_basket_series(
+        close_df=calc_close_df,
+        turnover_df=calc_turnover_df,
+        weights=TRANSPORT_BASKET_WEIGHTS,
+        min_constituents=TRANSPORT_MIN_CONSTITUENTS,
+    )
+    calc_close_df[TRANSPORT_BASKET_TICKER] = basket_close
+    calc_turnover_df[TRANSPORT_BASKET_TICKER] = basket_turnover
+
+    metrics_by_horizon = compute_returns_and_rs(calc_close_df, BENCHMARK_TICKER)
+    vol_ratio_df = compute_turnover_ratio(calc_turnover_df, window=20)
+
+    trading_index = pd.DatetimeIndex(calc_close_df.index).sort_values()
     frame_dates = trading_index[-lookback_frames:]
     calendar_as_of = frame_dates[-1]
 
@@ -119,12 +158,12 @@ def build_payload(
     for dt in frame_dates:
         dt_str = dt.strftime("%Y-%m-%d")
 
-        bm_series = close_df[BENCHMARK_TICKER].loc[:dt].dropna()
+        bm_series = calc_close_df[BENCHMARK_TICKER].loc[:dt].dropna()
         bm_last_dt = bm_series.index[-1] if not bm_series.empty else None
         bm_lag, bm_missing = compute_lag_bdays(trading_index, dt, bm_last_dt)
         bm_turnover = (
-            float(turnover_df.loc[dt, BENCHMARK_TICKER])
-            if (BENCHMARK_TICKER in turnover_df.columns and pd.notna(turnover_df.loc[dt, BENCHMARK_TICKER]))
+            float(calc_turnover_df.loc[dt, BENCHMARK_TICKER])
+            if (BENCHMARK_TICKER in calc_turnover_df.columns and pd.notna(calc_turnover_df.loc[dt, BENCHMARK_TICKER]))
             else None
         )
         bm_flags = build_flags(
@@ -156,12 +195,12 @@ def build_payload(
             ticker = str(item["ticker"])
             src = str(item["src"])
             th = float(item["th"])
-            series = close_df[ticker].loc[:dt].dropna() if ticker in close_df.columns else pd.Series(dtype=float)
+            series = calc_close_df[ticker].loc[:dt].dropna() if ticker in calc_close_df.columns else pd.Series(dtype=float)
             last_dt = series.index[-1] if not series.empty else None
             lag_bdays, is_missing = compute_lag_bdays(trading_index, dt, last_dt)
             turnover_val = (
-                float(turnover_df.loc[dt, ticker])
-                if (ticker in turnover_df.columns and pd.notna(turnover_df.loc[dt, ticker]))
+                float(calc_turnover_df.loc[dt, ticker])
+                if (ticker in calc_turnover_df.columns and pd.notna(calc_turnover_df.loc[dt, ticker]))
                 else None
             )
             flags = build_flags(
