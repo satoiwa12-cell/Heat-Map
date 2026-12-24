@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-12-24T09:20:55.163861+00:00",
+  "generated_at": "2026-12-24T10:26:18.584627+00:00",
   "calendar_as_of": "2026-12-24",
   "thresholds": {
     "ETF": 1.2,
@@ -590,6 +590,197 @@
           }
         },
         {
+          "band": "bottomInner",
+          "ticker": "1628.T",
+          "name": "運輸物流",
+          "src": "PX",
+          "corr": 0.46,
+          "th": 1.5,
+          "as_of": "2026-12-04",
+          "lag_bdays": 0,
+          "flags": [
+            "LOW"
+          ],
+          "horizons": {
+            "1D": {
+              "ret": 0.000432,
+              "rs": 0.018579,
+              "vol_ratio": 0.352,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": 0.003252,
+              "rs": 0.002766,
+              "vol_ratio": 0.352,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.009821,
+              "rs": -0.014594,
+              "vol_ratio": 0.352,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": -0.015532,
+              "rs": -0.004945,
+              "vol_ratio": 0.352,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomInner",
+          "ticker": "1633.T",
+          "name": "不動産",
+          "src": "PX",
+          "corr": 0.42,
+          "th": 1.5,
+          "as_of": "2026-12-04",
+          "lag_bdays": 0,
+          "flags": [
+            "LOW"
+          ],
+          "horizons": {
+            "1D": {
+              "ret": -0.011218,
+              "rs": 0.006929,
+              "vol_ratio": 0.2279,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": -0.01316,
+              "rs": -0.013647,
+              "vol_ratio": 0.2279,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": -0.017214,
+              "rs": -0.041629,
+              "vol_ratio": 0.2279,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": -0.082542,
+              "rs": -0.071955,
+              "vol_ratio": 0.2279,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomOuter",
+          "ticker": "1627.T",
+          "name": "電力ガス",
+          "src": "PX",
+          "corr": 0.34,
+          "th": 1.5,
+          "as_of": "2026-12-04",
+          "lag_bdays": 0,
+          "flags": [
+            "LOW"
+          ],
+          "horizons": {
+            "1D": {
+              "ret": -0.004787,
+              "rs": 0.01336,
+              "vol_ratio": 0.5839,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": 0.004833,
+              "rs": 0.004346,
+              "vol_ratio": 0.5839,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.040884,
+              "rs": 0.01647,
+              "vol_ratio": 0.5839,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.019616,
+              "rs": 0.030203,
+              "vol_ratio": 0.5839,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomOuter",
+          "ticker": "1489.T",
+          "name": "高配当50",
+          "src": "TH",
+          "corr": 0.51,
+          "th": 1.2,
+          "as_of": "2026-12-04",
+          "lag_bdays": 0,
+          "flags": [],
+          "horizons": {
+            "1D": {
+              "ret": -0.012874,
+              "rs": 0.005273,
+              "vol_ratio": 1.0524,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": -0.007597,
+              "rs": -0.008084,
+              "vol_ratio": 1.0524,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.010312,
+              "rs": -0.014102,
+              "vol_ratio": 1.0524,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": -0.019188,
+              "rs": -0.008601,
+              "vol_ratio": 1.0524,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomOuter",
+          "ticker": "200A.T",
+          "name": "日経半導",
+          "src": "TH",
+          "corr": 0.78,
+          "th": 1.2,
+          "as_of": "2026-12-04",
+          "lag_bdays": 0,
+          "flags": [],
+          "horizons": {
+            "1D": {
+              "ret": -0.059776,
+              "rs": -0.041629,
+              "vol_ratio": 1.994,
+              "signal": "SELL"
+            },
+            "3D": {
+              "ret": 0.005353,
+              "rs": 0.004866,
+              "vol_ratio": 1.994,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.052059,
+              "rs": 0.027645,
+              "vol_ratio": 1.994,
+              "signal": "BUY"
+            },
+            "20D": {
+              "ret": 0.001254,
+              "rs": 0.011841,
+              "vol_ratio": 1.994,
+              "signal": "BUY"
+            }
+          }
+        },
+        {
           "band": "bottomOuter",
           "ticker": "1540.T",
           "name": "純金信託",
@@ -660,6 +851,43 @@
               "rs": 0.012528,
               "vol_ratio": 1.0917,
               "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomOuter",
+          "ticker": "1321.T",
+          "name": "N225参考",
+          "src": "TH",
+          "corr": 0.93,
+          "th": 1.2,
+          "as_of": "2026-12-04",
+          "lag_bdays": 0,
+          "flags": [],
+          "horizons": {
+            "1D": {
+              "ret": -0.027587,
+              "rs": -0.00944,
+              "vol_ratio": 1.5292,
+              "signal": "SELL"
+            },
+            "3D": {
+              "ret": -0.007003,
+              "rs": -0.00749,
+              "vol_ratio": 1.5292,
+              "signal": "SELL"
+            },
+            "5D": {
+              "ret": 0.020612,
+              "rs": -0.003803,
+              "vol_ratio": 1.5292,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": -0.017635,
+              "rs": -0.007048,
+              "vol_ratio": 1.5292,
+              "signal": "SELL"
             }
           }
         }
@@ -1245,6 +1473,197 @@
           }
         },
         {
+          "band": "bottomInner",
+          "ticker": "1628.T",
+          "name": "運輸物流",
+          "src": "PX",
+          "corr": 0.46,
+          "th": 1.5,
+          "as_of": "2026-12-07",
+          "lag_bdays": 0,
+          "flags": [
+            "LOW"
+          ],
+          "horizons": {
+            "1D": {
+              "ret": -0.004322,
+              "rs": 0.000541,
+              "vol_ratio": 0.2939,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": 0.001522,
+              "rs": 0.008077,
+              "vol_ratio": 0.2939,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.013418,
+              "rs": 0.010231,
+              "vol_ratio": 0.2939,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.026515,
+              "rs": -0.026496,
+              "vol_ratio": 0.2939,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomInner",
+          "ticker": "1633.T",
+          "name": "不動産",
+          "src": "PX",
+          "corr": 0.42,
+          "th": 1.5,
+          "as_of": "2026-12-07",
+          "lag_bdays": 0,
+          "flags": [
+            "LOW"
+          ],
+          "horizons": {
+            "1D": {
+              "ret": 0.003185,
+              "rs": 0.008049,
+              "vol_ratio": 0.2947,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": 0.001988,
+              "rs": 0.008543,
+              "vol_ratio": 0.2947,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.003784,
+              "rs": 0.000597,
+              "vol_ratio": 0.2947,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": -0.003165,
+              "rs": -0.056175,
+              "vol_ratio": 0.2947,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomOuter",
+          "ticker": "1627.T",
+          "name": "電力ガス",
+          "src": "PX",
+          "corr": 0.34,
+          "th": 1.5,
+          "as_of": "2026-12-07",
+          "lag_bdays": 0,
+          "flags": [
+            "LOW"
+          ],
+          "horizons": {
+            "1D": {
+              "ret": -0.010822,
+              "rs": -0.005958,
+              "vol_ratio": 0.3188,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": -0.006441,
+              "rs": 0.000114,
+              "vol_ratio": 0.3188,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": -0.00081,
+              "rs": -0.003997,
+              "vol_ratio": 0.3188,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.072111,
+              "rs": 0.0191,
+              "vol_ratio": 0.3188,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomOuter",
+          "ticker": "1489.T",
+          "name": "高配当50",
+          "src": "TH",
+          "corr": 0.51,
+          "th": 1.2,
+          "as_of": "2026-12-07",
+          "lag_bdays": 0,
+          "flags": [],
+          "horizons": {
+            "1D": {
+              "ret": 0.002268,
+              "rs": 0.007132,
+              "vol_ratio": 0.7899,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": -0.003664,
+              "rs": 0.002891,
+              "vol_ratio": 0.7899,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.000283,
+              "rs": -0.002904,
+              "vol_ratio": 0.7899,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.042773,
+              "rs": -0.010238,
+              "vol_ratio": 0.7899,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomOuter",
+          "ticker": "200A.T",
+          "name": "日経半導",
+          "src": "TH",
+          "corr": 0.78,
+          "th": 1.2,
+          "as_of": "2026-12-07",
+          "lag_bdays": 0,
+          "flags": [],
+          "horizons": {
+            "1D": {
+              "ret": -0.008769,
+              "rs": -0.003905,
+              "vol_ratio": 1.6577,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": -0.015246,
+              "rs": -0.008691,
+              "vol_ratio": 1.6577,
+              "signal": "SELL"
+            },
+            "5D": {
+              "ret": -0.006279,
+              "rs": -0.009467,
+              "vol_ratio": 1.6577,
+              "signal": "SELL"
+            },
+            "20D": {
+              "ret": 0.053245,
+              "rs": 0.000234,
+              "vol_ratio": 1.6577,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
           "band": "bottomOuter",
           "ticker": "1540.T",
           "name": "純金信託",
@@ -1314,6 +1733,43 @@
               "ret": -0.096392,
               "rs": -0.149403,
               "vol_ratio": 0.7492,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomOuter",
+          "ticker": "1321.T",
+          "name": "N225参考",
+          "src": "TH",
+          "corr": 0.93,
+          "th": 1.2,
+          "as_of": "2026-12-07",
+          "lag_bdays": 0,
+          "flags": [],
+          "horizons": {
+            "1D": {
+              "ret": -0.006091,
+              "rs": -0.001227,
+              "vol_ratio": 0.5164,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": -0.018984,
+              "rs": -0.012429,
+              "vol_ratio": 0.5164,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": -0.007364,
+              "rs": -0.010551,
+              "vol_ratio": 0.5164,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.029212,
+              "rs": -0.023799,
+              "vol_ratio": 0.5164,
               "signal": "NONE"
             }
           }
@@ -1900,6 +2356,197 @@
           }
         },
         {
+          "band": "bottomInner",
+          "ticker": "1628.T",
+          "name": "運輸物流",
+          "src": "PX",
+          "corr": 0.46,
+          "th": 1.5,
+          "as_of": "2026-12-08",
+          "lag_bdays": 0,
+          "flags": [
+            "LOW"
+          ],
+          "horizons": {
+            "1D": {
+              "ret": -0.010202,
+              "rs": -0.011179,
+              "vol_ratio": 0.1549,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": -0.014054,
+              "rs": 0.007913,
+              "vol_ratio": 0.1549,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": -0.011275,
+              "rs": -0.007869,
+              "vol_ratio": 0.1549,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": -0.005886,
+              "rs": -0.024538,
+              "vol_ratio": 0.1549,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomInner",
+          "ticker": "1633.T",
+          "name": "不動産",
+          "src": "PX",
+          "corr": 0.42,
+          "th": 1.5,
+          "as_of": "2026-12-08",
+          "lag_bdays": 0,
+          "flags": [
+            "LOW"
+          ],
+          "horizons": {
+            "1D": {
+              "ret": -0.002976,
+              "rs": -0.003954,
+              "vol_ratio": 0.2444,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": -0.011021,
+              "rs": 0.010946,
+              "vol_ratio": 0.2444,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": -0.012964,
+              "rs": -0.009558,
+              "vol_ratio": 0.2444,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": -0.016826,
+              "rs": -0.035479,
+              "vol_ratio": 0.2444,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomOuter",
+          "ticker": "1627.T",
+          "name": "電力ガス",
+          "src": "PX",
+          "corr": 0.34,
+          "th": 1.5,
+          "as_of": "2026-12-08",
+          "lag_bdays": 0,
+          "flags": [
+            "LOW"
+          ],
+          "horizons": {
+            "1D": {
+              "ret": -0.011345,
+              "rs": -0.012323,
+              "vol_ratio": 0.3454,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": -0.026725,
+              "rs": -0.004758,
+              "vol_ratio": 0.3454,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": -0.017318,
+              "rs": -0.013911,
+              "vol_ratio": 0.3454,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.027368,
+              "rs": 0.008716,
+              "vol_ratio": 0.3454,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomOuter",
+          "ticker": "1489.T",
+          "name": "高配当50",
+          "src": "TH",
+          "corr": 0.51,
+          "th": 1.2,
+          "as_of": "2026-12-08",
+          "lag_bdays": 0,
+          "flags": [],
+          "horizons": {
+            "1D": {
+              "ret": -0.006223,
+              "rs": -0.007201,
+              "vol_ratio": 0.5745,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": -0.016793,
+              "rs": 0.005175,
+              "vol_ratio": 0.5745,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": -0.011536,
+              "rs": -0.00813,
+              "vol_ratio": 0.5745,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.022707,
+              "rs": 0.004055,
+              "vol_ratio": 0.5745,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomOuter",
+          "ticker": "200A.T",
+          "name": "日経半導",
+          "src": "TH",
+          "corr": 0.78,
+          "th": 1.2,
+          "as_of": "2026-12-08",
+          "lag_bdays": 0,
+          "flags": [],
+          "horizons": {
+            "1D": {
+              "ret": 0.023381,
+              "rs": 0.022403,
+              "vol_ratio": 0.898,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": -0.046231,
+              "rs": -0.024263,
+              "vol_ratio": 0.898,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.019836,
+              "rs": 0.023243,
+              "vol_ratio": 0.898,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.068272,
+              "rs": 0.04962,
+              "vol_ratio": 0.898,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
           "band": "bottomOuter",
           "ticker": "1540.T",
           "name": "純金信託",
@@ -1969,6 +2616,43 @@
               "ret": -0.068622,
               "rs": -0.087274,
               "vol_ratio": 0.7975,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomOuter",
+          "ticker": "1321.T",
+          "name": "N225参考",
+          "src": "TH",
+          "corr": 0.93,
+          "th": 1.2,
+          "as_of": "2026-12-08",
+          "lag_bdays": 0,
+          "flags": [],
+          "horizons": {
+            "1D": {
+              "ret": 0.007902,
+              "rs": 0.006924,
+              "vol_ratio": 0.6479,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": -0.025873,
+              "rs": -0.003905,
+              "vol_ratio": 0.6479,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": -0.005252,
+              "rs": -0.001846,
+              "vol_ratio": 0.6479,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.022913,
+              "rs": 0.004261,
+              "vol_ratio": 0.6479,
               "signal": "NONE"
             }
           }
@@ -2555,6 +3239,197 @@
           }
         },
         {
+          "band": "bottomInner",
+          "ticker": "1628.T",
+          "name": "運輸物流",
+          "src": "PX",
+          "corr": 0.46,
+          "th": 1.5,
+          "as_of": "2026-12-09",
+          "lag_bdays": 0,
+          "flags": [
+            "LOW"
+          ],
+          "horizons": {
+            "1D": {
+              "ret": 0.010965,
+              "rs": 0.018289,
+              "vol_ratio": 0.1874,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": -0.003674,
+              "rs": 0.007513,
+              "vol_ratio": 0.1874,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.002174,
+              "rs": 0.015041,
+              "vol_ratio": 0.1874,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.004795,
+              "rs": 0.014296,
+              "vol_ratio": 0.1874,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomInner",
+          "ticker": "1633.T",
+          "name": "不動産",
+          "src": "PX",
+          "corr": 0.42,
+          "th": 1.5,
+          "as_of": "2026-12-09",
+          "lag_bdays": 0,
+          "flags": [
+            "LOW"
+          ],
+          "horizons": {
+            "1D": {
+              "ret": 0.000995,
+              "rs": 0.008319,
+              "vol_ratio": 0.0873,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": 0.001194,
+              "rs": 0.012381,
+              "vol_ratio": 0.0873,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.0,
+              "rs": 0.012867,
+              "vol_ratio": 0.0873,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": -0.013725,
+              "rs": -0.004225,
+              "vol_ratio": 0.0873,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomOuter",
+          "ticker": "1627.T",
+          "name": "電力ガス",
+          "src": "PX",
+          "corr": 0.34,
+          "th": 1.5,
+          "as_of": "2026-12-09",
+          "lag_bdays": 0,
+          "flags": [
+            "LOW"
+          ],
+          "horizons": {
+            "1D": {
+              "ret": 0.00082,
+              "rs": 0.008144,
+              "vol_ratio": 0.2895,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": -0.021242,
+              "rs": -0.010056,
+              "vol_ratio": 0.2895,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": -0.016908,
+              "rs": -0.004041,
+              "vol_ratio": 0.2895,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.013278,
+              "rs": 0.022779,
+              "vol_ratio": 0.2895,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomOuter",
+          "ticker": "1489.T",
+          "name": "高配当50",
+          "src": "TH",
+          "corr": 0.51,
+          "th": 1.2,
+          "as_of": "2026-12-09",
+          "lag_bdays": 0,
+          "flags": [],
+          "horizons": {
+            "1D": {
+              "ret": -0.000285,
+              "rs": 0.00704,
+              "vol_ratio": 0.8004,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": -0.004253,
+              "rs": 0.006934,
+              "vol_ratio": 0.8004,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": -0.010147,
+              "rs": 0.002721,
+              "vol_ratio": 0.8004,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.008905,
+              "rs": 0.018406,
+              "vol_ratio": 0.8004,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomOuter",
+          "ticker": "200A.T",
+          "name": "日経半導",
+          "src": "TH",
+          "corr": 0.78,
+          "th": 1.2,
+          "as_of": "2026-12-09",
+          "lag_bdays": 0,
+          "flags": [],
+          "horizons": {
+            "1D": {
+              "ret": -0.045384,
+              "rs": -0.03806,
+              "vol_ratio": 0.6113,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": -0.031632,
+              "rs": -0.020445,
+              "vol_ratio": 0.6113,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": -0.037959,
+              "rs": -0.025092,
+              "vol_ratio": 0.6113,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": -0.047443,
+              "rs": -0.037942,
+              "vol_ratio": 0.6113,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
           "band": "bottomOuter",
           "ticker": "1540.T",
           "name": "純金信託",
@@ -2624,6 +3499,43 @@
               "ret": 0.014479,
               "rs": 0.023979,
               "vol_ratio": 0.7006,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomOuter",
+          "ticker": "1321.T",
+          "name": "N225参考",
+          "src": "TH",
+          "corr": 0.93,
+          "th": 1.2,
+          "as_of": "2026-12-09",
+          "lag_bdays": 0,
+          "flags": [],
+          "horizons": {
+            "1D": {
+              "ret": -0.01072,
+              "rs": -0.003396,
+              "vol_ratio": 0.5446,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": -0.008976,
+              "rs": 0.002211,
+              "vol_ratio": 0.5446,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": -0.021832,
+              "rs": -0.008965,
+              "vol_ratio": 0.5446,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": -0.01826,
+              "rs": -0.008759,
+              "vol_ratio": 0.5446,
               "signal": "NONE"
             }
           }
@@ -3212,6 +4124,197 @@
           }
         },
         {
+          "band": "bottomInner",
+          "ticker": "1628.T",
+          "name": "運輸物流",
+          "src": "PX",
+          "corr": 0.46,
+          "th": 1.5,
+          "as_of": "2026-12-10",
+          "lag_bdays": 0,
+          "flags": [
+            "LOW"
+          ],
+          "horizons": {
+            "1D": {
+              "ret": 0.00282,
+              "rs": -0.00505,
+              "vol_ratio": 0.1485,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": 0.003473,
+              "rs": 0.002007,
+              "vol_ratio": 0.1485,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": -0.000432,
+              "rs": 0.021058,
+              "vol_ratio": 0.1485,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.01761,
+              "rs": 0.027515,
+              "vol_ratio": 0.1485,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomInner",
+          "ticker": "1633.T",
+          "name": "不動産",
+          "src": "PX",
+          "corr": 0.42,
+          "th": 1.5,
+          "as_of": "2026-12-10",
+          "lag_bdays": 0,
+          "flags": [
+            "LOW"
+          ],
+          "horizons": {
+            "1D": {
+              "ret": 0.015308,
+              "rs": 0.007438,
+              "vol_ratio": 0.2197,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": 0.013294,
+              "rs": 0.011827,
+              "vol_ratio": 0.2197,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.005117,
+              "rs": 0.026607,
+              "vol_ratio": 0.2197,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.007695,
+              "rs": 0.017601,
+              "vol_ratio": 0.2197,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomOuter",
+          "ticker": "1627.T",
+          "name": "電力ガス",
+          "src": "PX",
+          "corr": 0.34,
+          "th": 1.5,
+          "as_of": "2026-12-10",
+          "lag_bdays": 0,
+          "flags": [
+            "LOW"
+          ],
+          "horizons": {
+            "1D": {
+              "ret": 0.001229,
+              "rs": -0.006642,
+              "vol_ratio": 0.4875,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": -0.009319,
+              "rs": -0.010786,
+              "vol_ratio": 0.4875,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": -0.024731,
+              "rs": -0.003241,
+              "vol_ratio": 0.4875,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.018326,
+              "rs": 0.028231,
+              "vol_ratio": 0.4875,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomOuter",
+          "ticker": "1489.T",
+          "name": "高配当50",
+          "src": "TH",
+          "corr": 0.51,
+          "th": 1.2,
+          "as_of": "2026-12-10",
+          "lag_bdays": 0,
+          "flags": [],
+          "horizons": {
+            "1D": {
+              "ret": 0.0,
+              "rs": -0.00787,
+              "vol_ratio": 0.6787,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": -0.006506,
+              "rs": -0.007973,
+              "vol_ratio": 0.6787,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": -0.017072,
+              "rs": 0.004417,
+              "vol_ratio": 0.6787,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.008037,
+              "rs": 0.017943,
+              "vol_ratio": 0.6787,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomOuter",
+          "ticker": "200A.T",
+          "name": "日経半導",
+          "src": "TH",
+          "corr": 0.78,
+          "th": 1.2,
+          "as_of": "2026-12-10",
+          "lag_bdays": 0,
+          "flags": [],
+          "horizons": {
+            "1D": {
+              "ret": 0.007439,
+              "rs": -0.000432,
+              "vol_ratio": 0.8904,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": -0.015798,
+              "rs": -0.017264,
+              "vol_ratio": 0.8904,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": -0.082744,
+              "rs": -0.061254,
+              "vol_ratio": 0.8904,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": -0.081392,
+              "rs": -0.071486,
+              "vol_ratio": 0.8904,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
           "band": "bottomOuter",
           "ticker": "1540.T",
           "name": "純金信託",
@@ -3281,6 +4384,43 @@
               "ret": 0.020772,
               "rs": 0.030677,
               "vol_ratio": 0.8054,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomOuter",
+          "ticker": "1321.T",
+          "name": "N225参考",
+          "src": "TH",
+          "corr": 0.93,
+          "th": 1.2,
+          "as_of": "2026-12-10",
+          "lag_bdays": 0,
+          "flags": [],
+          "horizons": {
+            "1D": {
+              "ret": 0.00744,
+              "rs": -0.00043,
+              "vol_ratio": 0.7182,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": 0.004515,
+              "rs": 0.003049,
+              "vol_ratio": 0.7182,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": -0.029146,
+              "rs": -0.007656,
+              "vol_ratio": 0.7182,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": -0.024279,
+              "rs": -0.014374,
+              "vol_ratio": 0.7182,
               "signal": "NONE"
             }
           }
@@ -3869,6 +5009,197 @@
           }
         },
         {
+          "band": "bottomInner",
+          "ticker": "1628.T",
+          "name": "運輸物流",
+          "src": "PX",
+          "corr": 0.46,
+          "th": 1.5,
+          "as_of": "2026-12-11",
+          "lag_bdays": 0,
+          "flags": [
+            "LOW"
+          ],
+          "horizons": {
+            "1D": {
+              "ret": -0.005191,
+              "rs": 0.026287,
+              "vol_ratio": 0.2054,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": 0.008553,
+              "rs": 0.039559,
+              "vol_ratio": 0.2054,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": -0.006051,
+              "rs": 0.028725,
+              "vol_ratio": 0.2054,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": -0.013302,
+              "rs": 0.028697,
+              "vol_ratio": 0.2054,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomInner",
+          "ticker": "1633.T",
+          "name": "不動産",
+          "src": "PX",
+          "corr": 0.42,
+          "th": 1.5,
+          "as_of": "2026-12-11",
+          "lag_bdays": 0,
+          "flags": [
+            "LOW"
+          ],
+          "horizons": {
+            "1D": {
+              "ret": -0.009203,
+              "rs": 0.022276,
+              "vol_ratio": 0.1505,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": 0.006965,
+              "rs": 0.037971,
+              "vol_ratio": 0.1505,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.007166,
+              "rs": 0.041942,
+              "vol_ratio": 0.1505,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": -0.028791,
+              "rs": 0.013208,
+              "vol_ratio": 0.1505,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomOuter",
+          "ticker": "1627.T",
+          "name": "電力ガス",
+          "src": "PX",
+          "corr": 0.34,
+          "th": 1.5,
+          "as_of": "2026-12-11",
+          "lag_bdays": 0,
+          "flags": [
+            "LOW"
+          ],
+          "horizons": {
+            "1D": {
+              "ret": -0.013906,
+              "rs": 0.017573,
+              "vol_ratio": 0.2715,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": -0.011885,
+              "rs": 0.019121,
+              "vol_ratio": 0.2715,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": -0.033667,
+              "rs": 0.001109,
+              "vol_ratio": 0.2715,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": -0.01952,
+              "rs": 0.022478,
+              "vol_ratio": 0.2715,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomOuter",
+          "ticker": "1489.T",
+          "name": "高配当50",
+          "src": "TH",
+          "corr": 0.51,
+          "th": 1.2,
+          "as_of": "2026-12-11",
+          "lag_bdays": 0,
+          "flags": [],
+          "horizons": {
+            "1D": {
+              "ret": -0.023349,
+              "rs": 0.00813,
+              "vol_ratio": 1.3148,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": -0.023627,
+              "rs": 0.007379,
+              "vol_ratio": 1.3148,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": -0.027502,
+              "rs": 0.007274,
+              "vol_ratio": 1.3148,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": -0.030252,
+              "rs": 0.011747,
+              "vol_ratio": 1.3148,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomOuter",
+          "ticker": "200A.T",
+          "name": "日経半導",
+          "src": "TH",
+          "corr": 0.78,
+          "th": 1.2,
+          "as_of": "2026-12-11",
+          "lag_bdays": 0,
+          "flags": [],
+          "horizons": {
+            "1D": {
+              "ret": -0.046549,
+              "rs": -0.01507,
+              "vol_ratio": 0.5084,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": -0.08305,
+              "rs": -0.052044,
+              "vol_ratio": 0.5084,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": -0.06984,
+              "rs": -0.035064,
+              "vol_ratio": 0.5084,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": -0.096715,
+              "rs": -0.054717,
+              "vol_ratio": 0.5084,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
           "band": "bottomOuter",
           "ticker": "1540.T",
           "name": "純金信託",
@@ -3938,6 +5269,43 @@
               "ret": 0.081361,
               "rs": 0.12336,
               "vol_ratio": 1.0393,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomOuter",
+          "ticker": "1321.T",
+          "name": "N225参考",
+          "src": "TH",
+          "corr": 0.93,
+          "th": 1.2,
+          "as_of": "2026-12-11",
+          "lag_bdays": 0,
+          "flags": [],
+          "horizons": {
+            "1D": {
+              "ret": -0.036924,
+              "rs": -0.005445,
+              "vol_ratio": 0.8605,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": -0.04016,
+              "rs": -0.009154,
+              "vol_ratio": 0.8605,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": -0.038468,
+              "rs": -0.003691,
+              "vol_ratio": 0.8605,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": -0.053188,
+              "rs": -0.01119,
+              "vol_ratio": 0.8605,
               "signal": "NONE"
             }
           }
@@ -4522,6 +5890,197 @@
           }
         },
         {
+          "band": "bottomInner",
+          "ticker": "1628.T",
+          "name": "運輸物流",
+          "src": "PX",
+          "corr": 0.46,
+          "th": 1.5,
+          "as_of": "2026-12-14",
+          "lag_bdays": 0,
+          "flags": [
+            "LOW"
+          ],
+          "horizons": {
+            "1D": {
+              "ret": 0.015221,
+              "rs": 0.003883,
+              "vol_ratio": 1.5283,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": 0.012798,
+              "rs": 0.025587,
+              "vol_ratio": 1.5283,
+              "signal": "BUY"
+            },
+            "5D": {
+              "ret": 0.013458,
+              "rs": 0.032519,
+              "vol_ratio": 1.5283,
+              "signal": "BUY"
+            },
+            "20D": {
+              "ret": -0.009546,
+              "rs": 0.024389,
+              "vol_ratio": 1.5283,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomInner",
+          "ticker": "1633.T",
+          "name": "不動産",
+          "src": "PX",
+          "corr": 0.42,
+          "th": 1.5,
+          "as_of": "2026-12-14",
+          "lag_bdays": 0,
+          "flags": [
+            "LOW"
+          ],
+          "horizons": {
+            "1D": {
+              "ret": 0.02747,
+              "rs": 0.016132,
+              "vol_ratio": 1.3496,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": 0.033598,
+              "rs": 0.046387,
+              "vol_ratio": 1.3496,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.031548,
+              "rs": 0.050609,
+              "vol_ratio": 1.3496,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": -0.010091,
+              "rs": 0.023844,
+              "vol_ratio": 1.3496,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomOuter",
+          "ticker": "1627.T",
+          "name": "電力ガス",
+          "src": "PX",
+          "corr": 0.34,
+          "th": 1.5,
+          "as_of": "2026-12-14",
+          "lag_bdays": 0,
+          "flags": [
+            "LOW"
+          ],
+          "horizons": {
+            "1D": {
+              "ret": 0.017835,
+              "rs": 0.006497,
+              "vol_ratio": 0.443,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": 0.004914,
+              "rs": 0.017703,
+              "vol_ratio": 0.443,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": -0.005673,
+              "rs": 0.013389,
+              "vol_ratio": 0.443,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": -0.012077,
+              "rs": 0.021858,
+              "vol_ratio": 0.443,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomOuter",
+          "ticker": "1489.T",
+          "name": "高配当50",
+          "src": "TH",
+          "corr": 0.51,
+          "th": 1.2,
+          "as_of": "2026-12-14",
+          "lag_bdays": 0,
+          "flags": [],
+          "horizons": {
+            "1D": {
+              "ret": 0.011079,
+              "rs": -0.000259,
+              "vol_ratio": 0.6019,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": -0.012528,
+              "rs": 0.000261,
+              "vol_ratio": 0.6019,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": -0.018953,
+              "rs": 0.000108,
+              "vol_ratio": 0.6019,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": -0.024473,
+              "rs": 0.009462,
+              "vol_ratio": 0.6019,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomOuter",
+          "ticker": "200A.T",
+          "name": "日経半導",
+          "src": "TH",
+          "corr": 0.78,
+          "th": 1.2,
+          "as_of": "2026-12-14",
+          "lag_bdays": 0,
+          "flags": [],
+          "horizons": {
+            "1D": {
+              "ret": 0.024579,
+              "rs": 0.013241,
+              "vol_ratio": 0.5412,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": -0.015847,
+              "rs": -0.003058,
+              "vol_ratio": 0.5412,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": -0.038547,
+              "rs": -0.019485,
+              "vol_ratio": 0.5412,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": -0.082051,
+              "rs": -0.048116,
+              "vol_ratio": 0.5412,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
           "band": "bottomOuter",
           "ticker": "1540.T",
           "name": "純金信託",
@@ -4591,6 +6150,43 @@
               "ret": 0.052908,
               "rs": 0.086843,
               "vol_ratio": 0.7728,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomOuter",
+          "ticker": "1321.T",
+          "name": "N225参考",
+          "src": "TH",
+          "corr": 0.93,
+          "th": 1.2,
+          "as_of": "2026-12-14",
+          "lag_bdays": 0,
+          "flags": [],
+          "horizons": {
+            "1D": {
+              "ret": 0.01817,
+              "rs": 0.006832,
+              "vol_ratio": 0.8434,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": -0.01213,
+              "rs": 0.000659,
+              "vol_ratio": 0.8434,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": -0.014998,
+              "rs": 0.004064,
+              "vol_ratio": 0.8434,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": -0.040226,
+              "rs": -0.006291,
+              "vol_ratio": 0.8434,
               "signal": "NONE"
             }
           }
@@ -5177,6 +6773,197 @@
           }
         },
         {
+          "band": "bottomInner",
+          "ticker": "1628.T",
+          "name": "運輸物流",
+          "src": "PX",
+          "corr": 0.46,
+          "th": 1.5,
+          "as_of": "2026-12-15",
+          "lag_bdays": 0,
+          "flags": [
+            "LOW"
+          ],
+          "horizons": {
+            "1D": {
+              "ret": 0.004069,
+              "rs": 0.011543,
+              "vol_ratio": 1.7748,
+              "signal": "BUY"
+            },
+            "3D": {
+              "ret": 0.01406,
+              "rs": 0.041879,
+              "vol_ratio": 1.7748,
+              "signal": "BUY"
+            },
+            "5D": {
+              "ret": 0.02807,
+              "rs": 0.055414,
+              "vol_ratio": 1.7748,
+              "signal": "BUY"
+            },
+            "20D": {
+              "ret": -0.008879,
+              "rs": 0.021542,
+              "vol_ratio": 1.7748,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomInner",
+          "ticker": "1633.T",
+          "name": "不動産",
+          "src": "PX",
+          "corr": 0.42,
+          "th": 1.5,
+          "as_of": "2026-12-15",
+          "lag_bdays": 0,
+          "flags": [
+            "LOW"
+          ],
+          "horizons": {
+            "1D": {
+              "ret": -0.004809,
+              "rs": 0.002665,
+              "vol_ratio": 0.6128,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": 0.013119,
+              "rs": 0.040938,
+              "vol_ratio": 0.6128,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.029652,
+              "rs": 0.056996,
+              "vol_ratio": 0.6128,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": -0.019147,
+              "rs": 0.011274,
+              "vol_ratio": 0.6128,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomOuter",
+          "ticker": "1627.T",
+          "name": "電力ガス",
+          "src": "PX",
+          "corr": 0.34,
+          "th": 1.5,
+          "as_of": "2026-12-15",
+          "lag_bdays": 0,
+          "flags": [
+            "LOW"
+          ],
+          "horizons": {
+            "1D": {
+              "ret": 0.007742,
+              "rs": 0.015216,
+              "vol_ratio": 0.4454,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": 0.011452,
+              "rs": 0.03927,
+              "vol_ratio": 0.4454,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.013525,
+              "rs": 0.040868,
+              "vol_ratio": 0.4454,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.008564,
+              "rs": 0.038985,
+              "vol_ratio": 0.4454,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomOuter",
+          "ticker": "1489.T",
+          "name": "高配当50",
+          "src": "TH",
+          "corr": 0.51,
+          "th": 1.2,
+          "as_of": "2026-12-15",
+          "lag_bdays": 0,
+          "flags": [],
+          "horizons": {
+            "1D": {
+              "ret": -0.009804,
+              "rs": -0.00233,
+              "vol_ratio": 0.7309,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": -0.02221,
+              "rs": 0.005609,
+              "vol_ratio": 0.7309,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": -0.022488,
+              "rs": 0.004856,
+              "vol_ratio": 0.7309,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": -0.036205,
+              "rs": -0.005784,
+              "vol_ratio": 0.7309,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomOuter",
+          "ticker": "200A.T",
+          "name": "日経半導",
+          "src": "TH",
+          "corr": 0.78,
+          "th": 1.2,
+          "as_of": "2026-12-15",
+          "lag_bdays": 0,
+          "flags": [],
+          "horizons": {
+            "1D": {
+              "ret": -0.013145,
+              "rs": -0.005671,
+              "vol_ratio": 0.3093,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": -0.035955,
+              "rs": -0.008137,
+              "vol_ratio": 0.3093,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": -0.072862,
+              "rs": -0.045518,
+              "vol_ratio": 0.3093,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": -0.025316,
+              "rs": 0.005105,
+              "vol_ratio": 0.3093,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
           "band": "bottomOuter",
           "ticker": "1540.T",
           "name": "純金信託",
@@ -5246,6 +7033,43 @@
               "ret": 0.020703,
               "rs": 0.051124,
               "vol_ratio": 0.7814,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomOuter",
+          "ticker": "1321.T",
+          "name": "N225参考",
+          "src": "TH",
+          "corr": 0.93,
+          "th": 1.2,
+          "as_of": "2026-12-15",
+          "lag_bdays": 0,
+          "flags": [],
+          "horizons": {
+            "1D": {
+              "ret": -0.006712,
+              "rs": 0.000761,
+              "vol_ratio": 0.649,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": -0.026007,
+              "rs": 0.001811,
+              "vol_ratio": 0.649,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": -0.02928,
+              "rs": -0.001936,
+              "vol_ratio": 0.649,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": -0.025382,
+              "rs": 0.00504,
+              "vol_ratio": 0.649,
               "signal": "NONE"
             }
           }
@@ -5830,6 +7654,197 @@
           }
         },
         {
+          "band": "bottomInner",
+          "ticker": "1628.T",
+          "name": "運輸物流",
+          "src": "PX",
+          "corr": 0.46,
+          "th": 1.5,
+          "as_of": "2026-12-16",
+          "lag_bdays": 0,
+          "flags": [
+            "LOW"
+          ],
+          "horizons": {
+            "1D": {
+              "ret": -0.022184,
+              "rs": -0.010889,
+              "vol_ratio": 1.3034,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": -0.003262,
+              "rs": 0.004297,
+              "vol_ratio": 1.3034,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": -0.00564,
+              "rs": 0.025595,
+              "vol_ratio": 1.3034,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": -0.024681,
+              "rs": 0.001524,
+              "vol_ratio": 1.3034,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomInner",
+          "ticker": "1633.T",
+          "name": "不動産",
+          "src": "PX",
+          "corr": 0.42,
+          "th": 1.5,
+          "as_of": "2026-12-16",
+          "lag_bdays": 0,
+          "flags": [
+            "LOW"
+          ],
+          "horizons": {
+            "1D": {
+              "ret": -0.026285,
+              "rs": -0.01499,
+              "vol_ratio": 0.4806,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": -0.004348,
+              "rs": 0.003211,
+              "vol_ratio": 0.4806,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.00159,
+              "rs": 0.032825,
+              "vol_ratio": 0.4806,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": -0.022696,
+              "rs": 0.003509,
+              "vol_ratio": 0.4806,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomOuter",
+          "ticker": "1627.T",
+          "name": "電力ガス",
+          "src": "PX",
+          "corr": 0.34,
+          "th": 1.5,
+          "as_of": "2026-12-16",
+          "lag_bdays": 0,
+          "flags": [
+            "LOW"
+          ],
+          "horizons": {
+            "1D": {
+              "ret": -0.013344,
+              "rs": -0.002049,
+              "vol_ratio": 0.7364,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": 0.012028,
+              "rs": 0.019587,
+              "vol_ratio": 0.7364,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": -0.000819,
+              "rs": 0.030416,
+              "vol_ratio": 0.7364,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.006601,
+              "rs": 0.032806,
+              "vol_ratio": 0.7364,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomOuter",
+          "ticker": "1489.T",
+          "name": "高配当50",
+          "src": "TH",
+          "corr": 0.51,
+          "th": 1.2,
+          "as_of": "2026-12-16",
+          "lag_bdays": 0,
+          "flags": [],
+          "horizons": {
+            "1D": {
+              "ret": -0.020967,
+              "rs": -0.009672,
+              "vol_ratio": 1.8834,
+              "signal": "SELL"
+            },
+            "3D": {
+              "ret": -0.019825,
+              "rs": -0.012266,
+              "vol_ratio": 1.8834,
+              "signal": "SELL"
+            },
+            "5D": {
+              "ret": -0.042711,
+              "rs": -0.011476,
+              "vol_ratio": 1.8834,
+              "signal": "SELL"
+            },
+            "20D": {
+              "ret": -0.044615,
+              "rs": -0.01841,
+              "vol_ratio": 1.8834,
+              "signal": "SELL"
+            }
+          }
+        },
+        {
+          "band": "bottomOuter",
+          "ticker": "200A.T",
+          "name": "日経半導",
+          "src": "TH",
+          "corr": 0.78,
+          "th": 1.2,
+          "as_of": "2026-12-16",
+          "lag_bdays": 0,
+          "flags": [],
+          "horizons": {
+            "1D": {
+              "ret": 0.011322,
+              "rs": 0.022617,
+              "vol_ratio": 0.5202,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": 0.022559,
+              "rs": 0.030118,
+              "vol_ratio": 0.5202,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": -0.017788,
+              "rs": 0.013447,
+              "vol_ratio": 0.5202,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.012671,
+              "rs": 0.038876,
+              "vol_ratio": 0.5202,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
           "band": "bottomOuter",
           "ticker": "1540.T",
           "name": "純金信託",
@@ -5899,6 +7914,43 @@
               "ret": 0.001224,
               "rs": 0.027429,
               "vol_ratio": 1.0181,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomOuter",
+          "ticker": "1321.T",
+          "name": "N225参考",
+          "src": "TH",
+          "corr": 0.93,
+          "th": 1.2,
+          "as_of": "2026-12-16",
+          "lag_bdays": 0,
+          "flags": [],
+          "horizons": {
+            "1D": {
+              "ret": -0.002472,
+              "rs": 0.008823,
+              "vol_ratio": 0.8763,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": 0.008835,
+              "rs": 0.016393,
+              "vol_ratio": 0.8763,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": -0.021187,
+              "rs": 0.010048,
+              "vol_ratio": 0.8763,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": -0.014814,
+              "rs": 0.011392,
+              "vol_ratio": 0.8763,
               "signal": "NONE"
             }
           }
@@ -6487,6 +8539,197 @@
           }
         },
         {
+          "band": "bottomInner",
+          "ticker": "1628.T",
+          "name": "運輸物流",
+          "src": "PX",
+          "corr": 0.46,
+          "th": 1.5,
+          "as_of": "2026-12-17",
+          "lag_bdays": 0,
+          "flags": [
+            "LOW"
+          ],
+          "horizons": {
+            "1D": {
+              "ret": -0.003054,
+              "rs": -0.020317,
+              "vol_ratio": 1.2934,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": -0.021204,
+              "rs": -0.01946,
+              "vol_ratio": 1.2934,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": -0.011464,
+              "rs": 0.010741,
+              "vol_ratio": 1.2934,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": -0.019313,
+              "rs": -0.016328,
+              "vol_ratio": 1.2934,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomInner",
+          "ticker": "1633.T",
+          "name": "不動産",
+          "src": "PX",
+          "corr": 0.42,
+          "th": 1.5,
+          "as_of": "2026-12-17",
+          "lag_bdays": 0,
+          "flags": [
+            "LOW"
+          ],
+          "horizons": {
+            "1D": {
+              "ret": 0.008734,
+              "rs": -0.00853,
+              "vol_ratio": 0.2701,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": -0.022504,
+              "rs": -0.02076,
+              "vol_ratio": 0.2701,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": -0.004895,
+              "rs": 0.017311,
+              "vol_ratio": 0.2701,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": -0.012053,
+              "rs": -0.009067,
+              "vol_ratio": 0.2701,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomOuter",
+          "ticker": "1627.T",
+          "name": "電力ガス",
+          "src": "PX",
+          "corr": 0.34,
+          "th": 1.5,
+          "as_of": "2026-12-17",
+          "lag_bdays": 0,
+          "flags": [
+            "LOW"
+          ],
+          "horizons": {
+            "1D": {
+              "ret": 0.007787,
+              "rs": -0.009476,
+              "vol_ratio": 0.6926,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": 0.002037,
+              "rs": 0.003781,
+              "vol_ratio": 0.6926,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.005726,
+              "rs": 0.027932,
+              "vol_ratio": 0.6926,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.021179,
+              "rs": 0.024165,
+              "vol_ratio": 0.6926,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomOuter",
+          "ticker": "1489.T",
+          "name": "高配当50",
+          "src": "TH",
+          "corr": 0.51,
+          "th": 1.2,
+          "as_of": "2026-12-17",
+          "lag_bdays": 0,
+          "flags": [],
+          "horizons": {
+            "1D": {
+              "ret": 0.006246,
+              "rs": -0.011017,
+              "vol_ratio": 0.7234,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": -0.02451,
+              "rs": -0.022766,
+              "vol_ratio": 0.7234,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": -0.036731,
+              "rs": -0.014525,
+              "vol_ratio": 0.7234,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": -0.033152,
+              "rs": -0.030167,
+              "vol_ratio": 0.7234,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomOuter",
+          "ticker": "200A.T",
+          "name": "日経半導",
+          "src": "TH",
+          "corr": 0.78,
+          "th": 1.2,
+          "as_of": "2026-12-17",
+          "lag_bdays": 0,
+          "flags": [],
+          "horizons": {
+            "1D": {
+              "ret": 0.052354,
+              "rs": 0.035091,
+              "vol_ratio": 0.5434,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": 0.050279,
+              "rs": 0.052023,
+              "vol_ratio": 0.5434,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.026003,
+              "rs": 0.048209,
+              "vol_ratio": 0.5434,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.046496,
+              "rs": 0.049482,
+              "vol_ratio": 0.5434,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
           "band": "bottomOuter",
           "ticker": "1540.T",
           "name": "純金信託",
@@ -6556,6 +8799,43 @@
               "ret": -0.050769,
               "rs": -0.047783,
               "vol_ratio": 0.9332,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomOuter",
+          "ticker": "1321.T",
+          "name": "N225参考",
+          "src": "TH",
+          "corr": 0.93,
+          "th": 1.2,
+          "as_of": "2026-12-17",
+          "lag_bdays": 0,
+          "flags": [],
+          "horizons": {
+            "1D": {
+              "ret": 0.027098,
+              "rs": 0.009835,
+              "vol_ratio": 0.771,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": 0.017682,
+              "rs": 0.019426,
+              "vol_ratio": 0.771,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": -0.002087,
+              "rs": 0.020119,
+              "vol_ratio": 0.771,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.009747,
+              "rs": 0.012732,
+              "vol_ratio": 0.771,
               "signal": "NONE"
             }
           }
@@ -7140,6 +9420,197 @@
           }
         },
         {
+          "band": "bottomInner",
+          "ticker": "1628.T",
+          "name": "運輸物流",
+          "src": "PX",
+          "corr": 0.46,
+          "th": 1.5,
+          "as_of": "2026-12-18",
+          "lag_bdays": 0,
+          "flags": [
+            "LOW"
+          ],
+          "horizons": {
+            "1D": {
+              "ret": 0.007002,
+              "rs": -0.001982,
+              "vol_ratio": 0.8911,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": -0.018345,
+              "rs": -0.033154,
+              "vol_ratio": 0.8911,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.000652,
+              "rs": -0.017992,
+              "vol_ratio": 0.8911,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": -0.005188,
+              "rs": -0.010409,
+              "vol_ratio": 0.8911,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomInner",
+          "ticker": "1633.T",
+          "name": "不動産",
+          "src": "PX",
+          "corr": 0.42,
+          "th": 1.5,
+          "as_of": "2026-12-18",
+          "lag_bdays": 0,
+          "flags": [
+            "LOW"
+          ],
+          "horizons": {
+            "1D": {
+              "ret": 0.007281,
+              "rs": -0.001704,
+              "vol_ratio": 0.987,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": -0.01063,
+              "rs": -0.025439,
+              "vol_ratio": 0.987,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.01166,
+              "rs": -0.006984,
+              "vol_ratio": 0.987,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": -0.01063,
+              "rs": -0.015851,
+              "vol_ratio": 0.987,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomOuter",
+          "ticker": "1627.T",
+          "name": "電力ガス",
+          "src": "PX",
+          "corr": 0.34,
+          "th": 1.5,
+          "as_of": "2026-12-18",
+          "lag_bdays": 0,
+          "flags": [
+            "LOW"
+          ],
+          "horizons": {
+            "1D": {
+              "ret": 0.0061,
+              "rs": -0.002884,
+              "vol_ratio": 0.69,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": 0.000404,
+              "rs": -0.014405,
+              "vol_ratio": 0.69,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.02613,
+              "rs": 0.007486,
+              "vol_ratio": 0.69,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.034714,
+              "rs": 0.029492,
+              "vol_ratio": 0.69,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomOuter",
+          "ticker": "1489.T",
+          "name": "高配当50",
+          "src": "TH",
+          "corr": 0.51,
+          "th": 1.2,
+          "as_of": "2026-12-18",
+          "lag_bdays": 0,
+          "flags": [],
+          "horizons": {
+            "1D": {
+              "ret": 0.009459,
+              "rs": 0.000475,
+              "vol_ratio": 1.1225,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": -0.005533,
+              "rs": -0.020342,
+              "vol_ratio": 1.1225,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": -0.004373,
+              "rs": -0.023018,
+              "vol_ratio": 1.1225,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": -0.016983,
+              "rs": -0.022205,
+              "vol_ratio": 1.1225,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomOuter",
+          "ticker": "200A.T",
+          "name": "日経半導",
+          "src": "TH",
+          "corr": 0.78,
+          "th": 1.2,
+          "as_of": "2026-12-18",
+          "lag_bdays": 0,
+          "flags": [],
+          "horizons": {
+            "1D": {
+              "ret": -0.000313,
+              "rs": -0.009297,
+              "vol_ratio": 0.7369,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": 0.063936,
+              "rs": 0.049127,
+              "vol_ratio": 0.7369,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.075758,
+              "rs": 0.057113,
+              "vol_ratio": 0.7369,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.038349,
+              "rs": 0.033128,
+              "vol_ratio": 0.7369,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
           "band": "bottomOuter",
           "ticker": "1540.T",
           "name": "純金信託",
@@ -7209,6 +9680,43 @@
               "ret": -0.05919,
               "rs": -0.064411,
               "vol_ratio": 0.8747,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomOuter",
+          "ticker": "1321.T",
+          "name": "N225参考",
+          "src": "TH",
+          "corr": 0.93,
+          "th": 1.2,
+          "as_of": "2026-12-18",
+          "lag_bdays": 0,
+          "flags": [],
+          "horizons": {
+            "1D": {
+              "ret": 0.011583,
+              "rs": 0.002599,
+              "vol_ratio": 0.8104,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": 0.036427,
+              "rs": 0.021617,
+              "vol_ratio": 0.8104,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.048175,
+              "rs": 0.02953,
+              "vol_ratio": 0.8104,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.014684,
+              "rs": 0.009463,
+              "vol_ratio": 0.8104,
               "signal": "NONE"
             }
           }
@@ -7801,6 +10309,201 @@
           }
         },
         {
+          "band": "bottomInner",
+          "ticker": "1628.T",
+          "name": "運輸物流",
+          "src": "PX",
+          "corr": 0.46,
+          "th": 1.5,
+          "as_of": "2026-12-18",
+          "lag_bdays": 1,
+          "flags": [
+            "STALE"
+          ],
+          "horizons": {
+            "1D": {
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomInner",
+          "ticker": "1633.T",
+          "name": "不動産",
+          "src": "PX",
+          "corr": 0.42,
+          "th": 1.5,
+          "as_of": "2026-12-18",
+          "lag_bdays": 1,
+          "flags": [
+            "STALE"
+          ],
+          "horizons": {
+            "1D": {
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomOuter",
+          "ticker": "1627.T",
+          "name": "電力ガス",
+          "src": "PX",
+          "corr": 0.34,
+          "th": 1.5,
+          "as_of": "2026-12-18",
+          "lag_bdays": 1,
+          "flags": [
+            "STALE"
+          ],
+          "horizons": {
+            "1D": {
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomOuter",
+          "ticker": "1489.T",
+          "name": "高配当50",
+          "src": "TH",
+          "corr": 0.51,
+          "th": 1.2,
+          "as_of": "2026-12-18",
+          "lag_bdays": 1,
+          "flags": [
+            "STALE"
+          ],
+          "horizons": {
+            "1D": {
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomOuter",
+          "ticker": "200A.T",
+          "name": "日経半導",
+          "src": "TH",
+          "corr": 0.78,
+          "th": 1.2,
+          "as_of": "2026-12-18",
+          "lag_bdays": 1,
+          "flags": [
+            "STALE"
+          ],
+          "horizons": {
+            "1D": {
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
           "band": "bottomOuter",
           "ticker": "1540.T",
           "name": "純金信託",
@@ -7845,6 +10548,45 @@
           "name": "日経ダブルインバース",
           "src": "TH",
           "corr": -0.85,
+          "th": 1.2,
+          "as_of": "2026-12-18",
+          "lag_bdays": 1,
+          "flags": [
+            "STALE"
+          ],
+          "horizons": {
+            "1D": {
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomOuter",
+          "ticker": "1321.T",
+          "name": "N225参考",
+          "src": "TH",
+          "corr": 0.93,
           "th": 1.2,
           "as_of": "2026-12-18",
           "lag_bdays": 1,
@@ -8462,6 +11204,197 @@
           }
         },
         {
+          "band": "bottomInner",
+          "ticker": "1628.T",
+          "name": "運輸物流",
+          "src": "PX",
+          "corr": 0.46,
+          "th": 1.5,
+          "as_of": "2026-12-22",
+          "lag_bdays": 0,
+          "flags": [
+            "LOW"
+          ],
+          "horizons": {
+            "1D": {
+              "ret": null,
+              "rs": null,
+              "vol_ratio": 0.6078,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": 0.022319,
+              "rs": -0.00663,
+              "vol_ratio": 0.6078,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": -0.003413,
+              "rs": -0.038303,
+              "vol_ratio": 0.6078,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.024112,
+              "rs": -0.017312,
+              "vol_ratio": 0.6078,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomInner",
+          "ticker": "1633.T",
+          "name": "不動産",
+          "src": "PX",
+          "corr": 0.42,
+          "th": 1.5,
+          "as_of": "2026-12-22",
+          "lag_bdays": 0,
+          "flags": [
+            "LOW"
+          ],
+          "horizons": {
+            "1D": {
+              "ret": null,
+              "rs": null,
+              "vol_ratio": 1.5797,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": 0.039355,
+              "rs": 0.010405,
+              "vol_ratio": 1.5797,
+              "signal": "BUY"
+            },
+            "5D": {
+              "ret": 0.020874,
+              "rs": -0.014016,
+              "vol_ratio": 1.5797,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.059579,
+              "rs": 0.018154,
+              "vol_ratio": 1.5797,
+              "signal": "BUY"
+            }
+          }
+        },
+        {
+          "band": "bottomOuter",
+          "ticker": "1627.T",
+          "name": "電力ガス",
+          "src": "PX",
+          "corr": 0.34,
+          "th": 1.5,
+          "as_of": "2026-12-22",
+          "lag_bdays": 0,
+          "flags": [
+            "LOW"
+          ],
+          "horizons": {
+            "1D": {
+              "ret": null,
+              "rs": null,
+              "vol_ratio": 0.9369,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": 0.034567,
+              "rs": 0.005618,
+              "vol_ratio": 0.9369,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.02871,
+              "rs": -0.006179,
+              "vol_ratio": 0.9369,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.090441,
+              "rs": 0.049017,
+              "vol_ratio": 0.9369,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomOuter",
+          "ticker": "1489.T",
+          "name": "高配当50",
+          "src": "TH",
+          "corr": 0.51,
+          "th": 1.2,
+          "as_of": "2026-12-22",
+          "lag_bdays": 0,
+          "flags": [],
+          "horizons": {
+            "1D": {
+              "ret": null,
+              "rs": null,
+              "vol_ratio": 0.7212,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": 0.036949,
+              "rs": 0.008,
+              "vol_ratio": 0.7212,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.021549,
+              "rs": -0.01334,
+              "vol_ratio": 0.7212,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.026331,
+              "rs": -0.015093,
+              "vol_ratio": 0.7212,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomOuter",
+          "ticker": "200A.T",
+          "name": "日経半導",
+          "src": "TH",
+          "corr": 0.78,
+          "th": 1.2,
+          "as_of": "2026-12-22",
+          "lag_bdays": 0,
+          "flags": [],
+          "horizons": {
+            "1D": {
+              "ret": null,
+              "rs": null,
+              "vol_ratio": 0.3739,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": -0.018461,
+              "rs": -0.04741,
+              "vol_ratio": 0.3739,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.044622,
+              "rs": 0.009733,
+              "vol_ratio": 0.3739,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.031569,
+              "rs": -0.009856,
+              "vol_ratio": 0.3739,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
           "band": "bottomOuter",
           "ticker": "1540.T",
           "name": "純金信託",
@@ -8531,6 +11464,43 @@
               "ret": -0.094201,
               "rs": -0.135625,
               "vol_ratio": 0.6281,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomOuter",
+          "ticker": "1321.T",
+          "name": "N225参考",
+          "src": "TH",
+          "corr": 0.93,
+          "th": 1.2,
+          "as_of": "2026-12-22",
+          "lag_bdays": 0,
+          "flags": [],
+          "horizons": {
+            "1D": {
+              "ret": null,
+              "rs": null,
+              "vol_ratio": 0.6925,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": 0.023166,
+              "rs": -0.005783,
+              "vol_ratio": 0.6925,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.048294,
+              "rs": 0.013404,
+              "vol_ratio": 0.6925,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.042281,
+              "rs": 0.000857,
+              "vol_ratio": 0.6925,
               "signal": "NONE"
             }
           }
@@ -9119,6 +12089,197 @@
           }
         },
         {
+          "band": "bottomInner",
+          "ticker": "1628.T",
+          "name": "運輸物流",
+          "src": "PX",
+          "corr": 0.46,
+          "th": 1.5,
+          "as_of": "2026-12-23",
+          "lag_bdays": 0,
+          "flags": [
+            "LOW"
+          ],
+          "horizons": {
+            "1D": {
+              "ret": -0.00214,
+              "rs": 0.004651,
+              "vol_ratio": 0.8774,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": 0.013038,
+              "rs": 0.000176,
+              "vol_ratio": 0.8774,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.017016,
+              "rs": -0.022588,
+              "vol_ratio": 0.8774,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.000859,
+              "rs": -0.036638,
+              "vol_ratio": 0.8774,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomInner",
+          "ticker": "1633.T",
+          "name": "不動産",
+          "src": "PX",
+          "corr": 0.42,
+          "th": 1.5,
+          "as_of": "2026-12-23",
+          "lag_bdays": 0,
+          "flags": [
+            "LOW"
+          ],
+          "horizons": {
+            "1D": {
+              "ret": -0.004922,
+              "rs": 0.001869,
+              "vol_ratio": 1.0134,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": 0.026763,
+              "rs": 0.013901,
+              "vol_ratio": 1.0134,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.043271,
+              "rs": 0.003667,
+              "vol_ratio": 1.0134,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.008636,
+              "rs": -0.028861,
+              "vol_ratio": 1.0134,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomOuter",
+          "ticker": "1627.T",
+          "name": "電力ガス",
+          "src": "PX",
+          "corr": 0.34,
+          "th": 1.5,
+          "as_of": "2026-12-23",
+          "lag_bdays": 0,
+          "flags": [
+            "LOW"
+          ],
+          "horizons": {
+            "1D": {
+              "ret": -0.003931,
+              "rs": 0.00286,
+              "vol_ratio": 1.4928,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": 0.024252,
+              "rs": 0.01139,
+              "vol_ratio": 1.4928,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.038525,
+              "rs": -0.001079,
+              "vol_ratio": 1.4928,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.075095,
+              "rs": 0.037599,
+              "vol_ratio": 1.4928,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomOuter",
+          "ticker": "1489.T",
+          "name": "高配当50",
+          "src": "TH",
+          "corr": 0.51,
+          "th": 1.2,
+          "as_of": "2026-12-23",
+          "lag_bdays": 0,
+          "flags": [],
+          "horizons": {
+            "1D": {
+              "ret": 0.002566,
+              "rs": 0.009357,
+              "vol_ratio": 1.5721,
+              "signal": "BUY"
+            },
+            "3D": {
+              "ret": 0.029868,
+              "rs": 0.017006,
+              "vol_ratio": 1.5721,
+              "signal": "BUY"
+            },
+            "5D": {
+              "ret": 0.046104,
+              "rs": 0.0065,
+              "vol_ratio": 1.5721,
+              "signal": "BUY"
+            },
+            "20D": {
+              "ret": 0.015007,
+              "rs": -0.02249,
+              "vol_ratio": 1.5721,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomOuter",
+          "ticker": "200A.T",
+          "name": "日経半導",
+          "src": "TH",
+          "corr": 0.78,
+          "th": 1.2,
+          "as_of": "2026-12-23",
+          "lag_bdays": 0,
+          "flags": [],
+          "horizons": {
+            "1D": {
+              "ret": -0.018808,
+              "rs": -0.012017,
+              "vol_ratio": 0.3874,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": -0.03662,
+              "rs": -0.049481,
+              "vol_ratio": 0.3874,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.0135,
+              "rs": -0.026104,
+              "vol_ratio": 0.3874,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.119273,
+              "rs": 0.081776,
+              "vol_ratio": 0.3874,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
           "band": "bottomOuter",
           "ticker": "1540.T",
           "name": "純金信託",
@@ -9188,6 +12349,43 @@
               "ret": -0.115553,
               "rs": -0.15305,
               "vol_ratio": 0.738,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomOuter",
+          "ticker": "1321.T",
+          "name": "N225参考",
+          "src": "TH",
+          "corr": 0.93,
+          "th": 1.2,
+          "as_of": "2026-12-23",
+          "lag_bdays": 0,
+          "flags": [],
+          "horizons": {
+            "1D": {
+              "ret": -0.013994,
+              "rs": -0.007203,
+              "vol_ratio": 0.673,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": -0.002704,
+              "rs": -0.015565,
+              "vol_ratio": 0.673,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.036186,
+              "rs": -0.003418,
+              "vol_ratio": 0.673,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.05395,
+              "rs": 0.016453,
+              "vol_ratio": 0.673,
               "signal": "NONE"
             }
           }
@@ -9776,6 +12974,197 @@
           }
         },
         {
+          "band": "bottomInner",
+          "ticker": "1628.T",
+          "name": "運輸物流",
+          "src": "PX",
+          "corr": 0.46,
+          "th": 1.5,
+          "as_of": "2026-12-24",
+          "lag_bdays": 0,
+          "flags": [
+            "LOW"
+          ],
+          "horizons": {
+            "1D": {
+              "ret": 0.005792,
+              "rs": -0.002511,
+              "vol_ratio": 1.5085,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": null,
+              "rs": null,
+              "vol_ratio": 1.5085,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.026039,
+              "rs": -0.004407,
+              "vol_ratio": 1.5085,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.016475,
+              "rs": -0.029901,
+              "vol_ratio": 1.5085,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomInner",
+          "ticker": "1633.T",
+          "name": "不動産",
+          "src": "PX",
+          "corr": 0.42,
+          "th": 1.5,
+          "as_of": "2026-12-24",
+          "lag_bdays": 0,
+          "flags": [
+            "LOW"
+          ],
+          "horizons": {
+            "1D": {
+              "ret": 0.004186,
+              "rs": -0.004117,
+              "vol_ratio": 1.6343,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": null,
+              "rs": null,
+              "vol_ratio": 1.6343,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.038567,
+              "rs": 0.008121,
+              "vol_ratio": 1.6343,
+              "signal": "BUY"
+            },
+            "20D": {
+              "ret": 0.026848,
+              "rs": -0.019528,
+              "vol_ratio": 1.6343,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomOuter",
+          "ticker": "1627.T",
+          "name": "電力ガス",
+          "src": "PX",
+          "corr": 0.34,
+          "th": 1.5,
+          "as_of": "2026-12-24",
+          "lag_bdays": 0,
+          "flags": [
+            "LOW"
+          ],
+          "horizons": {
+            "1D": {
+              "ret": 0.003552,
+              "rs": -0.004751,
+              "vol_ratio": 0.8226,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": null,
+              "rs": null,
+              "vol_ratio": 0.8226,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.03416,
+              "rs": 0.003714,
+              "vol_ratio": 0.8226,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.080289,
+              "rs": 0.033913,
+              "vol_ratio": 0.8226,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomOuter",
+          "ticker": "1489.T",
+          "name": "高配当50",
+          "src": "TH",
+          "corr": 0.51,
+          "th": 1.2,
+          "as_of": "2026-12-24",
+          "lag_bdays": 0,
+          "flags": [],
+          "horizons": {
+            "1D": {
+              "ret": 0.004265,
+              "rs": -0.004038,
+              "vol_ratio": 0.8054,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": null,
+              "rs": null,
+              "vol_ratio": 0.8054,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.044044,
+              "rs": 0.013597,
+              "vol_ratio": 0.8054,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.024362,
+              "rs": -0.022014,
+              "vol_ratio": 0.8054,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomOuter",
+          "ticker": "200A.T",
+          "name": "日経半導",
+          "src": "TH",
+          "corr": 0.78,
+          "th": 1.2,
+          "as_of": "2026-12-24",
+          "lag_bdays": 0,
+          "flags": [],
+          "horizons": {
+            "1D": {
+              "ret": 0.005198,
+              "rs": -0.003105,
+              "vol_ratio": 0.4206,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": null,
+              "rs": null,
+              "vol_ratio": 0.4206,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": -0.031915,
+              "rs": -0.062362,
+              "vol_ratio": 0.4206,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.085995,
+              "rs": 0.039619,
+              "vol_ratio": 0.4206,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
           "band": "bottomOuter",
           "ticker": "1540.T",
           "name": "純金信託",
@@ -9845,6 +13234,43 @@
               "ret": -0.118794,
               "rs": -0.16517,
               "vol_ratio": 0.6025,
+              "signal": "NONE"
+            }
+          }
+        },
+        {
+          "band": "bottomOuter",
+          "ticker": "1321.T",
+          "name": "N225参考",
+          "src": "TH",
+          "corr": 0.93,
+          "th": 1.2,
+          "as_of": "2026-12-24",
+          "lag_bdays": 0,
+          "flags": [],
+          "horizons": {
+            "1D": {
+              "ret": 0.008133,
+              "rs": -0.00017,
+              "vol_ratio": 0.8436,
+              "signal": "NONE"
+            },
+            "3D": {
+              "ret": null,
+              "rs": null,
+              "vol_ratio": 0.8436,
+              "signal": "NONE"
+            },
+            "5D": {
+              "ret": 0.017053,
+              "rs": -0.013394,
+              "vol_ratio": 0.8436,
+              "signal": "NONE"
+            },
+            "20D": {
+              "ret": 0.055602,
+              "rs": 0.009226,
+              "vol_ratio": 0.8436,
               "signal": "NONE"
             }
           }
