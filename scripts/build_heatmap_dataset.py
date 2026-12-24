@@ -10,7 +10,13 @@ import pandas as pd
 from calculators import HORIZON_WINDOWS, compute_returns_and_rs, compute_turnover_ratio
 from exporter import build_horizon_entry, write_dataset_outputs
 from fetchers import fetch_market_data
-from validators import DEFAULT_THRESHOLDS, build_flags, classify_signal, compute_lag_bdays
+from validators import (
+    DEFAULT_THRESHOLDS,
+    build_flags,
+    classify_signal,
+    compute_lag_bdays,
+    resolve_low_liquidity_jpy,
+)
 
 BENCHMARK_TICKER = "1306.T"
 BENCHMARK_NAME = "TOPIX連動(基準BM)"
@@ -39,6 +45,7 @@ UNIVERSE: List[Dict[str, object]] = [
     {"band": "bottomOuter", "ticker": "1357.T", "name": "日経ダブルインバース", "src": "TH", "corr": -0.85, "th": 1.2},
     {"band": "bottomOuter", "ticker": "1321.T", "name": "N225参考", "src": "TH", "corr": 0.93, "th": 1.2},
 ]
+
 
 def _make_synthetic_ohlcv(days: int = 45) -> tuple[pd.DataFrame, pd.DataFrame]:
     rng = np.random.default_rng(42)
@@ -124,7 +131,7 @@ def build_payload(
             is_missing=bm_missing,
             lag_bdays=bm_lag,
             turnover_jpy=bm_turnover,
-            low_liquidity_jpy=1_000_000_000.0,
+            low_liquidity_jpy=resolve_low_liquidity_jpy("BM"),
         )
         bm_horizons: Dict[str, object] = {}
         for h in HORIZON_WINDOWS:
@@ -147,6 +154,7 @@ def build_payload(
         tiles: List[Dict[str, object]] = []
         for item in UNIVERSE:
             ticker = str(item["ticker"])
+            src = str(item["src"])
             th = float(item["th"])
             series = close_df[ticker].loc[:dt].dropna() if ticker in close_df.columns else pd.Series(dtype=float)
             last_dt = series.index[-1] if not series.empty else None
@@ -156,7 +164,12 @@ def build_payload(
                 if (ticker in turnover_df.columns and pd.notna(turnover_df.loc[dt, ticker]))
                 else None
             )
-            flags = build_flags(is_missing=is_missing, lag_bdays=lag_bdays, turnover_jpy=turnover_val)
+            flags = build_flags(
+                is_missing=is_missing,
+                lag_bdays=lag_bdays,
+                turnover_jpy=turnover_val,
+                low_liquidity_jpy=resolve_low_liquidity_jpy(src),
+            )
 
             h_map: Dict[str, object] = {}
             for h in HORIZON_WINDOWS:
@@ -183,7 +196,7 @@ def build_payload(
                     "band": item["band"],
                     "ticker": ticker,
                     "name": item["name"],
-                    "src": item["src"],
+                    "src": src,
                     "corr": item["corr"],
                     "th": th,
                     "as_of": last_dt.strftime("%Y-%m-%d") if last_dt is not None else dt_str,
