@@ -364,6 +364,7 @@
       </select>
 
       <button class="btn" id="btnReload" type="button">再読込</button>
+      <button class="btn" id="btnGlossary" type="button">用語集</button>
     </div>
 
     <div class="legend">
@@ -430,8 +431,19 @@
     </section>
   </div>
 
+  <div id="glossaryModal" style="display:none;position:fixed;inset:0;z-index:50;background:rgba(0,0,0,0.7);padding:12px;overflow:auto;">
+    <div style="max-width:720px;margin:24px auto;background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+        <strong style="font-size:14px;">用語集</strong>
+        <button class="btn" id="btnGlossaryClose" type="button">閉じる</button>
+      </div>
+      <div id="glossaryBody" style="font-size:12px;line-height:1.6;color:var(--text);">読み込み中...</div>
+    </div>
+  </div>
+
   <script>
     const DATASET_URL = "./data/heatmap_dataset_v1.json";
+    const GLOSSARY_URL = "./data/glossary_v1.json";
     const CACHE_KEY = "sector_heatmap_dataset_v1_light";
     const MAX_CACHE_FRAMES = 30;
     const HORIZON_KEYS = ["1D", "3D", "5D", "20D"];
@@ -496,6 +508,8 @@
       timer: null
     };
 
+    let glossaryCache = null;
+
     function escapeHtml(value) {
       return String(value ?? "")
         .replace(/&/g, "&amp;")
@@ -513,6 +527,56 @@
       }
       const btn = document.getElementById("btnPlay");
       if (btn) btn.textContent = "再生";
+    }
+
+    function renderGlossaryItems(raw) {
+      const entries = Array.isArray(raw)
+        ? raw
+        : Array.isArray(raw?.terms)
+          ? raw.terms
+          : Array.isArray(raw?.items)
+            ? raw.items
+            : raw && typeof raw === "object"
+              ? Object.entries(raw).map(([term, desc]) => ({ term, desc }))
+              : [];
+
+      if (!entries.length) {
+        return `<pre style="white-space:pre-wrap;margin:0;">${escapeHtml(JSON.stringify(raw, null, 2))}</pre>`;
+      }
+
+      return entries.map(item => {
+        if (typeof item === "string") {
+          return `<div style="padding:6px 0;border-bottom:1px solid var(--border);">${escapeHtml(item)}</div>`;
+        }
+        const term = item.term ?? item.key ?? item.name ?? item.title ?? "";
+        const desc = item.desc ?? item.description ?? item.definition ?? item.text ?? JSON.stringify(item);
+        return `
+          <div style="padding:8px 0;border-bottom:1px solid var(--border);">
+            <div style="font-weight:700;color:var(--accent);">${escapeHtml(term)}</div>
+            <div>${escapeHtml(typeof desc === "string" ? desc : JSON.stringify(desc))}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function openGlossary() {
+      const modal = document.getElementById("glossaryModal");
+      const body = document.getElementById("glossaryBody");
+      modal.style.display = "block";
+      if (glossaryCache) {
+        body.innerHTML = renderGlossaryItems(glossaryCache);
+        return;
+      }
+      body.textContent = "読み込み中...";
+      try {
+        const res = await fetch(`${GLOSSARY_URL}?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        glossaryCache = data;
+        body.innerHTML = renderGlossaryItems(data);
+      } catch (err) {
+        body.innerHTML = `<span class="err-note">用語集の読み込みに失敗しました: ${escapeHtml(err.message)}</span>`;
+      }
     }
 
     function pseudoHorizonEntry(item, di, horizon, isCenter) {
@@ -991,6 +1055,14 @@
         state.errorReason = res.errorReason;
         state.idx = Math.max(0, state.dataset.frames.length - 1);
         render();
+      });
+
+      document.getElementById("btnGlossary").addEventListener("click", openGlossary);
+      document.getElementById("btnGlossaryClose").addEventListener("click", () => {
+        document.getElementById("glossaryModal").style.display = "none";
+      });
+      document.getElementById("glossaryModal").addEventListener("click", e => {
+        if (e.target.id === "glossaryModal") e.currentTarget.style.display = "none";
       });
 
       window.addEventListener("pagehide", () => {
