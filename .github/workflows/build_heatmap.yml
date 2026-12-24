@@ -41,7 +41,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: data/cache
-          #key: heatmap-market-cache-${{ runner.os }}-${{ github.run_id }}
+          key: heatmap-market-cache-v2-${{ runner.os }}-${{ github.run_id }}
           restore-keys: |
             heatmap-market-cache-${{ runner.os }}-
 
