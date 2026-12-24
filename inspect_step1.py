@@ -1,3 +1,4 @@
+cd /path/to/Heat-Map
 python - <<'PY'
 import json
 from pathlib import Path
