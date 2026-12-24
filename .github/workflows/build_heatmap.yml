@@ -59,9 +59,6 @@ jobs:
           fi
           python scripts/build_heatmap_dataset.py $ARGS
           
-          python -c 'from scripts.fetchers import fetch_market_data; r=fetch_market_data(["1306.T"], lookback_days=30); print("META:", r.meta["1306.T"]); df=r.close_df["1306.T"].dropna(); print("TAIL:", df.tail(3).to_dict())'
-
-
       - name: Commit and push updated dataset
         run: |
           git config user.name "github-actions[bot]"
