@@ -42,8 +42,7 @@ jobs:
         with:
           path: data/cache
           key: heatmap-market-cache-v2-${{ runner.os }}-${{ github.run_id }}
-          restore-keys: |
-            heatmap-market-cache-${{ runner.os }}-
+          #restore-keys: heatmap-market-cache-${{ runner.os }}-
 
       - name: Build dataset JSON
         env:
