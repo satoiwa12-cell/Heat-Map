@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-12-24T12:20:51.437620+00:00",
+  "generated_at": "2026-12-24T12:34:54.626365+00:00",
   "calendar_as_of": "2026-12-24",
   "thresholds": {
     "ETF": 1.2,
@@ -208,9 +208,7 @@
           "th": 1.2,
           "as_of": "2026-12-04",
           "lag_bdays": 0,
-          "flags": [
-            "LOW"
-          ],
+          "flags": [],
           "horizons": {
             "1D": {
               "ret": -0.034942,
@@ -247,9 +245,7 @@
           "th": 1.2,
           "as_of": "2026-12-04",
           "lag_bdays": 0,
-          "flags": [
-            "LOW"
-          ],
+          "flags": [],
           "horizons": {
             "1D": {
               "ret": -0.011123,
@@ -438,9 +434,7 @@
           "th": 1.2,
           "as_of": "2026-12-04",
           "lag_bdays": 0,
-          "flags": [
-            "LOW"
-          ],
+          "flags": [],
           "horizons": {
             "1D": {
               "ret": -0.003364,
@@ -516,9 +510,7 @@
           "th": 1.2,
           "as_of": "2026-12-04",
           "lag_bdays": 0,
-          "flags": [
-            "LOW"
-          ],
+          "flags": [],
           "horizons": {
             "1D": {
               "ret": -0.009497,
@@ -672,9 +664,7 @@
           "th": 1.5,
           "as_of": "2026-12-04",
           "lag_bdays": 0,
-          "flags": [
-            "LOW"
-          ],
+          "flags": [],
           "horizons": {
             "1D": {
               "ret": -0.004787,
@@ -935,9 +925,7 @@
           "th": 1.5,
           "as_of": "2026-12-07",
           "lag_bdays": 0,
-          "flags": [
-            "LOW"
-          ],
+          "flags": [],
           "horizons": {
             "1D": {
               "ret": -0.027535,
@@ -1091,9 +1079,7 @@
           "th": 1.2,
           "as_of": "2026-12-07",
           "lag_bdays": 0,
-          "flags": [
-            "LOW"
-          ],
+          "flags": [],
           "horizons": {
             "1D": {
               "ret": -0.003621,
@@ -1130,9 +1116,7 @@
           "th": 1.2,
           "as_of": "2026-12-07",
           "lag_bdays": 0,
-          "flags": [
-            "LOW"
-          ],
+          "flags": [],
           "horizons": {
             "1D": {
               "ret": -0.001451,
@@ -1818,9 +1802,7 @@
           "th": 1.5,
           "as_of": "2026-12-08",
           "lag_bdays": 0,
-          "flags": [
-            "LOW"
-          ],
+          "flags": [],
           "horizons": {
             "1D": {
               "ret": 0.021869,
@@ -2011,9 +1993,7 @@
           "th": 1.2,
           "as_of": "2026-12-08",
           "lag_bdays": 0,
-          "flags": [
-            "LOW"
-          ],
+          "flags": [],
           "horizons": {
             "1D": {
               "ret": -0.009811,
@@ -2165,9 +2145,7 @@
           "th": 1.2,
           "as_of": "2026-12-08",
           "lag_bdays": 0,
-          "flags": [
-            "LOW"
-          ],
+          "flags": [],
           "horizons": {
             "1D": {
               "ret": -0.005248,
@@ -2282,9 +2260,7 @@
           "th": 1.2,
           "as_of": "2026-12-08",
           "lag_bdays": 0,
-          "flags": [
-            "LOW"
-          ],
+          "flags": [],
           "horizons": {
             "1D": {
               "ret": -0.010576,
@@ -2701,9 +2677,7 @@
           "th": 1.5,
           "as_of": "2026-12-09",
           "lag_bdays": 0,
-          "flags": [
-            "LOW"
-          ],
+          "flags": [],
           "horizons": {
             "1D": {
               "ret": -0.014192,
@@ -3163,9 +3137,7 @@
           "th": 1.2,
           "as_of": "2026-12-09",
           "lag_bdays": 0,
-          "flags": [
-            "LOW"
-          ],
+          "flags": [],
           "horizons": {
             "1D": {
               "ret": -0.000563,
@@ -3582,9 +3554,7 @@
           "th": 1.5,
           "as_of": "2026-12-10",
           "lag_bdays": 0,
-          "flags": [
-            "LOW"
-          ],
+          "flags": [],
           "horizons": {
             "1D": {
               "ret": 0.010512,
@@ -3738,9 +3708,7 @@
           "th": 1.2,
           "as_of": "2026-12-10",
           "lag_bdays": 0,
-          "flags": [
-            "LOW"
-          ],
+          "flags": [],
           "horizons": {
             "1D": {
               "ret": 0.003337,
@@ -3970,9 +3938,7 @@
           "th": 1.2,
           "as_of": "2026-12-10",
           "lag_bdays": 0,
-          "flags": [
-            "LOW"
-          ],
+          "flags": [],
           "horizons": {
             "1D": {
               "ret": 0.008041,
@@ -4009,9 +3975,7 @@
           "th": 1.2,
           "as_of": "2026-12-10",
           "lag_bdays": 0,
-          "flags": [
-            "LOW"
-          ],
+          "flags": [],
           "horizons": {
             "1D": {
               "ret": -0.003111,
@@ -4048,9 +4012,7 @@
           "th": 1.2,
           "as_of": "2026-12-10",
           "lag_bdays": 0,
-          "flags": [
-            "LOW"
-          ],
+          "flags": [],
           "horizons": {
             "1D": {
               "ret": -0.014917,
@@ -4621,9 +4583,7 @@
           "th": 1.2,
           "as_of": "2026-12-11",
           "lag_bdays": 0,
-          "flags": [
-            "LOW"
-          ],
+          "flags": [],
           "horizons": {
             "1D": {
               "ret": -0.03799,
@@ -4660,9 +4620,7 @@
           "th": 1.2,
           "as_of": "2026-12-11",
           "lag_bdays": 0,
-          "flags": [
-            "LOW"
-          ],
+          "flags": [],
           "horizons": {
             "1D": {
               "ret": -0.018349,
@@ -4699,9 +4657,7 @@
           "th": 1.5,
           "as_of": "2026-12-11",
           "lag_bdays": 0,
-          "flags": [
-            "LOW"
-          ],
+          "flags": [],
           "horizons": {
             "1D": {
               "ret": -0.028475,
@@ -4931,9 +4887,7 @@
           "th": 1.2,
           "as_of": "2026-12-11",
           "lag_bdays": 0,
-          "flags": [
-            "LOW"
-          ],
+          "flags": [],
           "horizons": {
             "1D": {
               "ret": -0.026857,
@@ -5350,9 +5304,7 @@
           "th": 1.5,
           "as_of": "2026-12-14",
           "lag_bdays": 0,
-          "flags": [
-            "LOW"
-          ],
+          "flags": [],
           "horizons": {
             "1D": {
               "ret": 0.002375,
@@ -5467,9 +5419,7 @@
           "th": 1.5,
           "as_of": "2026-12-14",
           "lag_bdays": 0,
-          "flags": [
-            "LOW"
-          ],
+          "flags": [],
           "horizons": {
             "1D": {
               "ret": 0.001992,
@@ -5506,9 +5456,7 @@
           "th": 1.2,
           "as_of": "2026-12-14",
           "lag_bdays": 0,
-          "flags": [
-            "LOW"
-          ],
+          "flags": [],
           "horizons": {
             "1D": {
               "ret": 0.018562,
@@ -5695,9 +5643,7 @@
           "th": 1.2,
           "as_of": "2026-12-14",
           "lag_bdays": 0,
-          "flags": [
-            "LOW"
-          ],
+          "flags": [],
           "horizons": {
             "1D": {
               "ret": -0.020931,
@@ -5810,9 +5756,7 @@
           "th": 1.2,
           "as_of": "2026-12-14",
           "lag_bdays": 0,
-          "flags": [
-            "LOW"
-          ],
+          "flags": [],
           "horizons": {
             "1D": {
               "ret": 0.025543,
@@ -6229,9 +6173,7 @@
           "th": 1.5,
           "as_of": "2026-12-15",
           "lag_bdays": 0,
-          "flags": [
-            "LOW"
-          ],
+          "flags": [],
           "horizons": {
             "1D": {
               "ret": -0.001421,
@@ -6346,9 +6288,7 @@
           "th": 1.5,
           "as_of": "2026-12-15",
           "lag_bdays": 0,
-          "flags": [
-            "LOW"
-          ],
+          "flags": [],
           "horizons": {
             "1D": {
               "ret": -0.020212,
@@ -6385,9 +6325,7 @@
           "th": 1.2,
           "as_of": "2026-12-15",
           "lag_bdays": 0,
-          "flags": [
-            "LOW"
-          ],
+          "flags": [],
           "horizons": {
             "1D": {
               "ret": -0.001072,
@@ -6461,9 +6399,7 @@
           "th": 1.5,
           "as_of": "2026-12-15",
           "lag_bdays": 0,
-          "flags": [
-            "LOW"
-          ],
+          "flags": [],
           "horizons": {
             "1D": {
               "ret": 0.004571,
@@ -6693,9 +6629,7 @@
           "th": 1.2,
           "as_of": "2026-12-15",
           "lag_bdays": 0,
-          "flags": [
-            "LOW"
-          ],
+          "flags": [],
           "horizons": {
             "1D": {
               "ret": -0.022044,
@@ -6732,9 +6666,7 @@
           "th": 1.5,
           "as_of": "2026-12-15",
           "lag_bdays": 0,
-          "flags": [
-            "LOW"
-          ],
+          "flags": [],
           "horizons": {
             "1D": {
               "ret": -0.015893,
@@ -7112,9 +7044,7 @@
           "th": 1.5,
           "as_of": "2026-12-16",
           "lag_bdays": 0,
-          "flags": [
-            "LOW"
-          ],
+          "flags": [],
           "horizons": {
             "1D": {
               "ret": 0.001898,
@@ -7305,9 +7235,7 @@
           "th": 1.2,
           "as_of": "2026-12-16",
           "lag_bdays": 0,
-          "flags": [
-            "LOW"
-          ],
+          "flags": [],
           "horizons": {
             "1D": {
               "ret": -0.019586,
@@ -7457,9 +7385,7 @@
           "th": 1.2,
           "as_of": "2026-12-16",
           "lag_bdays": 0,
-          "flags": [
-            "LOW"
-          ],
+          "flags": [],
           "horizons": {
             "1D": {
               "ret": -0.007082,
@@ -7991,9 +7917,7 @@
           "th": 1.5,
           "as_of": "2026-12-17",
           "lag_bdays": 0,
-          "flags": [
-            "LOW"
-          ],
+          "flags": [],
           "horizons": {
             "1D": {
               "ret": 0.028416,
@@ -8186,9 +8110,7 @@
           "th": 1.2,
           "as_of": "2026-12-17",
           "lag_bdays": 0,
-          "flags": [
-            "LOW"
-          ],
+          "flags": [],
           "horizons": {
             "1D": {
               "ret": 0.001537,
@@ -8457,9 +8379,7 @@
           "th": 1.2,
           "as_of": "2026-12-17",
           "lag_bdays": 0,
-          "flags": [
-            "LOW"
-          ],
+          "flags": [],
           "horizons": {
             "1D": {
               "ret": 0.001205,
@@ -8913,9 +8833,7 @@
           "th": 1.5,
           "as_of": "2026-12-18",
           "lag_bdays": 0,
-          "flags": [
-            "LOW"
-          ],
+          "flags": [],
           "horizons": {
             "1D": {
               "ret": 0.008342,
@@ -9063,9 +8981,7 @@
           "th": 1.2,
           "as_of": "2026-12-18",
           "lag_bdays": 0,
-          "flags": [
-            "LOW"
-          ],
+          "flags": [],
           "horizons": {
             "1D": {
               "ret": 0.023782,
@@ -9373,9 +9289,7 @@
           "th": 1.5,
           "as_of": "2026-12-18",
           "lag_bdays": 0,
-          "flags": [
-            "LOW"
-          ],
+          "flags": [],
           "horizons": {
             "1D": {
               "ret": 0.002347,
@@ -10652,9 +10566,7 @@
           "th": 1.5,
           "as_of": "2026-12-22",
           "lag_bdays": 0,
-          "flags": [
-            "LOW"
-          ],
+          "flags": [],
           "horizons": {
             "1D": {
               "ret": null,
@@ -10730,9 +10642,7 @@
           "th": 1.5,
           "as_of": "2026-12-22",
           "lag_bdays": 0,
-          "flags": [
-            "LOW"
-          ],
+          "flags": [],
           "horizons": {
             "1D": {
               "ret": null,
@@ -10808,9 +10718,7 @@
           "th": 1.2,
           "as_of": "2026-12-22",
           "lag_bdays": 0,
-          "flags": [
-            "LOW"
-          ],
+          "flags": [],
           "horizons": {
             "1D": {
               "ret": null,
@@ -10847,9 +10755,7 @@
           "th": 1.2,
           "as_of": "2026-12-22",
           "lag_bdays": 0,
-          "flags": [
-            "LOW"
-          ],
+          "flags": [],
           "horizons": {
             "1D": {
               "ret": null,
@@ -10925,9 +10831,7 @@
           "th": 1.5,
           "as_of": "2026-12-22",
           "lag_bdays": 0,
-          "flags": [
-            "LOW"
-          ],
+          "flags": [],
           "horizons": {
             "1D": {
               "ret": null,
@@ -11118,9 +11022,7 @@
           "th": 1.2,
           "as_of": "2026-12-22",
           "lag_bdays": 0,
-          "flags": [
-            "LOW"
-          ],
+          "flags": [],
           "horizons": {
             "1D": {
               "ret": null,
@@ -11732,9 +11634,7 @@
           "th": 1.2,
           "as_of": "2026-12-23",
           "lag_bdays": 0,
-          "flags": [
-            "LOW"
-          ],
+          "flags": [],
           "horizons": {
             "1D": {
               "ret": 0.00625,
@@ -12003,9 +11903,7 @@
           "th": 1.2,
           "as_of": "2026-12-23",
           "lag_bdays": 0,
-          "flags": [
-            "LOW"
-          ],
+          "flags": [],
           "horizons": {
             "1D": {
               "ret": -0.009327,
@@ -12159,9 +12057,7 @@
           "th": 1.5,
           "as_of": "2026-12-23",
           "lag_bdays": 0,
-          "flags": [
-            "LOW"
-          ],
+          "flags": [],
           "horizons": {
             "1D": {
               "ret": -0.003931,
@@ -12615,9 +12511,7 @@
           "th": 1.2,
           "as_of": "2026-12-24",
           "lag_bdays": 0,
-          "flags": [
-            "LOW"
-          ],
+          "flags": [],
           "horizons": {
             "1D": {
               "ret": 0.0,
@@ -12693,9 +12587,7 @@
           "th": 1.5,
           "as_of": "2026-12-24",
           "lag_bdays": 0,
-          "flags": [
-            "LOW"
-          ],
+          "flags": [],
           "horizons": {
             "1D": {
               "ret": 0.00441,
@@ -12886,9 +12778,7 @@
           "th": 1.2,
           "as_of": "2026-12-24",
           "lag_bdays": 0,
-          "flags": [
-            "LOW"
-          ],
+          "flags": [],
           "horizons": {
             "1D": {
               "ret": 0.002942,
