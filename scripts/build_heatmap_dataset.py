@@ -9,6 +9,7 @@ import pandas as pd
 
 from calculators import HORIZON_WINDOWS, compute_returns_and_rs, compute_turnover_ratio
 from exporter import build_horizon_entry, write_dataset_outputs
+from fetchers import fetch_market_data
 from validators import DEFAULT_THRESHOLDS, build_flags, classify_signal, compute_lag_bdays
 
 BENCHMARK_TICKER = "1306.T"
@@ -56,11 +57,28 @@ def _make_synthetic_ohlcv(days: int = 45) -> tuple[pd.DataFrame, pd.DataFrame]:
     return pd.DataFrame(close_data, index=idx), pd.DataFrame(turnover_data, index=idx)
 
 
-def load_inputs(close_csv: Optional[Path], turnover_csv: Optional[Path]) -> tuple[pd.DataFrame, pd.DataFrame]:
+def load_inputs(
+    close_csv: Optional[Path],
+    turnover_csv: Optional[Path],
+    live: bool = False,
+    cache_dir: Optional[Path] = Path("data/cache"),
+    turnover_override_csv: Optional[Path] = None,
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    if live:
+        tickers = [BENCHMARK_TICKER] + [str(u["ticker"]) for u in UNIVERSE]
+        fetched = fetch_market_data(
+            tickers=tickers,
+            lookback_days=120,
+            cache_dir=cache_dir,
+            turnover_override_csv=turnover_override_csv,
+        )
+        return fetched.close_df, fetched.turnover_df
+
     if close_csv and turnover_csv and close_csv.exists() and turnover_csv.exists():
         close_df = pd.read_csv(close_csv, index_col=0, parse_dates=True).sort_index()
         turnover_df = pd.read_csv(turnover_csv, index_col=0, parse_dates=True).sort_index()
         return close_df, turnover_df
+
     return _make_synthetic_ohlcv()
 
 
@@ -69,7 +87,15 @@ def build_payload(
     turnover_df: pd.DataFrame,
     lookback_frames: int = 15,
     provisional: bool = False,
+    strict_bm: bool = False,
 ) -> Dict[str, object]:
+    if close_df.empty or BENCHMARK_TICKER not in close_df.columns:
+        raise RuntimeError(f"Benchmark {BENCHMARK_TICKER} missing from close_df")
+
+    bm_valid = close_df[BENCHMARK_TICKER].dropna()
+    if bm_valid.empty and strict_bm:
+        raise RuntimeError(f"Benchmark {BENCHMARK_TICKER} has no valid observations")
+
     metrics_by_horizon = compute_returns_and_rs(close_df, BENCHMARK_TICKER)
     vol_ratio_df = compute_turnover_ratio(turnover_df, window=20)
 
@@ -81,11 +107,14 @@ def build_payload(
     for dt in frame_dates:
         dt_str = dt.strftime("%Y-%m-%d")
 
-        # Benchmark
         bm_series = close_df[BENCHMARK_TICKER].loc[:dt].dropna()
         bm_last_dt = bm_series.index[-1] if not bm_series.empty else None
         bm_lag, bm_missing = compute_lag_bdays(trading_index, dt, bm_last_dt)
-        bm_turnover = float(turnover_df.loc[dt, BENCHMARK_TICKER]) if BENCHMARK_TICKER in turnover_df.columns else None
+        bm_turnover = (
+            float(turnover_df.loc[dt, BENCHMARK_TICKER])
+            if (BENCHMARK_TICKER in turnover_df.columns and pd.notna(turnover_df.loc[dt, BENCHMARK_TICKER]))
+            else None
+        )
         bm_flags = build_flags(
             is_missing=bm_missing,
             lag_bdays=bm_lag,
@@ -94,8 +123,10 @@ def build_payload(
         )
         bm_horizons: Dict[str, object] = {}
         for h in HORIZON_WINDOWS:
-            ret_val = float(metrics_by_horizon[h]["ret"].loc[dt, BENCHMARK_TICKER]) if pd.notna(metrics_by_horizon[h]["ret"].loc[dt, BENCHMARK_TICKER]) else None
-            vol_val = float(vol_ratio_df.loc[dt, BENCHMARK_TICKER]) if pd.notna(vol_ratio_df.loc[dt, BENCHMARK_TICKER]) else None
+            ret_raw = metrics_by_horizon[h]["ret"].loc[dt, BENCHMARK_TICKER]
+            vol_raw = vol_ratio_df.loc[dt, BENCHMARK_TICKER] if BENCHMARK_TICKER in vol_ratio_df.columns else np.nan
+            ret_val = None if pd.isna(ret_raw) else float(ret_raw)
+            vol_val = None if pd.isna(vol_raw) else float(vol_raw)
             sig = classify_signal(
                 ticker=BENCHMARK_TICKER,
                 benchmark_ticker=BENCHMARK_TICKER,
@@ -108,7 +139,6 @@ def build_payload(
             )
             bm_horizons[h] = build_horizon_entry(ret_val, 0.0, vol_val, sig)
 
-        # Tiles
         tiles: List[Dict[str, object]] = []
         for item in UNIVERSE:
             ticker = str(item["ticker"])
@@ -116,7 +146,11 @@ def build_payload(
             series = close_df[ticker].loc[:dt].dropna() if ticker in close_df.columns else pd.Series(dtype=float)
             last_dt = series.index[-1] if not series.empty else None
             lag_bdays, is_missing = compute_lag_bdays(trading_index, dt, last_dt)
-            turnover_val = float(turnover_df.loc[dt, ticker]) if (ticker in turnover_df.columns and pd.notna(turnover_df.loc[dt, ticker])) else None
+            turnover_val = (
+                float(turnover_df.loc[dt, ticker])
+                if (ticker in turnover_df.columns and pd.notna(turnover_df.loc[dt, ticker]))
+                else None
+            )
             flags = build_flags(is_missing=is_missing, lag_bdays=lag_bdays, turnover_jpy=turnover_val)
 
             h_map: Dict[str, object] = {}
@@ -183,18 +217,29 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Build sector heatmap JSON dataset.")
     parser.add_argument("--close-csv", type=Path, default=None)
     parser.add_argument("--turnover-csv", type=Path, default=None)
+    parser.add_argument("--turnover-override-csv", type=Path, default=None)
+    parser.add_argument("--cache-dir", type=Path, default=Path("data/cache"))
+    parser.add_argument("--live", action="store_true")
+    parser.add_argument("--strict-bm", action="store_true")
     parser.add_argument("--out", type=Path, default=Path("data/heatmap_dataset_v1.json"))
     parser.add_argument("--archive-dir", type=Path, default=Path("data/archive"))
     parser.add_argument("--frames", type=int, default=15)
     parser.add_argument("--provisional", action="store_true")
     args = parser.parse_args()
 
-    close_df, turnover_df = load_inputs(args.close_csv, args.turnover_csv)
+    close_df, turnover_df = load_inputs(
+        close_csv=args.close_csv,
+        turnover_csv=args.turnover_csv,
+        live=args.live,
+        cache_dir=args.cache_dir,
+        turnover_override_csv=args.turnover_override_csv,
+    )
     payload = build_payload(
         close_df=close_df,
         turnover_df=turnover_df,
         lookback_frames=args.frames,
         provisional=args.provisional,
+        strict_bm=args.strict_bm,
     )
     write_dataset_outputs(payload, latest_path=args.out, archive_dir=args.archive_dir)
 
