@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-12-24T14:31:32.058089+00:00",
+  "generated_at": "2026-12-24T15:15:54.210744+00:00",
   "calendar_as_of": "2026-12-24",
   "thresholds": {
     "ETF": 1.2,
@@ -11980,32 +11980,34 @@
       "benchmark": {
         "ticker": "1306.T",
         "name": "TOPIX連動(基準BM)",
-        "as_of": "2026-12-24",
-        "lag_bdays": 0,
-        "flags": [],
+        "as_of": "2026-12-23",
+        "lag_bdays": 1,
+        "flags": [
+          "STALE"
+        ],
         "horizons": {
           "1D": {
-            "ret": 0.008303,
+            "ret": null,
             "rs": 0.0,
-            "vol_ratio": 0.7511,
+            "vol_ratio": null,
             "signal": "NONE"
           },
           "3D": {
             "ret": null,
             "rs": 0.0,
-            "vol_ratio": 0.7511,
+            "vol_ratio": null,
             "signal": "NONE"
           },
           "5D": {
-            "ret": 0.030447,
+            "ret": null,
             "rs": 0.0,
-            "vol_ratio": 0.7511,
+            "vol_ratio": null,
             "signal": "NONE"
           },
           "20D": {
-            "ret": 0.046376,
+            "ret": null,
             "rs": 0.0,
-            "vol_ratio": 0.7511,
+            "vol_ratio": null,
             "signal": "NONE"
           }
         }
@@ -12018,32 +12020,34 @@
           "src": "PX",
           "corr": 0.72,
           "th": 1.5,
-          "as_of": "2026-12-24",
-          "lag_bdays": 0,
-          "flags": [],
+          "as_of": "2026-12-23",
+          "lag_bdays": 1,
+          "flags": [
+            "STALE"
+          ],
           "horizons": {
             "1D": {
-              "ret": 0.016622,
-              "rs": 0.008319,
-              "vol_ratio": 0.6364,
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
               "signal": "NONE"
             },
             "3D": {
-              "ret": 0.016189,
+              "ret": null,
               "rs": null,
-              "vol_ratio": 0.6364,
+              "vol_ratio": null,
               "signal": "NONE"
             },
             "5D": {
-              "ret": 0.035927,
-              "rs": 0.005481,
-              "vol_ratio": 0.6364,
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
               "signal": "NONE"
             },
             "20D": {
-              "ret": 0.096572,
-              "rs": 0.050196,
-              "vol_ratio": 0.6364,
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
               "signal": "NONE"
             }
           }
@@ -12055,32 +12059,34 @@
           "src": "PX",
           "corr": 0.69,
           "th": 1.5,
-          "as_of": "2026-12-24",
-          "lag_bdays": 0,
-          "flags": [],
+          "as_of": "2026-12-23",
+          "lag_bdays": 1,
+          "flags": [
+            "STALE"
+          ],
           "horizons": {
             "1D": {
-              "ret": 0.005882,
-              "rs": -0.002421,
-              "vol_ratio": 0.5663,
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
               "signal": "NONE"
             },
             "3D": {
-              "ret": 0.006985,
+              "ret": null,
               "rs": null,
-              "vol_ratio": 0.5663,
+              "vol_ratio": null,
               "signal": "NONE"
             },
             "5D": {
-              "ret": 0.01486,
-              "rs": -0.015586,
-              "vol_ratio": 0.5663,
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
               "signal": "NONE"
             },
             "20D": {
-              "ret": 0.038102,
-              "rs": -0.008274,
-              "vol_ratio": 0.5663,
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
               "signal": "NONE"
             }
           }
@@ -12092,32 +12098,34 @@
           "src": "PX",
           "corr": 0.64,
           "th": 1.5,
-          "as_of": "2026-12-24",
-          "lag_bdays": 0,
-          "flags": [],
+          "as_of": "2026-12-23",
+          "lag_bdays": 1,
+          "flags": [
+            "STALE"
+          ],
           "horizons": {
             "1D": {
-              "ret": 0.010289,
-              "rs": 0.001986,
-              "vol_ratio": 0.6238,
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
               "signal": "NONE"
             },
             "3D": {
-              "ret": 0.011612,
+              "ret": null,
               "rs": null,
-              "vol_ratio": 0.6238,
+              "vol_ratio": null,
               "signal": "NONE"
             },
             "5D": {
-              "ret": 0.022326,
-              "rs": -0.00812,
-              "vol_ratio": 0.6238,
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
               "signal": "NONE"
             },
             "20D": {
-              "ret": 0.034159,
-              "rs": -0.012217,
-              "vol_ratio": 0.6238,
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
               "signal": "NONE"
             }
           }
@@ -12129,32 +12137,34 @@
           "src": "PX",
           "corr": 0.58,
           "th": 1.5,
-          "as_of": "2026-12-24",
-          "lag_bdays": 0,
-          "flags": [],
+          "as_of": "2026-12-23",
+          "lag_bdays": 1,
+          "flags": [
+            "STALE"
+          ],
           "horizons": {
             "1D": {
-              "ret": 0.001325,
-              "rs": -0.006977,
-              "vol_ratio": 0.52,
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
               "signal": "NONE"
             },
             "3D": {
-              "ret": 0.018296,
+              "ret": null,
               "rs": null,
-              "vol_ratio": 0.52,
+              "vol_ratio": null,
               "signal": "NONE"
             },
             "5D": {
-              "ret": 0.057857,
-              "rs": 0.02741,
-              "vol_ratio": 0.52,
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
               "signal": "NONE"
             },
             "20D": {
-              "ret": 0.015877,
-              "rs": -0.030499,
-              "vol_ratio": 0.52,
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
               "signal": "NONE"
             }
           }
@@ -12166,32 +12176,34 @@
           "src": "ETF",
           "corr": 0.91,
           "th": 1.2,
-          "as_of": "2026-12-24",
-          "lag_bdays": 0,
-          "flags": [],
+          "as_of": "2026-12-23",
+          "lag_bdays": 1,
+          "flags": [
+            "STALE"
+          ],
           "horizons": {
             "1D": {
-              "ret": 0.01215,
-              "rs": 0.003847,
-              "vol_ratio": 0.5358,
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
               "signal": "NONE"
             },
             "3D": {
-              "ret": -0.006655,
+              "ret": null,
               "rs": null,
-              "vol_ratio": 0.5358,
+              "vol_ratio": null,
               "signal": "NONE"
             },
             "5D": {
-              "ret": 0.021259,
-              "rs": -0.009188,
-              "vol_ratio": 0.5358,
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
               "signal": "NONE"
             },
             "20D": {
-              "ret": 0.055392,
-              "rs": 0.009016,
-              "vol_ratio": 0.5358,
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
               "signal": "NONE"
             }
           }
@@ -12203,32 +12215,34 @@
           "src": "ETF",
           "corr": 0.86,
           "th": 1.2,
-          "as_of": "2026-12-24",
-          "lag_bdays": 0,
-          "flags": [],
+          "as_of": "2026-12-23",
+          "lag_bdays": 1,
+          "flags": [
+            "STALE"
+          ],
           "horizons": {
             "1D": {
-              "ret": 0.0,
-              "rs": -0.008303,
-              "vol_ratio": 0.8409,
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
               "signal": "NONE"
             },
             "3D": {
               "ret": null,
               "rs": null,
-              "vol_ratio": 0.8409,
+              "vol_ratio": null,
               "signal": "NONE"
             },
             "5D": {
-              "ret": 0.049866,
-              "rs": 0.019419,
-              "vol_ratio": 0.8409,
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
               "signal": "NONE"
             },
             "20D": {
-              "ret": 0.035958,
-              "rs": -0.010418,
-              "vol_ratio": 0.8409,
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
               "signal": "NONE"
             }
           }
@@ -12240,32 +12254,34 @@
           "src": "PX",
           "corr": 0.83,
           "th": 1.5,
-          "as_of": "2026-12-24",
-          "lag_bdays": 0,
-          "flags": [],
+          "as_of": "2026-12-23",
+          "lag_bdays": 1,
+          "flags": [
+            "STALE"
+          ],
           "horizons": {
             "1D": {
-              "ret": -6.2e-05,
-              "rs": -0.008364,
-              "vol_ratio": 0.6489,
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
               "signal": "NONE"
             },
             "3D": {
-              "ret": 0.003919,
+              "ret": null,
               "rs": null,
-              "vol_ratio": 0.6489,
+              "vol_ratio": null,
               "signal": "NONE"
             },
             "5D": {
-              "ret": 0.04337,
-              "rs": 0.012923,
-              "vol_ratio": 0.6489,
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
               "signal": "NONE"
             },
             "20D": {
-              "ret": 0.124161,
-              "rs": 0.077785,
-              "vol_ratio": 0.6489,
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
               "signal": "NONE"
             }
           }
@@ -12277,33 +12293,35 @@
           "src": "PX",
           "corr": 0.8,
           "th": 1.5,
-          "as_of": "2026-12-24",
-          "lag_bdays": 0,
-          "flags": [],
+          "as_of": "2026-12-23",
+          "lag_bdays": 1,
+          "flags": [
+            "STALE"
+          ],
           "horizons": {
             "1D": {
-              "ret": 0.010231,
-              "rs": 0.001928,
-              "vol_ratio": 1.6031,
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
               "signal": "NONE"
             },
             "3D": {
-              "ret": 0.053322,
+              "ret": null,
               "rs": null,
-              "vol_ratio": 1.6031,
+              "vol_ratio": null,
               "signal": "NONE"
             },
             "5D": {
-              "ret": 0.098063,
-              "rs": 0.067617,
-              "vol_ratio": 1.6031,
-              "signal": "BUY"
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
+              "signal": "NONE"
             },
             "20D": {
-              "ret": 0.072673,
-              "rs": 0.026297,
-              "vol_ratio": 1.6031,
-              "signal": "BUY"
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
+              "signal": "NONE"
             }
           }
         },
@@ -12314,32 +12332,34 @@
           "src": "ETF",
           "corr": 0.71,
           "th": 1.2,
-          "as_of": "2026-12-24",
-          "lag_bdays": 0,
-          "flags": [],
+          "as_of": "2026-12-23",
+          "lag_bdays": 1,
+          "flags": [
+            "STALE"
+          ],
           "horizons": {
             "1D": {
-              "ret": 0.008502,
-              "rs": 0.000199,
-              "vol_ratio": 0.9674,
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
               "signal": "NONE"
             },
             "3D": {
               "ret": null,
               "rs": null,
-              "vol_ratio": 0.9674,
+              "vol_ratio": null,
               "signal": "NONE"
             },
             "5D": {
-              "ret": 0.042839,
-              "rs": 0.012392,
-              "vol_ratio": 0.9674,
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
               "signal": "NONE"
             },
             "20D": {
-              "ret": -0.008511,
-              "rs": -0.054887,
-              "vol_ratio": 0.9674,
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
               "signal": "NONE"
             }
           }
@@ -12351,32 +12371,34 @@
           "src": "ETF",
           "corr": 0.67,
           "th": 1.2,
-          "as_of": "2026-12-24",
-          "lag_bdays": 0,
-          "flags": [],
+          "as_of": "2026-12-23",
+          "lag_bdays": 1,
+          "flags": [
+            "STALE"
+          ],
           "horizons": {
             "1D": {
-              "ret": 0.004283,
-              "rs": -0.00402,
-              "vol_ratio": 0.4397,
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
               "signal": "NONE"
             },
             "3D": {
-              "ret": 0.010474,
+              "ret": null,
               "rs": null,
-              "vol_ratio": 0.4397,
+              "vol_ratio": null,
               "signal": "NONE"
             },
             "5D": {
-              "ret": 0.04674,
-              "rs": 0.016293,
-              "vol_ratio": 0.4397,
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
               "signal": "NONE"
             },
             "20D": {
-              "ret": -0.018016,
-              "rs": -0.064392,
-              "vol_ratio": 0.4397,
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
               "signal": "NONE"
             }
           }
@@ -12388,32 +12410,34 @@
           "src": "ETF",
           "corr": 0.63,
           "th": 1.2,
-          "as_of": "2026-12-24",
-          "lag_bdays": 0,
-          "flags": [],
+          "as_of": "2026-12-23",
+          "lag_bdays": 1,
+          "flags": [
+            "STALE"
+          ],
           "horizons": {
             "1D": {
-              "ret": 0.008536,
-              "rs": 0.000234,
-              "vol_ratio": 0.9944,
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
               "signal": "NONE"
             },
             "3D": {
-              "ret": 0.000257,
+              "ret": null,
               "rs": null,
-              "vol_ratio": 0.9944,
+              "vol_ratio": null,
               "signal": "NONE"
             },
             "5D": {
-              "ret": 0.045196,
-              "rs": 0.014749,
-              "vol_ratio": 0.9944,
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
               "signal": "NONE"
             },
             "20D": {
-              "ret": 0.154675,
-              "rs": 0.108299,
-              "vol_ratio": 0.9944,
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
               "signal": "NONE"
             }
           }
@@ -12425,32 +12449,34 @@
           "src": "ETF",
           "corr": 0.56,
           "th": 1.2,
-          "as_of": "2026-12-24",
-          "lag_bdays": 0,
-          "flags": [],
+          "as_of": "2026-12-23",
+          "lag_bdays": 1,
+          "flags": [
+            "STALE"
+          ],
           "horizons": {
             "1D": {
-              "ret": 0.002669,
-              "rs": -0.005634,
-              "vol_ratio": 0.5327,
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
               "signal": "NONE"
             },
             "3D": {
-              "ret": -0.002369,
+              "ret": null,
               "rs": null,
-              "vol_ratio": 0.5327,
+              "vol_ratio": null,
               "signal": "NONE"
             },
             "5D": {
-              "ret": 0.004755,
-              "rs": -0.025692,
-              "vol_ratio": 0.5327,
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
               "signal": "NONE"
             },
             "20D": {
-              "ret": 0.043874,
-              "rs": -0.002502,
-              "vol_ratio": 0.5327,
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
               "signal": "NONE"
             }
           }
@@ -12462,32 +12488,34 @@
           "src": "ETF",
           "corr": 0.48,
           "th": 1.2,
-          "as_of": "2026-12-24",
-          "lag_bdays": 0,
-          "flags": [],
+          "as_of": "2026-12-23",
+          "lag_bdays": 1,
+          "flags": [
+            "STALE"
+          ],
           "horizons": {
             "1D": {
-              "ret": 0.002942,
-              "rs": -0.005361,
-              "vol_ratio": 0.4663,
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
               "signal": "NONE"
             },
             "3D": {
               "ret": null,
               "rs": null,
-              "vol_ratio": 0.4663,
+              "vol_ratio": null,
               "signal": "NONE"
             },
             "5D": {
-              "ret": 0.02588,
-              "rs": -0.004566,
-              "vol_ratio": 0.4663,
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
               "signal": "NONE"
             },
             "20D": {
-              "ret": -0.02988,
-              "rs": -0.076257,
-              "vol_ratio": 0.4663,
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
               "signal": "NONE"
             }
           }
@@ -12499,32 +12527,34 @@
           "src": "PX",
           "corr": 0.42,
           "th": 1.5,
-          "as_of": "2026-12-24",
-          "lag_bdays": 0,
-          "flags": [],
+          "as_of": "2026-12-23",
+          "lag_bdays": 1,
+          "flags": [
+            "STALE"
+          ],
           "horizons": {
             "1D": {
-              "ret": 0.003473,
-              "rs": -0.00483,
-              "vol_ratio": 0.4747,
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
               "signal": "NONE"
             },
             "3D": {
-              "ret": 0.011639,
+              "ret": null,
               "rs": null,
-              "vol_ratio": 0.4747,
+              "vol_ratio": null,
               "signal": "NONE"
             },
             "5D": {
-              "ret": 0.019507,
-              "rs": -0.010939,
-              "vol_ratio": 0.4747,
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
               "signal": "NONE"
             },
             "20D": {
-              "ret": -0.062837,
-              "rs": -0.109213,
-              "vol_ratio": 0.4747,
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
               "signal": "NONE"
             }
           }
@@ -12536,32 +12566,34 @@
           "src": "PX",
           "corr": 0.46,
           "th": 1.5,
-          "as_of": "2026-12-24",
-          "lag_bdays": 0,
-          "flags": [],
+          "as_of": "2026-12-23",
+          "lag_bdays": 1,
+          "flags": [
+            "STALE"
+          ],
           "horizons": {
             "1D": {
-              "ret": 0.002201,
-              "rs": -0.006102,
-              "vol_ratio": 0.4627,
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
               "signal": "NONE"
             },
             "3D": {
-              "ret": 0.022056,
+              "ret": null,
               "rs": null,
-              "vol_ratio": 0.4627,
+              "vol_ratio": null,
               "signal": "NONE"
             },
             "5D": {
-              "ret": 0.032457,
-              "rs": 0.00201,
-              "vol_ratio": 0.4627,
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
               "signal": "NONE"
             },
             "20D": {
-              "ret": 0.01393,
-              "rs": -0.032446,
-              "vol_ratio": 0.4627,
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
               "signal": "NONE"
             }
           }
@@ -12573,32 +12605,34 @@
           "src": "PX",
           "corr": 0.42,
           "th": 1.5,
-          "as_of": "2026-12-24",
-          "lag_bdays": 0,
-          "flags": [],
+          "as_of": "2026-12-23",
+          "lag_bdays": 1,
+          "flags": [
+            "STALE"
+          ],
           "horizons": {
             "1D": {
-              "ret": 0.004007,
-              "rs": -0.004296,
-              "vol_ratio": 0.4474,
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
               "signal": "NONE"
             },
             "3D": {
-              "ret": 0.037387,
+              "ret": null,
               "rs": null,
-              "vol_ratio": 0.4474,
+              "vol_ratio": null,
               "signal": "NONE"
             },
             "5D": {
-              "ret": 0.044202,
-              "rs": 0.013755,
-              "vol_ratio": 0.4474,
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
               "signal": "NONE"
             },
             "20D": {
-              "ret": 0.042476,
-              "rs": -0.0039,
-              "vol_ratio": 0.4474,
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
               "signal": "NONE"
             }
           }
@@ -12610,32 +12644,34 @@
           "src": "PX",
           "corr": 0.34,
           "th": 1.5,
-          "as_of": "2026-12-24",
-          "lag_bdays": 0,
-          "flags": [],
+          "as_of": "2026-12-23",
+          "lag_bdays": 1,
+          "flags": [
+            "STALE"
+          ],
           "horizons": {
             "1D": {
-              "ret": 0.007109,
-              "rs": -0.001194,
-              "vol_ratio": 0.6361,
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
               "signal": "NONE"
             },
             "3D": {
-              "ret": 0.025076,
+              "ret": null,
               "rs": null,
-              "vol_ratio": 0.6361,
+              "vol_ratio": null,
               "signal": "NONE"
             },
             "5D": {
-              "ret": 0.027417,
-              "rs": -0.00303,
-              "vol_ratio": 0.6361,
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
               "signal": "NONE"
             },
             "20D": {
-              "ret": 0.106375,
-              "rs": 0.059999,
-              "vol_ratio": 0.6361,
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
               "signal": "NONE"
             }
           }
@@ -12647,32 +12683,34 @@
           "src": "TH",
           "corr": 0.51,
           "th": 1.2,
-          "as_of": "2026-12-24",
-          "lag_bdays": 0,
-          "flags": [],
+          "as_of": "2026-12-23",
+          "lag_bdays": 1,
+          "flags": [
+            "STALE"
+          ],
           "horizons": {
             "1D": {
-              "ret": 0.004265,
-              "rs": -0.004038,
-              "vol_ratio": 0.8054,
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
               "signal": "NONE"
             },
             "3D": {
               "ret": null,
               "rs": null,
-              "vol_ratio": 0.8054,
+              "vol_ratio": null,
               "signal": "NONE"
             },
             "5D": {
-              "ret": 0.044044,
-              "rs": 0.013597,
-              "vol_ratio": 0.8054,
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
               "signal": "NONE"
             },
             "20D": {
-              "ret": 0.024362,
-              "rs": -0.022014,
-              "vol_ratio": 0.8054,
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
               "signal": "NONE"
             }
           }
@@ -12684,32 +12722,34 @@
           "src": "TH",
           "corr": 0.78,
           "th": 1.2,
-          "as_of": "2026-12-24",
-          "lag_bdays": 0,
-          "flags": [],
+          "as_of": "2026-12-23",
+          "lag_bdays": 1,
+          "flags": [
+            "STALE"
+          ],
           "horizons": {
             "1D": {
-              "ret": 0.005198,
-              "rs": -0.003105,
-              "vol_ratio": 0.4206,
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
               "signal": "NONE"
             },
             "3D": {
               "ret": null,
               "rs": null,
-              "vol_ratio": 0.4206,
+              "vol_ratio": null,
               "signal": "NONE"
             },
             "5D": {
-              "ret": -0.031915,
-              "rs": -0.062362,
-              "vol_ratio": 0.4206,
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
               "signal": "NONE"
             },
             "20D": {
-              "ret": 0.085995,
-              "rs": 0.039619,
-              "vol_ratio": 0.4206,
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
               "signal": "NONE"
             }
           }
@@ -12721,32 +12761,34 @@
           "src": "TH",
           "corr": 0.15,
           "th": 1.2,
-          "as_of": "2026-12-24",
-          "lag_bdays": 0,
-          "flags": [],
+          "as_of": "2026-12-23",
+          "lag_bdays": 1,
+          "flags": [
+            "STALE"
+          ],
           "horizons": {
             "1D": {
-              "ret": 0.018492,
-              "rs": 0.010189,
-              "vol_ratio": 1.7661,
-              "signal": "BUY"
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
+              "signal": "NONE"
             },
             "3D": {
               "ret": null,
               "rs": null,
-              "vol_ratio": 1.7661,
+              "vol_ratio": null,
               "signal": "NONE"
             },
             "5D": {
-              "ret": -0.010665,
-              "rs": -0.041112,
-              "vol_ratio": 1.7661,
-              "signal": "SELL"
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
+              "signal": "NONE"
             },
             "20D": {
-              "ret": 0.039823,
-              "rs": -0.006553,
-              "vol_ratio": 1.7661,
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
               "signal": "NONE"
             }
           }
@@ -12758,32 +12800,34 @@
           "src": "TH",
           "corr": -0.85,
           "th": 1.2,
-          "as_of": "2026-12-24",
-          "lag_bdays": 0,
-          "flags": [],
+          "as_of": "2026-12-23",
+          "lag_bdays": 1,
+          "flags": [
+            "STALE"
+          ],
           "horizons": {
             "1D": {
-              "ret": -0.016166,
-              "rs": -0.024469,
-              "vol_ratio": 0.6025,
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
               "signal": "NONE"
             },
             "3D": {
               "ret": null,
               "rs": null,
-              "vol_ratio": 0.6025,
+              "vol_ratio": null,
               "signal": "NONE"
             },
             "5D": {
-              "ret": -0.033387,
-              "rs": -0.063834,
-              "vol_ratio": 0.6025,
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
               "signal": "NONE"
             },
             "20D": {
-              "ret": -0.118794,
-              "rs": -0.16517,
-              "vol_ratio": 0.6025,
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
               "signal": "NONE"
             }
           }
@@ -12795,32 +12839,34 @@
           "src": "TH",
           "corr": 0.93,
           "th": 1.2,
-          "as_of": "2026-12-24",
-          "lag_bdays": 0,
-          "flags": [],
+          "as_of": "2026-12-23",
+          "lag_bdays": 1,
+          "flags": [
+            "STALE"
+          ],
           "horizons": {
             "1D": {
-              "ret": 0.008133,
-              "rs": -0.00017,
-              "vol_ratio": 0.8436,
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
               "signal": "NONE"
             },
             "3D": {
               "ret": null,
               "rs": null,
-              "vol_ratio": 0.8436,
+              "vol_ratio": null,
               "signal": "NONE"
             },
             "5D": {
-              "ret": 0.017053,
-              "rs": -0.013394,
-              "vol_ratio": 0.8436,
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
               "signal": "NONE"
             },
             "20D": {
-              "ret": 0.055602,
-              "rs": 0.009226,
-              "vol_ratio": 0.8436,
+              "ret": null,
+              "rs": null,
+              "vol_ratio": null,
               "signal": "NONE"
             }
           }
