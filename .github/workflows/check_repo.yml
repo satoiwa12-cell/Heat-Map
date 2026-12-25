@@ -12,8 +12,10 @@ on:
       - main
     paths:
       - "index.html"
+      - "data/heatmap_dataset_v1.json"
       - "scripts/targets.json"
       - "scripts/analyze_html.py"
+      - "scripts/validate_repo.py"
       - ".github/workflows/check_repo.yml"
 
 concurrency:
@@ -21,7 +23,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  analyze:
+  validate:
     runs-on: ubuntu-latest
     if: github.event_name == 'workflow_dispatch' || github.actor != 'github-actions[bot]'
     steps:
@@ -31,7 +33,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Resolve target HTML path
+      - name: Resolve target paths
         id: target
         run: |
           python - <<'PY'
@@ -55,13 +57,31 @@ jobs:
             --out-json "reports/html_analysis_${{ steps.target.outputs.key }}.json" \
             --out-md "reports/html_analysis_${{ steps.target.outputs.key }}.md"
 
+      - name: Validate dataset and HTML
+        id: validate
+        run: |
+          set +e
+          python scripts/validate_repo.py \
+            --target "${{ steps.target.outputs.key }}" \
+            --summary-json "reports/validation_${{ steps.target.outputs.key }}.json" \
+            --summary-md "reports/validation_${{ steps.target.outputs.key }}.md"
+          rc=$?
+          set -e
+          echo "rc=$rc" >> "$GITHUB_OUTPUT"
+          if [ "$rc" -eq 1 ]; then
+            exit 1
+          fi
+
       - name: Publish GitHub Step Summary
         run: |
+          cat "reports/validation_${{ steps.target.outputs.key }}.md" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
           cat "reports/html_analysis_${{ steps.target.outputs.key }}.md" >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Upload analysis artifacts
+      - name: Upload reports
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: heatmap-analysis-${{ steps.target.outputs.key }}
+          name: heatmap-reports-${{ steps.target.outputs.key }}
           path: reports/
-          if-no-files-found: error
+          if-no-files-found: ignore
