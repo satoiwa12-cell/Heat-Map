@@ -1,1 +1,57 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at": "2026-12-25T22:15:00Z",
+  "calendar_as_of": "2026-12-25",
+  "timezone": "America/New_York",
+  "benchmark_ticker": "SPY",
+  "contracts": {
+    "lag_rule": "US[t] -> JP[t+1]",
+    "vol_ratio": "daily_reference",
+    "corr_definition": "corr_spy",
+    "fred_scoring": "excluded_context_only"
+  },
+  "fred_context": {
+    "as_of": "2026-12-24",
+    "ust_10y": null,
+    "vix": null,
+    "hy_spread_bps": null,
+    "regime_label": "UNKNOWN"
+  },
+  "frames": [
+    {
+      "date": "2026-12-25",
+      "is_provisional": false,
+      "benchmark": {
+        "ticker": "SPY",
+        "as_of": "2026-12-25",
+        "lag_bdays": 0,
+        "flags": [],
+        "corr_spy": 1.0,
+        "horizons": {
+          "1D": { "ret": 0.004, "rs": 0.0, "vol_ratio": 1.05, "signal": "NONE" }
+        }
+      },
+      "tiles": [
+        {
+          "band": "topOuter",
+          "jp": "1620.T",
+          "name": "素材化学",
+          "us": "XLB",
+          "mapping_type": "DIRECT",
+          "sign": 1.0,
+          "weight": 1.0,
+          "th": 1.5,
+          "as_of": "2026-12-25",
+          "lag_bdays": 0,
+          "flags": [],
+          "corr_spy": 0.81,
+          "corr_source": "rolling_20d",
+          "horizons": {
+            "1D": { "ret": 0.008, "rs": 0.004, "vol_ratio": 1.22, "signal": "NONE" }
+          }
+        }
+      ]
+    }
+  ]
+}
 
