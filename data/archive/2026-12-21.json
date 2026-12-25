@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-12-24T23:12:57.996207+00:00",
+  "generated_at": "2026-12-25T08:36:21.403139+00:00",
   "calendar_as_of": "2026-12-21",
   "thresholds": {
     "ETF": 1.2,
