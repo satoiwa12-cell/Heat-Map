@@ -75,7 +75,7 @@
       overflow: hidden;
     }
 
-    .seg button, .btn, select {
+    .seg button, .btn, select, input.search-input {
       background: transparent;
       color: var(--text);
       border: 0;
@@ -116,10 +116,16 @@
 
     .chk input { margin: 0; accent-color: var(--accent); }
 
-    .btn, select {
+    .btn, select, input.search-input {
       background: var(--panel-2);
       border: 1px solid var(--border);
       border-radius: 7px;
+    }
+
+    input.search-input {
+      cursor: text;
+      min-width: 180px;
+      flex: 1 1 180px;
     }
 
     .legend {
@@ -327,6 +333,103 @@
     }
 
     .hidden-dim { opacity: 0.35; }
+
+    /* Glossary Modal */
+    .glossary-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .glossary-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .glossary-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      white-space: normal;
+      word-break: break-word;
+    }
+
+    .glossary-card-hdr {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .glossary-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .glossary-id {
+      font-size: 11px;
+      color: var(--muted);
+      margin-left: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .glossary-scopes {
+      display: inline-flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .scope-chip {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .glossary-summary {
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .glossary-dl {
+      margin: 0;
+      display: grid;
+      grid-template-columns: 96px minmax(0, 1fr);
+      gap: 4px 8px;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .glossary-dl dt {
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .glossary-dl dd {
+      margin: 0;
+      color: var(--text);
+    }
+
+    .glossary-caveat {
+      color: #fcd34d;
+    }
   </style>
 </head>
 <body data-palette="emerald">
@@ -432,10 +535,19 @@
   </div>
 
   <div id="glossaryModal" style="display:none;position:fixed;inset:0;z-index:50;background:rgba(0,0,0,0.7);padding:12px;overflow:auto;">
-    <div style="max-width:720px;margin:24px auto;background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:14px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+    <div style="max-width:780px;margin:24px auto;background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
         <strong style="font-size:14px;">用語集</strong>
         <button class="btn" id="btnGlossaryClose" type="button">閉じる</button>
+      </div>
+      <div class="glossary-controls">
+        <input class="search-input" id="glossarySearch" type="search" placeholder="用語・定義・数式・注意点で検索..." aria-label="用語集検索" />
+        <select id="glossaryScope" aria-label="対象スコープ">
+          <option value="ALL">Scope: 全</option>
+          <option value="COMMON">COMMON</option>
+          <option value="JP">JP</option>
+          <option value="US">US</option>
+        </select>
       </div>
       <div id="glossaryBody" style="font-size:12px;line-height:1.6;color:var(--text);">読み込み中...</div>
     </div>
@@ -505,7 +617,9 @@
       loading: false,
       reloadController: null,
       playing: false,
-      timer: null
+      timer: null,
+      glossaryQuery: "",
+      glossaryScope: "ALL"
     };
 
     let glossaryCache = null;
@@ -529,34 +643,110 @@
       if (btn) btn.textContent = "再生";
     }
 
-    function renderGlossaryItems(raw) {
-      const entries = Array.isArray(raw)
-        ? raw
-        : Array.isArray(raw?.terms)
-          ? raw.terms
-          : Array.isArray(raw?.items)
-            ? raw.items
-            : raw && typeof raw === "object"
-              ? Object.entries(raw).map(([term, desc]) => ({ term, desc }))
-              : [];
+    function normalizeGlossaryEntries(raw) {
+      const sourceEntries = Array.isArray(raw?.entries)
+        ? raw.entries
+        : Array.isArray(raw)
+          ? raw
+          : Array.isArray(raw?.terms)
+            ? raw.terms
+            : Array.isArray(raw?.items)
+              ? raw.items
+              : raw && typeof raw === "object"
+                ? Object.entries(raw).map(([key, val]) => ({ id: key, label: key, summary: val }))
+                : [];
 
+      return sourceEntries.map((item, i) => {
+        if (typeof item === "string") {
+          return {
+            id: `item_${i}`,
+            label: item,
+            scope: [],
+            summary: item,
+            formula_or_rule: "",
+            how_to_read: "",
+            caveats: ""
+          };
+        }
+        const scopes = Array.isArray(item?.scope)
+          ? item.scope.map(s => String(s).toUpperCase())
+          : item?.scope
+            ? [String(item.scope).toUpperCase()]
+            : [];
+
+        const rawSummary = item?.summary ?? item?.desc ?? item?.description ?? item?.definition ?? item?.text ?? "";
+        return {
+          id: String(item?.id ?? item?.key ?? `entry_${i}`),
+          label: String(item?.label ?? item?.term ?? item?.name ?? item?.title ?? item?.id ?? `項目 ${i + 1}`),
+          scope: scopes,
+          summary: typeof rawSummary === "string" ? rawSummary : JSON.stringify(rawSummary),
+          formula_or_rule: String(item?.formula_or_rule ?? ""),
+          how_to_read: String(item?.how_to_read ?? ""),
+          caveats: String(item?.caveats ?? "")
+        };
+      });
+    }
+
+    function renderGlossaryItems(raw) {
+      const entries = normalizeGlossaryEntries(raw);
       if (!entries.length) {
         return `<pre style="white-space:pre-wrap;margin:0;">${escapeHtml(JSON.stringify(raw, null, 2))}</pre>`;
       }
 
-      return entries.map(item => {
-        if (typeof item === "string") {
-          return `<div style="padding:6px 0;border-bottom:1px solid var(--border);">${escapeHtml(item)}</div>`;
-        }
-        const term = item.term ?? item.key ?? item.name ?? item.title ?? "";
-        const desc = item.desc ?? item.description ?? item.definition ?? item.text ?? JSON.stringify(item);
+      const q = state.glossaryQuery.trim().toLowerCase();
+      const scopeFilter = state.glossaryScope;
+
+      const filtered = entries.filter(entry => {
+        const matchScope = scopeFilter === "ALL" || entry.scope.includes(scopeFilter);
+        if (!matchScope) return false;
+        if (!q) return true;
+        const hay = [
+          entry.id,
+          entry.label,
+          entry.scope.join(" "),
+          entry.summary,
+          entry.formula_or_rule,
+          entry.how_to_read,
+          entry.caveats
+        ].join(" ").toLowerCase();
+        return hay.includes(q);
+      });
+
+      const metaHtml = `
+        <div class="glossary-meta">
+          <span>schema: ${escapeHtml(raw?.schema_version || "-")} / updated: ${escapeHtml(raw?.updated_at || "-")}</span>
+          <span>表示: ${filtered.length} / ${entries.length} 件</span>
+        </div>
+      `;
+
+      if (!filtered.length) {
+        return `${metaHtml}<div style="color:var(--muted);padding:12px 0;">条件に一致する用語がありません。</div>`;
+      }
+
+      const cardsHtml = filtered.map(entry => {
+        const scopeChips = entry.scope.map(s => `<span class="scope-chip">${escapeHtml(s)}</span>`).join("");
+        const rows = [
+          entry.formula_or_rule ? `<dt>定義・計算</dt><dd>${escapeHtml(entry.formula_or_rule)}</dd>` : "",
+          entry.how_to_read ? `<dt>見方</dt><dd>${escapeHtml(entry.how_to_read)}</dd>` : "",
+          entry.caveats ? `<dt>注意点</dt><dd class="glossary-caveat">${escapeHtml(entry.caveats)}</dd>` : ""
+        ].filter(Boolean).join("");
+
         return `
-          <div style="padding:8px 0;border-bottom:1px solid var(--border);">
-            <div style="font-weight:700;color:var(--accent);">${escapeHtml(term)}</div>
-            <div>${escapeHtml(typeof desc === "string" ? desc : JSON.stringify(desc))}</div>
-          </div>
+          <article class="glossary-card">
+            <div class="glossary-card-hdr">
+              <div>
+                <span class="glossary-title">${escapeHtml(entry.label)}</span>
+                <span class="glossary-id">${escapeHtml(entry.id)}</span>
+              </div>
+              <div class="glossary-scopes">${scopeChips}</div>
+            </div>
+            <div class="glossary-summary">${escapeHtml(entry.summary)}</div>
+            ${rows ? `<dl class="glossary-dl">${rows}</dl>` : ""}
+          </article>
         `;
       }).join("");
+
+      return `${metaHtml}${cardsHtml}`;
     }
 
     async function openGlossary() {
@@ -893,7 +1083,6 @@
       document.getElementById("asOfLabel").textContent = `as_of: ${state.dataset.calendar_as_of || frame.date}`;
       document.getElementById("errLabel").textContent = state.errorReason ? `(${state.errorReason})` : "";
 
-      // Collapse state
       document.querySelectorAll(".band").forEach(sec => {
         const b = sec.dataset.band;
         const isCol = !!state.collapsed[b];
@@ -902,7 +1091,6 @@
         titleEl.textContent = `${isCol ? "▲" : "▼"} ${b}（${BAND_META[b] || b}）`;
       });
 
-      // Center 1306.T
       const bm = resolveMetric(CENTER_DEF, frame, true, state.mode);
       const bmStrength = flowStrength(bm, true);
       const centerEl = document.getElementById("centerLane");
@@ -922,7 +1110,6 @@
         </div>
       `;
 
-      // Bands tiles & counts
       let staleCount = bm.flags.includes("STALE") ? 1 : 0;
       let missingCount = bm.isMissing ? 1 : 0;
 
@@ -1063,6 +1250,20 @@
       });
       document.getElementById("glossaryModal").addEventListener("click", e => {
         if (e.target.id === "glossaryModal") e.currentTarget.style.display = "none";
+      });
+
+      document.getElementById("glossarySearch").addEventListener("input", e => {
+        state.glossaryQuery = e.target.value;
+        if (glossaryCache) {
+          document.getElementById("glossaryBody").innerHTML = renderGlossaryItems(glossaryCache);
+        }
+      });
+
+      document.getElementById("glossaryScope").addEventListener("change", e => {
+        state.glossaryScope = e.target.value;
+        if (glossaryCache) {
+          document.getElementById("glossaryBody").innerHTML = renderGlossaryItems(glossaryCache);
+        }
       });
 
       window.addEventListener("pagehide", () => {
