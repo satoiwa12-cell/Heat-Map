@@ -1,1 +1,67 @@
+name: Check Heatmap Repo (Non-Destructive)
 
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Target key in scripts/targets.json"
+        required: true
+        default: "jp"
+  push:
+    branches:
+      - main
+    paths:
+      - "index.html"
+      - "scripts/targets.json"
+      - "scripts/analyze_html.py"
+      - ".github/workflows/check_repo.yml"
+
+concurrency:
+  group: check-repo-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch' || github.actor != 'github-actions[bot]'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Resolve target HTML path
+        id: target
+        run: |
+          python - <<'PY'
+          import json, os, sys
+          target = os.environ.get("INPUT_TARGET") or "jp"
+          cfg = json.loads(open("scripts/targets.json", encoding="utf-8").read())
+          if target not in cfg:
+              sys.exit(f"Unknown target: {target}")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              fh.write(f"key={target}\n")
+              fh.write(f"html={cfg[target]['html']}\n")
+          PY
+        env:
+          INPUT_TARGET: ${{ inputs.target }}
+
+      - name: Analyze HTML
+        run: |
+          python scripts/analyze_html.py \
+            --target "${{ steps.target.outputs.key }}" \
+            --html "${{ steps.target.outputs.html }}" \
+            --out-json "reports/html_analysis_${{ steps.target.outputs.key }}.json" \
+            --out-md "reports/html_analysis_${{ steps.target.outputs.key }}.md"
+
+      - name: Publish GitHub Step Summary
+        run: |
+          cat "reports/html_analysis_${{ steps.target.outputs.key }}.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload analysis artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: heatmap-analysis-${{ steps.target.outputs.key }}
+          path: reports/
+          if-no-files-found: error
