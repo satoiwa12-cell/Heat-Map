@@ -1,0 +1,69 @@
+name: Apply HTML Patch
+
+on:
+  workflow_dispatch:
+    inputs:
+      patch_id:
+        description: "Patch marker ID (e.g. RESOLVE_METRIC)"
+        required: true
+        default: "RESOLVE_METRIC"
+      code_file:
+        description: "Source JS snippet path"
+        required: true
+        default: "patches/resolve_metric.js"
+      dry_run:
+        description: "Dry run only (do not commit index.html)"
+        required: true
+        type: choice
+        options:
+          - "true"
+          - "false"
+        default: "true"
+
+permissions:
+  contents: write
+
+jobs:
+  apply-patch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run patcher
+        run: |
+          SCRIPT="scripts/apply_html_patch.py"
+          if [ ! -f "$SCRIPT" ]; then
+            SCRIPT="scripts/apply_patch.py"
+          fi
+          echo "Using script: $SCRIPT"
+
+          ARGS=(
+            --html index.html
+            --patch-id "${{ inputs.patch_id }}"
+            --code-file "${{ inputs.code_file }}"
+          )
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            ARGS+=(--dry-run)
+          fi
+
+          python "$SCRIPT" "${ARGS[@]}"
+          git diff --stat || true
+
+      - name: Commit updated index.html
+        if: inputs.dry_run == 'false'
+        run: |
+          if git diff --quiet -- index.html; then
+            echo "No changes to index.html"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git commit -m "chore(patch): apply ${{ inputs.patch_id }} from ${{ inputs.code_file }}"
+          git push
