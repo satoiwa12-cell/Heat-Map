@@ -1,5 +1,5 @@
 function resolveMetric(item, frame, isCenter) {
-  const di = Math.max(0, Math.min(DATES.length - 1, state.dateIdx));
+  const di = Math.max(0, Math.min(DATES.length - 1, state.idx));
   const isExternalMode = mode === "live";
   const toNumOrNull = (v) => {
     if (v === null || v === undefined || v === "") return null;
