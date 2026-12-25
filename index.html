@@ -933,6 +933,7 @@
       return horizonsObj[horizon] || horizonsObj["5D"] || horizonsObj["1D"] || null;
     }
 
+    /* PATCH:RESOLVE_METRIC:START */
     function resolveMetric(item, frame, isCenter, mode) {
       const di = Math.max(0, Math.min(DATES.length - 1, state.idx));
       const isExternalMode = mode === "live" || mode === "cache";
@@ -1027,7 +1028,8 @@
         name: item.name
       };
     }
-
+    /* PATCH:RESOLVE_METRIC:END */
+    
     function flowStrength(m, isCenter) {
       if (m.isMissing) return 0;
       if (isCenter && state.useRS && !state.useRet && !state.useVol) return 0;
