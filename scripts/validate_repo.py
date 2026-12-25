@@ -31,21 +31,18 @@ def _extract_frames(dataset: Any) -> list[dict[str, Any]]:
 
 
 def _collect_symbol_entries(frame: dict[str, Any]) -> list[dict[str, Any]]:
-    # Support common shapes: frame["symbols"] (list or dict) or frame["items"]
-    symbols = frame.get("symbols")
-    if isinstance(symbols, list):
-        return [s for s in symbols if isinstance(s, dict)]
-    if isinstance(symbols, dict):
-        out: list[dict[str, Any]] = []
-        for sym, val in symbols.items():
-            if isinstance(val, dict):
-                entry = dict(val)
-                entry.setdefault("symbol", sym)
-                out.append(entry)
-        return out
-    items = frame.get("items")
-    if isinstance(items, list):
-        return [s for s in items if isinstance(s, dict)]
+    for key in ("tiles", "symbols", "items", "sectors", "rows"):
+        val = frame.get(key)
+        if isinstance(val, list):
+            return [s for s in val if isinstance(s, dict)]
+        if isinstance(val, dict):
+            out: list[dict[str, Any]] = []
+            for sym, entry_val in val.items():
+                if isinstance(entry_val, dict):
+                    entry = dict(entry_val)
+                    entry.setdefault("symbol", sym)
+                    out.append(entry)
+            return out
     return []
 
 
@@ -85,8 +82,9 @@ def _inspect_benchmark(frame: dict[str, Any], expected_bm: str) -> dict[str, Any
     lag = bm.get("lag_bdays")
     if isinstance(lag, (int, float)) and lag > 0:
         stale = True
+    symbol = bm.get("symbol") or bm.get("ticker") or expected_bm
     return {
-        "symbol": bm.get("symbol") or expected_bm,
+        "symbol": symbol,
         "present": True,
         "as_of": bm.get("as_of"),
         "stale": stale,
