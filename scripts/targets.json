@@ -1,1 +1,11 @@
+{
+  "jp": {
+    "html": "index.html",
+    "dataset": "data/heatmap_dataset_v1.json",
+    "archive_dir": "data/archive",
+    "required_ids": ["glossary"],
+    "expected_benchmark": "1306.T",
+    "max_stale_ratio": 0.5
+  }
+}
 
