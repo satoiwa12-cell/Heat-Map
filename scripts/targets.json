@@ -3,9 +3,8 @@
     "html": "index.html",
     "dataset": "data/heatmap_dataset_v1.json",
     "archive_dir": "data/archive",
-    "required_ids": ["glossary"],
+    "required_ids": ["glossaryModal", "glossaryBody"],
     "expected_benchmark": "1306.T",
     "max_stale_ratio": 0.5
   }
 }
-
