@@ -1,1 +1,58 @@
+{
+  "schema_version": "1.0.0",
+  "updated_at": "2026-12-25",
+  "status": "CONFIRMED",
+  "timezone_contract": {
+    "us_calendar": "America/New_York",
+    "jp_calendar": "Asia/Tokyo",
+    "lag_rule": "US[t] -> JP[t+1]",
+    "vol_ratio_contract": "daily_reference",
+    "degrade_when_lag_bdays_gte": 2
+  },
+  "benchmark": {
+    "jp": "1306.T",
+    "jp_name": "TOPIX連動",
+    "us": "SPY",
+    "us_name": "S&P500連動",
+    "mapping_type": "BENCHMARK",
+    "sign": 1.0,
+    "weight": 1.0,
+    "th": 1.2
+  },
+  "thresholds": {
+    "ETF": 1.2,
+    "PX": 1.5,
+    "TH": 1.2
+  },
+  "deduplication": {
+    "shared_us_tickers": ["XLI"],
+    "note": "1624.T と 1628.T は XLI を共有し、取得・キャッシュはティッカー単位で一意化する"
+  },
+  "items": [
+    { "band": "topOuter", "jp": "1623.T", "name": "鉄鋼非鉄", "us": "XME", "mapping_type": "PROXY", "sign": 1.0, "weight": 0.7, "asset_class": "PX", "th": 1.5, "corr_spy_hint": 0.74 },
+    { "band": "topOuter", "jp": "1620.T", "name": "素材化学", "us": "XLB", "mapping_type": "DIRECT", "sign": 1.0, "weight": 1.0, "asset_class": "PX", "th": 1.5, "corr_spy_hint": 0.81 },
+    { "band": "topOuter", "jp": "1619.T", "name": "建設資材", "us": "XHB", "mapping_type": "PROXY", "sign": 1.0, "weight": 0.7, "asset_class": "PX", "th": 1.5, "corr_spy_hint": 0.68 },
+    { "band": "topOuter", "jp": "1618.T", "name": "エネルギー", "us": "XLE", "mapping_type": "DIRECT", "sign": 1.0, "weight": 1.0, "asset_class": "PX", "th": 1.5, "corr_spy_hint": 0.52 },
 
+    { "band": "topInner", "jp": "1625.T", "name": "電機精密", "us": "XLK", "mapping_type": "DIRECT", "sign": 1.0, "weight": 1.0, "asset_class": "ETF", "th": 1.2, "corr_spy_hint": 0.92 },
+    { "band": "topInner", "jp": "1629.T", "name": "商社卸売", "us": "JPN", "mapping_type": "PROXY", "sign": 1.0, "weight": 0.6, "asset_class": "ETF", "th": 1.2, "corr_spy_hint": 0.76, "note": "国別参考枠" },
+    { "band": "topInner", "jp": "1624.T", "name": "機械", "us": "XLI", "mapping_type": "DIRECT", "sign": 1.0, "weight": 1.0, "asset_class": "PX", "th": 1.5, "corr_spy_hint": 0.88 },
+    { "band": "topInner", "jp": "1622.T", "name": "自動車", "us": "CARZ", "mapping_type": "PROXY", "sign": 1.0, "weight": 0.7, "asset_class": "PX", "th": 1.5, "corr_spy_hint": 0.73 },
+
+    { "band": "bottomInner", "jp": "1615.T", "name": "銀行", "us": "KBE", "mapping_type": "PROXY", "sign": 1.0, "weight": 0.7, "asset_class": "ETF", "th": 1.2, "corr_spy_hint": 0.77 },
+    { "band": "bottomInner", "jp": "1632.T", "name": "金融除銀", "us": "XLF", "mapping_type": "DIRECT", "sign": 1.0, "weight": 1.0, "asset_class": "ETF", "th": 1.2, "corr_spy_hint": 0.85 },
+    { "band": "bottomInner", "jp": "1626.T", "name": "情報通信", "us": "XLC", "mapping_type": "DIRECT", "sign": 1.0, "weight": 1.0, "asset_class": "ETF", "th": 1.2, "corr_spy_hint": 0.79, "note": "IYZからXLCへ変更" },
+    { "band": "bottomInner", "jp": "1617.T", "name": "食品", "us": "XLP", "mapping_type": "DIRECT", "sign": 1.0, "weight": 1.0, "asset_class": "ETF", "th": 1.2, "corr_spy_hint": 0.56 },
+    { "band": "bottomInner", "jp": "1621.T", "name": "医薬品", "us": "XLV", "mapping_type": "DIRECT", "sign": 1.0, "weight": 1.0, "asset_class": "ETF", "th": 1.2, "corr_spy_hint": 0.59 },
+    { "band": "bottomInner", "jp": "1630.T", "name": "小売", "us": "XRT", "mapping_type": "PROXY", "sign": 1.0, "weight": 0.7, "asset_class": "PX", "th": 1.5, "corr_spy_hint": 0.72 },
+    { "band": "bottomInner", "jp": "1628.T", "name": "運輸物流", "us": "XLI", "mapping_type": "DIRECT", "sign": 1.0, "weight": 1.0, "asset_class": "PX", "th": 1.5, "corr_spy_hint": 0.88, "note": "XLI共有" },
+    { "band": "bottomInner", "jp": "1633.T", "name": "不動産", "us": "XLRE", "mapping_type": "DIRECT", "sign": 1.0, "weight": 1.0, "asset_class": "PX", "th": 1.5, "corr_spy_hint": 0.62 },
+
+    { "band": "bottomOuter", "jp": "1627.T", "name": "電力ガス", "us": "XLU", "mapping_type": "DIRECT", "sign": 1.0, "weight": 1.0, "asset_class": "PX", "th": 1.5, "corr_spy_hint": 0.38 },
+    { "band": "bottomOuter", "jp": "1489.T", "name": "高配当50", "us": "XLF", "mapping_type": "PROXY", "sign": 1.0, "weight": 0.6, "asset_class": "TH", "th": 1.2, "corr_spy_hint": 0.85 },
+    { "band": "bottomOuter", "jp": "200A.T", "name": "日経半導", "us": "SMH", "mapping_type": "PROXY", "sign": 1.0, "weight": 0.8, "asset_class": "TH", "th": 1.2, "corr_spy_hint": 0.83 },
+    { "band": "bottomOuter", "jp": "1540.T", "name": "純金信託", "us": "GLD", "mapping_type": "DIRECT", "sign": 1.0, "weight": 1.0, "asset_class": "TH", "th": 1.2, "corr_spy_hint": -0.12 },
+    { "band": "bottomOuter", "jp": "1357.T", "name": "日経Wインバース", "us": "SH", "mapping_type": "INVERSE", "sign": -1.0, "weight": 1.0, "asset_class": "TH", "th": 1.2, "corr_spy_hint": -0.96 },
+    { "band": "bottomOuter", "jp": "1321.T", "name": "N225参考", "us": "SPY", "mapping_type": "BENCHMARK", "sign": 1.0, "weight": 0.5, "asset_class": "TH", "th": 1.2, "corr_spy_hint": 1.0 }
+  ]
+}
