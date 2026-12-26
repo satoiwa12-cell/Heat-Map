@@ -50,6 +50,23 @@ jobs:
             --archive-dir /tmp/heatmap_archive \
             --out /tmp/heatmap_backfill.json
 
+      - name: Diagnose backfill payload
+        run: |
+          python - <<'EOF'
+          import json
+          p = json.load(open("/tmp/heatmap_backfill.json", encoding="utf-8"))
+          frames = p.get("frames") or []
+          print("frames:", len(frames))
+          if frames:
+              f0, f1 = frames[0], frames[-1]
+              print("first/last:", f0.get("date"), f1.get("date"))
+              print("sample keys:", list(f0.keys()))
+              print("quality:", f0.get("quality"))
+              bm_f = (f0.get("benchmark") or {}).get("flags")
+              t0 = (f0.get("tiles") or [{}])[0]
+              print("bm_flags:", bm_f, "tile0_keys:", list(t0.keys()), "tile0_cov:", t0.get("coverage_ratio"))
+          EOF
+
       - name: Check 5D sample counts
         env:
           PYTHONPATH: scripts
