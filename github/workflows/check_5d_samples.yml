@@ -1,1 +1,35 @@
+name: Check 5D Baseline Samples
+
+on:
+  workflow_dispatch:
+    inputs:
+      min_train_samples:
+        description: "Minimum train samples for walk-forward check"
+        required: true
+        default: "1"
+      min_coverage:
+        description: "Minimum tile coverage_ratio"
+        required: true
+        default: "0.60"
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Check 5D sample counts
+        env:
+          PYTHONPATH: scripts
+        run: |
+          python scripts/train_5d_baseline.py \
+            --input data/heatmap_dataset_v1.json \
+            --min-coverage "${{ inputs.min_coverage }}" \
+            --min-train-samples "${{ inputs.min_train_samples }}"
 
