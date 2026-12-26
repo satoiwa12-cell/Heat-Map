@@ -11,6 +11,14 @@ on:
         description: "Minimum tile coverage_ratio"
         required: true
         default: "0.60"
+      lookback_days:
+        description: "Yahoo chart lookback days for verification build"
+        required: true
+        default: "240"
+      frames:
+        description: "Number of frames in verification JSON"
+        required: true
+        default: "120"
 
 jobs:
   check:
@@ -27,13 +35,26 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install numpy
+          pip install numpy pandas
+
+      - name: Build verification dataset (non-destructive)
+        env:
+          PYTHONPATH: scripts
+        run: |
+          python scripts/build_heatmap_dataset.py \
+            --live \
+            --strict-bm \
+            --lookback-days "${{ inputs.lookback_days }}" \
+            --frames "${{ inputs.frames }}" \
+            --cache-dir /tmp/heatmap_cache \
+            --archive-dir /tmp/heatmap_archive \
+            --out /tmp/heatmap_backfill.json
 
       - name: Check 5D sample counts
         env:
           PYTHONPATH: scripts
         run: |
           python scripts/train_5d_baseline.py \
-            --input data/heatmap_dataset_v1.json \
+            --input /tmp/heatmap_backfill.json \
             --min-coverage "${{ inputs.min_coverage }}" \
             --min-train-samples "${{ inputs.min_train_samples }}"
