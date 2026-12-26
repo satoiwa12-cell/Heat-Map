@@ -1,15 +1,15 @@
-
 from __future__ import annotations
 
 import argparse
 import json
 import math
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Tuple
 
 import numpy as np
 
 HORIZONS = ("1D", "3D", "5D", "20D")
+BLOCKING_BM_FLAGS = {"MISSING", "STALE", "BM_MISSING", "BM_STALE", "INVALID_BM"}
 
 
 def _to_float(val: Any) -> float:
@@ -22,16 +22,48 @@ def _to_float(val: Any) -> float:
         return float("nan")
 
 
+def _extract_flags(obj: Dict[str, Any]) -> set[str]:
+    raw = obj.get("flags")
+    if isinstance(raw, list):
+        return {str(x).upper() for x in raw if x is not None}
+    if isinstance(raw, dict):
+        return {str(k).upper() for k, v in raw.items() if bool(v)}
+    return set()
+
+
 def _is_frame_ok(frame: Dict[str, Any]) -> bool:
-    q = frame.get("quality") or {}
-    if bool(q.get("excluded_for_training", True)):
-        return False
-    bm_status = str(q.get("bm_status", "")).upper()
-    if bm_status != "OK":
-        return False
     bm = frame.get("benchmark") or {}
     h1d = (bm.get("horizons") or {}).get("1D") or {}
-    return math.isfinite(_to_float(h1d.get("ret")))
+    if not math.isfinite(_to_float(h1d.get("ret"))):
+        return False
+
+    q = frame.get("quality")
+    if isinstance(q, dict) and q:
+        if bool(q.get("excluded_for_training", True)):
+            return False
+        bm_status = str(q.get("bm_status", "")).upper()
+        return bm_status == "OK"
+
+    # Fallback when build_payload omits frame["quality"]
+    bm_flags = _extract_flags(bm)
+    if bm_flags & BLOCKING_BM_FLAGS:
+        return False
+    bm_status_fallback = str(bm.get("status", "OK")).upper()
+    return bm_status_fallback not in BLOCKING_BM_FLAGS
+
+
+def _resolve_coverage_ratio(tile: Dict[str, Any]) -> float:
+    cov = _to_float(tile.get("coverage_ratio"))
+    if math.isfinite(cov):
+        return cov
+
+    horizons = tile.get("horizons") or {}
+    valid = 0
+    for h in HORIZONS:
+        hd = horizons.get(h) or {}
+        if math.isfinite(_to_float(hd.get("ret"))) and math.isfinite(_to_float(hd.get("rs"))):
+            valid += 1
+    return valid / float(len(HORIZONS))
 
 
 def _build_tile_map(frame: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
@@ -42,6 +74,9 @@ def _build_tile_map(frame: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
             continue
         status = str(tile.get("tile_status", "OK")).upper()
         if status == "MISSING":
+            continue
+        tile_flags = _extract_flags(tile)
+        if "MISSING" in tile_flags:
             continue
         out[ticker] = tile
     return out
@@ -65,7 +100,7 @@ def _extract_features(tile: Dict[str, Any]) -> List[float]:
 
     corr = _to_float(tile.get("corr"))
     th = _to_float(tile.get("th"))
-    cov = _to_float(tile.get("coverage_ratio"))
+    cov = _resolve_coverage_ratio(tile)
 
     diff_3_1 = rs_3d - rs_1d if (math.isfinite(rs_3d) and math.isfinite(rs_1d)) else float("nan")
     diff_20_5 = rs_20d - rs_5d if (math.isfinite(rs_20d) and math.isfinite(rs_5d)) else float("nan")
@@ -108,7 +143,6 @@ def build_5d_dataset(
     horizon_steps: int = 5,
     min_coverage: float = 0.60,
 ) -> Tuple[np.ndarray, np.ndarray, np.ndarray, List[str], List[str]]:
-    # Sort chronologically by date string (YYYY-MM-DD)
     ordered = sorted(frames, key=lambda f: str(f.get("date") or ""))
     ok_flags = [_is_frame_ok(f) for f in ordered]
     tile_maps = [_build_tile_map(f) for f in ordered]
@@ -126,7 +160,6 @@ def build_5d_dataset(
             break
         if not ok_flags[i] or not ok_flags[j]:
             continue
-        # Disallow any excluded/non-OK frame inside the forward window
         if not all(ok_flags[k] for k in range(i, j + 1)):
             continue
 
@@ -139,7 +172,7 @@ def build_5d_dataset(
             if tile_j is None:
                 continue
 
-            cov = _to_float(tile_i.get("coverage_ratio"))
+            cov = _resolve_coverage_ratio(tile_i)
             if math.isfinite(cov) and cov < min_coverage:
                 continue
 
@@ -149,7 +182,6 @@ def build_5d_dataset(
                 continue
 
             feats = _extract_features(tile_i)
-            # Require core 5D RS and at least one return feature
             if not math.isfinite(feats[6]) or not math.isfinite(feats[2]):
                 continue
 
@@ -172,13 +204,11 @@ def build_5d_dataset(
         )
 
     X_raw = np.array(X_rows, dtype=float)
-    # Column-wise median imputation for remaining NaNs (fit-safe later inside fold)
     col_medians = np.nanmedian(X_raw, axis=0)
     col_medians = np.where(np.isfinite(col_medians), col_medians, 0.0)
     nan_mask = ~np.isfinite(X_raw)
     X_raw[nan_mask] = np.take(col_medians, np.where(nan_mask)[1])
 
-    # Prepend intercept column
     X = np.column_stack([np.ones(X_raw.shape[0], dtype=float), X_raw])
     return X, np.array(y_rows, dtype=float), np.array(w_rows, dtype=float), dates, tickers
 
@@ -199,7 +229,6 @@ def evaluate_walk_forward(
     date_arr = np.array(dates)
     for idx in range(len(unique_dates)):
         test_date = unique_dates[idx]
-        # Purged gap of 5 dates before test_date to avoid overlapping 5D label leakage
         cutoff_idx = idx - 5
         if cutoff_idx <= 0:
             continue
@@ -211,7 +240,6 @@ def evaluate_walk_forward(
             continue
 
         X_tr, y_tr, w_tr = X[train_mask], y[train_mask], w[train_mask]
-        # Standardize non-intercept features using train stats only
         mu = X_tr[:, 1:].mean(axis=0)
         sd = X_tr[:, 1:].std(axis=0)
         sd = np.where(sd > 1e-9, sd, 1.0)
