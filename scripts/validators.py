@@ -17,6 +17,7 @@ DEFAULT_LOW_LIQUIDITY_JPY: Dict[str, float] = {
     "BM": 1_000_000_000.0,
 }
 
+
 def resolve_low_liquidity_jpy(src: Optional[str]) -> float:
     key = (src or "").upper()
     return DEFAULT_LOW_LIQUIDITY_JPY.get(key, 100_000_000.0)
@@ -95,7 +96,8 @@ def classify_signal(
         return "SELL"
     return "NONE"
 
-    def classify_bm_status(
+
+def classify_bm_status(
     frame_date: str,
     as_of: Optional[str],
     lag_bdays: Optional[int],
