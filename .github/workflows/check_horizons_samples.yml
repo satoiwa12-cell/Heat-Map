@@ -207,6 +207,8 @@ jobs:
                   if resp.status_code == 429:
                       time.sleep(2.0)
                       continue
+                  if resp.status_code >= 400:
+                      print("JQ_ERR", resp.status_code, resp.text[:500])
                   resp.raise_for_status()
                   payload = resp.json()
                   batch = payload.get("data") or []
