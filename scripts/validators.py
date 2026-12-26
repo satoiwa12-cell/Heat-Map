@@ -215,5 +215,3 @@ def build_quality_summary(frames: List[dict]) -> dict:
         "excluded_dates": excluded_dates,
         "vol_ratio_note": "1D/3D/5D/20D同値検出あり。学習時は日次共通特徴量として扱うこと。",
     }
-
-　　　　
