@@ -162,7 +162,8 @@ jobs:
 
           api_key = os.environ.get("JQUANTS_API_KEY", "").strip()
           if not api_key:
-              raise SystemExit("JQUANTS_API_KEY is empty")
+              print("JQUANTS_API_KEY is empty; skipping v3 staging fetch.")
+              raise SystemExit(0)
 
           backfill_path = Path("/tmp/heatmap_backfill.json")
           codes = {"1306"}
