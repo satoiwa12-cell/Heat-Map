@@ -44,6 +44,22 @@ jobs:
           python -u scripts/build_heatmap_dataset.py --live --strict-bm --out "${BACKFILL_PATH}" --archive-dir "${ARCHIVE_DIR}"
           ls -lh "${BACKFILL_PATH}"
 
+      - name: Inspect backfill JSON schema (${{ matrix.horizon }}D)
+        run: |
+          python - <<'EOF'
+          import json
+          with open("/tmp/heatmap_backfill.json", "r", encoding="utf-8") as f:
+              obj = json.load(f)
+          print("type:", type(obj).__name__)
+          if isinstance(obj, dict):
+              print("keys:", list(obj.keys())[:30])
+              for k, v in obj.items():
+                  if isinstance(v, list) and v and isinstance(v[0], dict):
+                      print(f"list key={k} len={len(v)} sample_keys={list(v[0].keys())[:30]}")
+          elif isinstance(obj, list) and obj and isinstance(obj[0], dict):
+              print("list len=", len(obj), "sample_keys=", list(obj[0].keys())[:30])
+          EOF
+
       - name: Run baseline script (${{ matrix.horizon }}D)
         env:
           DRY_RUN: ${{ inputs.dry_run || 'false' }}
