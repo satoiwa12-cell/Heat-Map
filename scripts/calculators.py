@@ -127,4 +127,129 @@ def synthesize_basket_series(
         basket_turnover = pd.Series(np.nan, index=index, dtype=float)
 
     _ = tickers
-    return basket_close, basket_turnover, valid_counts
+    return basket_close, basket_turnover, valid_count
+    
+from dataclasses import dataclass
+import math
+
+
+@dataclass(frozen=True)
+class BasketResult:
+    close: pd.Series
+    turnover: pd.Series
+    valid_counts: pd.Series
+    coverage_ratio: pd.Series
+    turnover_coverage_ratio: pd.Series
+    quality_flags: dict
+
+
+def calc_coverage_ratio(valid_count: int, total_count: int) -> float:
+    if total_count <= 0:
+        return 0.0
+    ratio = float(valid_count) / float(total_count)
+    return max(0.0, min(1.0, ratio))
+
+
+def calc_rs_safe(ret, bm_ret, bm_status: str, allow_carry_audit: bool = False, bm_carry_ret=None):
+    if ret is None or not math.isfinite(float(ret)):
+        return None, "MISSING_RET"
+    if bm_status == "OK" and bm_ret is not None and math.isfinite(float(bm_ret)):
+        return round(float(ret) - float(bm_ret), 6), "BM_EXACT"
+    if allow_carry_audit and bm_carry_ret is not None and math.isfinite(float(bm_carry_ret)):
+        return None, "BM_CARRY_AUDIT_ONLY"
+    return None, f"BM_{bm_status}"
+
+
+def synthesize_basket_series_v2(
+    close_df: pd.DataFrame,
+    turnover_df: pd.DataFrame,
+    weights: dict,
+    min_constituents: int = 3,
+    min_coverage: float = 0.60,
+    min_turnover_coverage: float = 0.50,
+    base_level: float = 100.0,
+) -> BasketResult:
+    index = pd.DatetimeIndex(close_df.index)
+    tickers = [str(t) for t in weights.keys() if str(t) in close_df.columns]
+    total_cnt = len(weights)
+
+    aligned_close = close_df.reindex(index)
+    aligned_turnover = turnover_df.reindex(index)
+    ret_df = aligned_close[tickers].pct_change(fill_method=None) if tickers else pd.DataFrame(index=index)
+
+    out_close = pd.Series(index=index, dtype="float64")
+    out_turnover = pd.Series(index=index, dtype="float64")
+    out_valid_cnt = pd.Series(0, index=index, dtype="int64")
+    out_cov = pd.Series(index=index, dtype="float64")
+    out_to_cov = pd.Series(index=index, dtype="float64")
+    quality_flags = {}
+
+    prev_close = float(base_level)
+    for i, dt in enumerate(index):
+        flags = []
+        if total_cnt == 0 or not tickers:
+            out_valid_cnt.iloc[i] = 0
+            out_cov.iloc[i] = 0.0
+            out_to_cov.iloc[i] = 0.0
+            out_close.iloc[i] = prev_close
+            out_turnover.iloc[i] = float("nan")
+            quality_flags[str(dt)] = ["EMPTY_BASKET", "LOW_COVERAGE"]
+            continue
+
+        if i == 0:
+            valid_px = [
+                t for t in tickers
+                if pd.notna(aligned_close.loc[dt, t]) and math.isfinite(float(aligned_close.loc[dt, t])) and float(aligned_close.loc[dt, t]) > 0.0
+            ]
+            cnt = len(valid_px)
+            cov = calc_coverage_ratio(cnt, total_cnt)
+            out_valid_cnt.iloc[i] = cnt
+            out_cov.iloc[i] = cov
+            out_close.iloc[i] = prev_close
+        else:
+            row_ret = ret_df.loc[dt]
+            active = {
+                t: float(weights[t])
+                for t in tickers
+                if pd.notna(row_ret[t]) and math.isfinite(float(row_ret[t]))
+            }
+            cnt = len(active)
+            cov = calc_coverage_ratio(cnt, total_cnt)
+            out_valid_cnt.iloc[i] = cnt
+            out_cov.iloc[i] = cov
+
+            w_sum = sum(active.values())
+            if cnt < min_constituents or w_sum <= 0.0:
+                flags.append("INSUFFICIENT_CONSTITUENTS")
+                out_close.iloc[i] = prev_close
+            else:
+                port_ret = sum((w / w_sum) * float(row_ret[t]) for t, w in active.items())
+                prev_close = prev_close * (1.0 + port_ret)
+                out_close.iloc[i] = prev_close
+
+        to_cols = [t for t in tickers if t in aligned_turnover.columns]
+        valid_to = [
+            float(aligned_turnover.loc[dt, t])
+            for t in to_cols
+            if pd.notna(aligned_turnover.loc[dt, t]) and math.isfinite(float(aligned_turnover.loc[dt, t]))
+        ]
+        to_cov = calc_coverage_ratio(len(valid_to), total_cnt)
+        out_to_cov.iloc[i] = to_cov
+        out_turnover.iloc[i] = sum(valid_to) if valid_to else float("nan")
+
+        if cov < min_coverage:
+            flags.append("LOW_COVERAGE")
+        if to_cov < min_turnover_coverage:
+            flags.append("LOW_TURNOVER_COVERAGE")
+
+        quality_flags[str(dt)] = flags
+
+    return BasketResult(
+        close=out_close,
+        turnover=out_turnover,
+        valid_counts=out_valid_cnt,
+        coverage_ratio=out_cov,
+        turnover_coverage_ratio=out_to_cov,
+        quality_flags=quality_flags,
+    )
+
