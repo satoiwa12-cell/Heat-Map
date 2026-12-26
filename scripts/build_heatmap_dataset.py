@@ -4,7 +4,6 @@ import argparse
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Dict, List, Optional
-import json
 import numpy as np
 import pandas as pd
 
@@ -20,7 +19,6 @@ from validators import (
     DEFAULT_THRESHOLDS,
     build_flags,
     classify_signal,
-    build_quality_summary,
     compute_lag_bdays,
     resolve_low_liquidity_jpy,
 )
@@ -229,6 +227,7 @@ def load_inputs(
     live: bool = False,
     cache_dir: Optional[Path] = Path("data/cache"),
     turnover_override_csv: Optional[Path] = None,
+    lookback_days: int = 120,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     if live:
         tickers = list(
@@ -240,7 +239,7 @@ def load_inputs(
         )
         fetched = fetch_market_data(
             tickers=tickers,
-            lookback_days=120,
+            lookback_days=lookback_days,
             cache_dir=cache_dir,
             turnover_override_csv=turnover_override_csv,
         )
@@ -423,6 +422,7 @@ def main() -> None:
     parser.add_argument("--out", type=Path, default=Path("data/heatmap_dataset_v1.json"))
     parser.add_argument("--archive-dir", type=Path, default=Path("data/archive"))
     parser.add_argument("--frames", type=int, default=15)
+    parser.add_argument("--lookback-days", type=int, default=120)
     parser.add_argument("--provisional", action="store_true")
     args = parser.parse_args()
 
@@ -432,6 +432,7 @@ def main() -> None:
         live=args.live,
         cache_dir=args.cache_dir,
         turnover_override_csv=args.turnover_override_csv,
+        lookback_days=args.lookback_days,
     )
     payload = build_payload(
         close_df=close_df,
@@ -441,57 +442,7 @@ def main() -> None:
         strict_bm=args.strict_bm,
     )
     write_dataset_outputs(payload, latest_path=args.out, archive_dir=args.archive_dir)
-    write_dataset_and_audit(payload, output_json_path=args.out)
-def apply_signal_guardrails(payload: dict[str, Any]) -> None:
-    for frame in payload.get("frames", []):
-        quality = frame.get("quality") or {}
-        bm_status = quality.get("bm_status", "OK")
 
-        for tile in frame.get("tiles", []):
-            horizons = tile.get("horizons", {})
-            for h_key, h_val in horizons.items():
-                if not isinstance(h_val, dict):
-                    continue
-                rs = h_val.get("rs")
-                if bm_status != "OK":
-                    if h_key in ("1D", "20D"):
-                        h_val["signal"] = "NONE"
-                    h_val["rs_audit"] = {
-                        "method": f"BM_{bm_status}",
-                        "coverage_ratio": tile.get("coverage_ratio"),
-                    }
-                else:
-                    h_val["rs_audit"] = {
-                        "method": "BM_EXACT" if rs is not None else "MISSING_RS",
-                        "coverage_ratio": tile.get("coverage_ratio"),
-                    }
-
-
-def write_dataset_and_audit(
-    payload: dict[str, Any],
-    output_json_path: str | Path,
-) -> Path:
-    out_path = Path(output_json_path)
-    summary = build_quality_summary(payload.get("frames", []))
-    apply_signal_guardrails(payload)
-
-    payload.setdefault("meta", {})["quality_summary"] = {
-        "frame_count": summary["frame_count"],
-        "bm_status_counts": summary["bm_status_counts"],
-        "excluded_for_training_count": summary["excluded_for_training_count"],
-    }
-
-    out_path.write_text(
-        json.dumps(payload, ensure_ascii=False, indent=2),
-        encoding="utf-8",
-    )
-
-    audit_path = out_path.with_name(f"{out_path.stem}_quality.json")
-    audit_path.write_text(
-        json.dumps(summary, ensure_ascii=False, indent=2),
-        encoding="utf-8",
-    )
-    return audit_path
 
 if __name__ == "__main__":
     main()
