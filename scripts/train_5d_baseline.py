@@ -44,7 +44,6 @@ def _is_frame_ok(frame: Dict[str, Any]) -> bool:
         bm_status = str(q.get("bm_status", "")).upper()
         return bm_status == "OK"
 
-    # Fallback when build_payload omits frame["quality"]
     bm_flags = _extract_flags(bm)
     if bm_flags & BLOCKING_BM_FLAGS:
         return False
@@ -121,8 +120,13 @@ def _fit_ridge_closed_form(X: np.ndarray, y: np.ndarray, w: np.ndarray, alpha: f
     yw = y * sw
     n_features = X.shape[1]
     reg = np.eye(n_features, dtype=float) * alpha
-    reg[0, 0] = 0.0  # intercept term is not penalized
+    reg[0, 0] = 0.0
     return np.linalg.solve(Xw.T @ Xw + reg, Xw.T @ yw)
+
+
+def _huber_weights(residuals: np.ndarray, delta: float = 1.0) -> np.ndarray:
+    abs_r = np.abs(residuals)
+    return np.where(abs_r <= delta, 1.0, delta / np.maximum(abs_r, 1e-9))
 
 
 def _spearman_corr(a: np.ndarray, b: np.ndarray) -> float:
@@ -142,6 +146,7 @@ def build_5d_dataset(
     frames: List[Dict[str, Any]],
     horizon_steps: int = 5,
     min_coverage: float = 0.60,
+    y_clip: float = 5.0,
 ) -> Tuple[np.ndarray, np.ndarray, np.ndarray, List[str], List[str]]:
     ordered = sorted(frames, key=lambda f: str(f.get("date") or ""))
     ok_flags = [_is_frame_ok(f) for f in ordered]
@@ -186,6 +191,9 @@ def build_5d_dataset(
                 continue
 
             target_delta_rs = rs_j - rs_i
+            if y_clip > 0:
+                target_delta_rs = float(np.clip(target_delta_rs, -y_clip, y_clip))
+
             weight = min(1.0, (cov if math.isfinite(cov) else 0.8) / 0.8)
 
             X_rows.append(feats)
@@ -204,6 +212,16 @@ def build_5d_dataset(
         )
 
     X_raw = np.array(X_rows, dtype=float)
+    # Clip extreme feature spikes (e.g. benchmark/basket anomalies) before imputation/scaling
+    for col_idx in range(X_raw.shape[1]):
+        col = X_raw[:, col_idx]
+        finite = col[np.isfinite(col)]
+        if finite.size >= 10:
+            q_lo, q_hi = np.percentile(finite, [0.5, 99.5])
+            span = max(float(q_hi - q_lo), 1e-6)
+            pad = span * 3.0
+            X_raw[:, col_idx] = np.clip(col, q_lo - pad, q_hi + pad)
+
     col_medians = np.nanmedian(X_raw, axis=0)
     col_medians = np.where(np.isfinite(col_medians), col_medians, 0.0)
     nan_mask = ~np.isfinite(X_raw)
@@ -220,6 +238,7 @@ def evaluate_walk_forward(
     dates: List[str],
     alpha: float = 10.0,
     min_train_samples: int = 100,
+    huber_delta: float = 1.0,
 ) -> Dict[str, Any]:
     unique_dates = sorted(set(dates))
     preds: List[float] = []
@@ -240,17 +259,25 @@ def evaluate_walk_forward(
             continue
 
         X_tr, y_tr, w_tr = X[train_mask], y[train_mask], w[train_mask]
-        mu = X_tr[:, 1:].mean(axis=0)
-        sd = X_tr[:, 1:].std(axis=0)
-        sd = np.where(sd > 1e-9, sd, 1.0)
+        med = np.median(X_tr[:, 1:], axis=0)
+        mad = np.median(np.abs(X_tr[:, 1:] - med), axis=0) * 1.4826
+        std = X_tr[:, 1:].std(axis=0)
+        scale = np.where(mad > 1e-6, mad, std)
+        scale = np.where(scale > 1e-6, scale, 1.0)
 
         X_tr_s = X_tr.copy()
-        X_tr_s[:, 1:] = (X_tr[:, 1:] - mu) / sd
+        X_tr_s[:, 1:] = np.clip((X_tr[:, 1:] - med) / scale, -8.0, 8.0)
 
         X_te = X[test_mask].copy()
-        X_te[:, 1:] = (X_te[:, 1:] - mu) / sd
+        X_te[:, 1:] = np.clip((X_te[:, 1:] - med) / scale, -8.0, 8.0)
 
         beta = _fit_ridge_closed_form(X_tr_s, y_tr, w_tr, alpha=alpha)
+        if huber_delta > 0:
+            for _ in range(3):
+                resid = y_tr - (X_tr_s @ beta)
+                hw = w_tr * _huber_weights(resid, delta=huber_delta)
+                beta = _fit_ridge_closed_form(X_tr_s, y_tr, hw, alpha=alpha)
+
         y_hat = X_te @ beta
 
         preds.extend(y_hat.tolist())
@@ -292,6 +319,8 @@ def main() -> None:
     parser.add_argument("--alpha", type=float, default=10.0)
     parser.add_argument("--min-coverage", type=float, default=0.60)
     parser.add_argument("--min-train-samples", type=int, default=100)
+    parser.add_argument("--y-clip", type=float, default=5.0)
+    parser.add_argument("--huber-delta", type=float, default=1.0)
     parser.add_argument("--report-out", default="")
     args = parser.parse_args()
 
@@ -302,6 +331,7 @@ def main() -> None:
         frames=frames,
         horizon_steps=5,
         min_coverage=args.min_coverage,
+        y_clip=args.y_clip,
     )
     report = evaluate_walk_forward(
         X=X,
@@ -310,6 +340,7 @@ def main() -> None:
         dates=dates,
         alpha=args.alpha,
         min_train_samples=args.min_train_samples,
+        huber_delta=args.huber_delta,
     )
 
     print(json.dumps(report, ensure_ascii=False, indent=2))
