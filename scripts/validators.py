@@ -95,3 +95,125 @@ def classify_signal(
         return "SELL"
     return "NONE"
 
+    def classify_bm_status(
+    frame_date: str,
+    as_of: Optional[str],
+    lag_bdays: Optional[int],
+    flags: Optional[List[str]],
+    has_ret_1d: bool,
+) -> str:
+    flag_set = {str(f).upper() for f in (flags or [])}
+    lag = 0 if lag_bdays is None else int(lag_bdays)
+    if not as_of or "MISSING" in flag_set or not has_ret_1d:
+        return "MISSING"
+    if "STALE" in flag_set or lag >= 1 or str(as_of) != str(frame_date):
+        return "STALE"
+    return "OK"
+
+
+def classify_tile_status(
+    frame_date: str,
+    as_of: Optional[str],
+    lag_bdays: Optional[int],
+    flags: Optional[List[str]],
+    has_any_ret: bool,
+) -> str:
+    flag_set = {str(f).upper() for f in (flags or [])}
+    lag = 0 if lag_bdays is None else int(lag_bdays)
+    if not as_of or "MISSING" in flag_set or not has_any_ret:
+        return "MISSING"
+    if "STALE" in flag_set or lag >= 1 or str(as_of) != str(frame_date):
+        return "STALE"
+    return "OK"
+
+
+def evaluate_frame_quality(frame: dict, min_tile_coverage_20d: float = 0.80) -> dict:
+    frame_date = str(frame.get("date", ""))
+    tiles = frame.get("tiles", [])
+
+    bm_tile = next((t for t in tiles if t.get("ticker") == "1306.T"), None)
+    bm_horizons = (bm_tile or {}).get("horizons", {})
+    bm_has_1d = is_valid_number((bm_horizons.get("1D") or {}).get("ret"))
+
+    bm_status = classify_bm_status(
+        frame_date=frame_date,
+        as_of=(bm_tile or {}).get("as_of"),
+        lag_bdays=(bm_tile or {}).get("lag_bdays"),
+        flags=(bm_tile or {}).get("flags"),
+        has_ret_1d=bm_has_1d,
+    )
+
+    valid_tiles = 0
+    low_cov_tiles = 0
+    vol_ratio_identical_count = 0
+
+    for tile in tiles:
+        horizons = tile.get("horizons", {})
+        has_any_ret = any(
+            is_valid_number((horizons.get(h) or {}).get("ret"))
+            for h in ("1D", "3D", "5D", "20D")
+        )
+        t_status = classify_tile_status(
+            frame_date=frame_date,
+            as_of=tile.get("as_of"),
+            lag_bdays=tile.get("lag_bdays"),
+            flags=tile.get("flags"),
+            has_any_ret=has_any_ret,
+        )
+        raw_cov = tile.get("coverage_ratio")
+        cov = float(raw_cov) if is_valid_number(raw_cov) else (1.0 if t_status != "MISSING" else 0.0)
+        tile["tile_status"] = t_status
+        tile["coverage_ratio"] = round(max(0.0, min(1.0, cov)), 4)
+
+        if t_status == "OK":
+            valid_tiles += 1
+        if tile["coverage_ratio"] < min_tile_coverage_20d:
+            low_cov_tiles += 1
+
+        vrs = [
+            (horizons.get(h) or {}).get("vol_ratio")
+            for h in ("1D", "3D", "5D", "20D")
+            if is_valid_number((horizons.get(h) or {}).get("vol_ratio"))
+        ]
+        if len(vrs) >= 2 and len(set(vrs)) == 1:
+            vol_ratio_identical_count += 1
+
+    tile_total = len(tiles)
+    frame_cov = round(valid_tiles / tile_total, 4) if tile_total else 0.0
+    excluded_for_training = (bm_status != "OK") or (frame_cov < min_tile_coverage_20d)
+
+    quality = {
+        "bm_ticker": "1306.T",
+        "bm_status": bm_status,
+        "bm_has_ret_1d": bm_has_1d,
+        "valid_tile_count": valid_tiles,
+        "total_tile_count": tile_total,
+        "frame_coverage_ratio": frame_cov,
+        "low_coverage_tile_count": low_cov_tiles,
+        "vol_ratio_identical_tile_count": vol_ratio_identical_count,
+        "excluded_for_training": excluded_for_training,
+    }
+    frame["quality"] = quality
+    return quality
+
+
+def build_quality_summary(frames: List[dict]) -> dict:
+    rows = [evaluate_frame_quality(f) for f in frames]
+    bm_counts = {"OK": 0, "STALE": 0, "MISSING": 0}
+    excluded_dates: List[str] = []
+
+    for frame, q in zip(frames, rows):
+        status = q["bm_status"]
+        bm_counts[status] = bm_counts.get(status, 0) + 1
+        if q["excluded_for_training"]:
+            excluded_dates.append(str(frame.get("date", "")))
+
+    return {
+        "frame_count": len(frames),
+        "bm_status_counts": bm_counts,
+        "excluded_for_training_count": len(excluded_dates),
+        "excluded_dates": excluded_dates,
+        "vol_ratio_note": "1D/3D/5D/20D同値検出あり。学習時は日次共通特徴量として扱うこと。",
+    }
+
+　　　　
