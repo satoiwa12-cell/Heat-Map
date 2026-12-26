@@ -134,6 +134,8 @@ def evaluate_frame_quality(frame: dict, min_tile_coverage_20d: float = 0.80) -> 
     tiles = frame.get("tiles", [])
 
     bm_tile = next((t for t in tiles if t.get("ticker") == "1306.T"), None)
+        if bm_tile is None and isinstance(frame.get("benchmark"), dict):
+        bm_tile = frame["benchmark"]
     bm_horizons = (bm_tile or {}).get("horizons", {})
     bm_has_1d = is_valid_number((bm_horizons.get("1D") or {}).get("ret"))
 
