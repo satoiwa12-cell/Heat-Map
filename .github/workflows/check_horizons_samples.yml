@@ -56,11 +56,59 @@ jobs:
           print("frames:", len(frames), "total_tiles:", total_tiles, "dates:", dates[:2], "...", dates[-2:])
           if frames and frames[0].get("tiles"):
               t0 = frames[0]["tiles"][0]
-              print("tile0_type:", type(t0).__name__)
-              if isinstance(t0, dict):
-                  print("tile0_keys:", list(t0.keys())[:40])
-                  h0 = t0.get("horizons")
-                  print("tile0_horizons:", json.dumps(h0, ensure_ascii=False)[:1200])
+              print("tile0_keys:", list(t0.keys())[:40])
+              print("tile0_horizons:", json.dumps(t0.get("horizons"), ensure_ascii=False)[:1200])
+          EOF
+
+      - name: Adapt backfill JSON to rows (${{ matrix.horizon }}D)
+        run: |
+          python - <<'EOF'
+          import json
+          import pandas as pd
+
+          with open("/tmp/heatmap_backfill.json", "r", encoding="utf-8") as f:
+              obj = json.load(f)
+
+          rows = []
+          for fr in obj.get("frames", []):
+              date_val = fr.get("date")
+              for tile in fr.get("tiles", []):
+                  ticker = tile.get("ticker")
+                  if not date_val or not ticker:
+                      continue
+                  hz = tile.get("horizons") or {}
+                  h1 = hz.get("1D") or {}
+                  h3 = hz.get("3D") or {}
+                  h5 = hz.get("5D") or {}
+                  h20 = hz.get("20D") or {}
+                  rows.append({
+                      "date": date_val,
+                      "ticker": str(ticker),
+                      "ret_1d": h1.get("ret"),
+                      "ret_3d": h3.get("ret"),
+                      "ret_5d": h5.get("ret"),
+                      "ret_20d": h20.get("ret"),
+                      "rs_1d": h1.get("rs"),
+                      "rs_3d": h3.get("rs"),
+                      "rs_5d": h5.get("rs"),
+                      "rs_20d": h20.get("rs"),
+                      "vol_ratio_1d": h1.get("vol_ratio"),
+                      "vol_ratio_3d": h3.get("vol_ratio"),
+                      "vol_ratio_5d": h5.get("vol_ratio"),
+                  })
+
+          df = pd.DataFrame(rows)
+          if not df.empty:
+              df["date_dt"] = pd.to_datetime(df["date"], errors="coerce")
+              df = df.sort_values(["ticker", "date_dt"]).reset_index(drop=True)
+              for h, col in [(3, "ret_3d"), (5, "ret_5d"), (20, "ret_20d")]:
+                  df[f"target_ret_{h}d"] = df.groupby("ticker")[col].shift(-h)
+              df = df.drop(columns=["date_dt"])
+
+          out_obj = {"rows": df.to_dict(orient="records")}
+          with open("/tmp/heatmap_backfill_rows.json", "w", encoding="utf-8") as f:
+              json.dump(out_obj, f, ensure_ascii=False)
+          print("adapted rows:", len(df), "columns:", list(df.columns))
           EOF
 
       - name: Run baseline script (${{ matrix.horizon }}D)
@@ -68,9 +116,9 @@ jobs:
           DRY_RUN: ${{ inputs.dry_run || 'false' }}
           STRICT_GATE: ${{ inputs.strict_gate || 'false' }}
         run: |
-          BACKFILL_PATH="/tmp/heatmap_backfill.json"
+          INPUT_PATH="/tmp/heatmap_backfill_rows.json"
           OUT_DIR="artifacts/models/${{ matrix.horizon }}d"
-          ARGS="--horizon ${{ matrix.horizon }} --input-path ${BACKFILL_PATH} --output-dir ${OUT_DIR}"
+          ARGS="--horizon ${{ matrix.horizon }} --input-path ${INPUT_PATH} --output-dir ${OUT_DIR}"
           if [ "$DRY_RUN" = "true" ]; then
             ARGS="$ARGS --dry-run"
           fi
