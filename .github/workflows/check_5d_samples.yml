@@ -75,3 +75,81 @@ jobs:
             --input /tmp/heatmap_backfill.json \
             --min-coverage "${{ inputs.min_coverage }}" \
             --min-train-samples "${{ inputs.min_train_samples }}"
+
+      - name: Diagnose 5D outliers (top 15)
+        env:
+          PYTHONPATH: scripts
+        run: |
+          python - <<'EOF'
+          import json, math
+          import numpy as np
+          import train_5d_baseline as t5
+
+          payload = json.load(open("/tmp/heatmap_backfill.json", encoding="utf-8"))
+          frames = payload.get("frames") or []
+          X, y, w, dates, tickers = t5.build_5d_dataset(
+              frames=frames,
+              horizon_steps=5,
+              min_coverage=float("${{ inputs.min_coverage }}"),
+          )
+          print("built_rows:", len(y), "dates:", len(set(dates)))
+          if len(y) == 0:
+              raise SystemExit(0)
+
+          # 1. Top |y| (target delta_rs spikes)
+          y_rows = []
+          for dt, tk, yi, wi in zip(dates, tickers, y, w):
+              y_rows.append((abs(float(yi)), float(yi), float(wi), dt, tk))
+          y_rows.sort(reverse=True)
+          print("=== TOP 15 |y| (delta_rs) ===")
+          for ay, yi, wi, dt, tk in y_rows[:15]:
+              print(f"date={dt} ticker={tk} y={yi:.4f} abs_y={ay:.4f} w={wi:.3f}")
+
+          # 2. Walk-forward per-sample residuals (alpha=10, min_train_samples=1)
+          unique_dates = sorted(set(dates))
+          date_arr = np.array(dates)
+          min_tr = int("${{ inputs.min_train_samples }}")
+          alpha = 10.0
+          err_rows = []
+          for idx in range(len(unique_dates)):
+              test_date = unique_dates[idx]
+              cutoff_idx = idx - 5
+              if cutoff_idx <= 0:
+                  continue
+              allowed = set(unique_dates[:cutoff_idx])
+              tr_mask = np.array([d in allowed for d in date_arr], dtype=bool)
+              te_mask = date_arr == test_date
+              if int(tr_mask.sum()) < min_tr or int(te_mask.sum()) == 0:
+                  continue
+              X_tr, y_tr, w_tr = X[tr_mask], y[tr_mask], w[tr_mask]
+              mu = X_tr[:, 1:].mean(axis=0)
+              sd = X_tr[:, 1:].std(axis=0)
+              sd = np.where(sd > 1e-9, sd, 1.0)
+              X_tr_s = X_tr.copy()
+              X_tr_s[:, 1:] = (X_tr[:, 1:] - mu) / sd
+              X_te = X[te_mask].copy()
+              X_te[:, 1:] = (X_te[:, 1:] - mu) / sd
+              beta = t5._fit_ridge_closed_form(X_tr_s, y_tr, w_tr, alpha=alpha)
+              y_hat = X_te @ beta
+              te_indices = np.where(te_mask)[0]
+              for k, row_idx in enumerate(te_indices):
+                  err = float(y_hat[k] - y[row_idx])
+                  err_rows.append((abs(err), err, float(y_hat[k]), float(y[row_idx]), dates[row_idx], tickers[row_idx]))
+
+          err_rows.sort(reverse=True)
+          print("=== TOP 15 |y_hat - y| ===")
+          for ae, err, yh, yt, dt, tk in err_rows[:15]:
+              print(f"date={dt} ticker={tk} y_true={yt:.4f} y_pred={yh:.4f} err={err:.4f} abs_err={ae:.4f}")
+
+          # 3. Ticker contribution to sum(err^2)
+          by_tk = {}
+          for _, err, _, _, _, tk in err_rows:
+              by_tk.setdefault(tk, []).append(err * err)
+          tk_rmse = sorted(
+              ((math.sqrt(sum(v) / len(v)), sum(v), len(v), tk) for tk, v in by_tk.items()),
+              reverse=True,
+          )
+          print("=== TOP 10 TICKERS BY RMSE ===")
+          for r, sse, n, tk in tk_rmse[:10]:
+              print(f"ticker={tk} n={n} rmse={r:.4f} sse={sse:.2f}")
+          EOF
