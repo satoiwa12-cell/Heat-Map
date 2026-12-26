@@ -60,6 +60,19 @@ jobs:
             heatmap-hybrid-csv-v2-${{ matrix.horizon }}d-
             heatmap-hybrid-csv-v2-
 
+      - name: Restore J-Quants staging cache (v3)
+        if: matrix.horizon == 5
+        id: cache_v3
+        uses: actions/cache@v4
+        with:
+          path: |
+            /tmp/jq_close_v3.csv
+            /tmp/jq_turnover_v3.csv
+            /tmp/v3_manifest.json
+          key: heatmap-hybrid-csv-v3-${{ github.run_id }}
+          restore-keys: |
+            heatmap-hybrid-csv-v3-
+
       - name: Build non-destructive backfill dataset (${{ matrix.horizon }}D)
         env:
           RESET_CACHE: ${{ inputs.reset_history_cache || 'false' }}
@@ -74,7 +87,6 @@ jobs:
             rm -f "${CLOSE_CSV}" "${TURNOVER_CSV}"
           fi
 
-          # CSV再投入ループを解除し、バックフィル生成は常に --live --strict-bm に固定
           echo "Using live backfill (non-destructive; hybrid CSV is kept for observation/cache)"
           python -u scripts/build_heatmap_dataset.py \
             --live \
@@ -147,6 +159,7 @@ jobs:
           EOF
 
       - name: Fetch J-Quants V2 daily history (non-destructive, v3 staging)
+        if: matrix.horizon == 5
         continue-on-error: true
         env:
           JQUANTS_API_KEY: ${{ secrets.JQUANTS_API_KEY }}
@@ -166,9 +179,18 @@ jobs:
               raise SystemExit(0)
 
           t0 = time.monotonic()
-          max_runtime_sec = 90
+          max_runtime_sec = 75
           max_pages_per_target = 5
-          max_retries_429 = 3
+          max_retries_429 = 2
+          batch_limit = 4
+
+          close_path = Path("/tmp/jq_close_v3.csv")
+          turn_path = Path("/tmp/jq_turnover_v3.csv")
+          manifest_path = Path("/tmp/v3_manifest.json")
+
+          old_close = pd.read_csv(close_path, index_col=0, parse_dates=True) if close_path.exists() and close_path.stat().st_size > 0 else pd.DataFrame()
+          old_turn = pd.read_csv(turn_path, index_col=0, parse_dates=True) if turn_path.exists() and turn_path.stat().st_size > 0 else pd.DataFrame()
+          existing_tickers = {str(c).replace(".T", "").strip()[:4] for c in old_close.columns}
 
           backfill_path = Path("/tmp/heatmap_backfill.json")
           codes = {"1306"}
@@ -184,18 +206,25 @@ jobs:
                       if isinstance(tile, dict) and tile.get("ticker"):
                           codes.add(str(tile["ticker"]).replace(".T", "").strip()[:4])
 
-          targets = ["1306"] + [c for c in sorted(codes) if c != "1306"][:10]
+          pending = [c for c in sorted(codes) if c not in existing_tickers]
+          if "1306" not in existing_tickers:
+              targets = ["1306"] + [c for c in pending if c != "1306"][: batch_limit - 1]
+          else:
+              targets = pending[:batch_limit]
+
           max_sub_date = date(2026, 10, 3)
           date_to = min(date.today(), max_sub_date)
-          date_from = date_to - timedelta(days=60)
+          date_from = date_to - timedelta(days=90)
 
           headers = {"x-api-key": api_key}
           url = "https://api.jquants.com/v2/equities/bars/daily"
           records = []
+          aborted_codes = []
 
           for idx, target in enumerate(targets):
               if time.monotonic() - t0 > max_runtime_sec:
                   print(f"jq_v3 stop: runtime guard hit at target={target} ({idx}/{len(targets)})")
+                  aborted_codes.extend(targets[idx:])
                   break
               pagination_key = None
               pages = 0
@@ -208,25 +237,24 @@ jobs:
                   }
                   if pagination_key:
                       params["pagination_key"] = pagination_key
-
                   try:
                       resp = requests.get(url, headers=headers, params=params, timeout=(5, 15))
                   except requests.RequestException as e:
                       print(f"JQ_REQ_ERR target={target} err={e}")
+                      aborted_codes.append(target)
                       break
-
                   if resp.status_code == 429:
                       retries += 1
                       if retries > max_retries_429:
                           print(f"JQ_429_ABORT target={target}")
+                          aborted_codes.append(target)
                           break
-                      time.sleep(1.5 * retries)
+                      time.sleep(4.0 * retries)
                       continue
-
                   if resp.status_code >= 400:
                       print("JQ_ERR", target, resp.status_code, resp.text[:300])
+                      aborted_codes.append(target)
                       break
-
                   payload = resp.json()
                   batch = payload.get("data") or []
                   records.extend(batch)
@@ -234,39 +262,82 @@ jobs:
                   pagination_key = payload.get("pagination_key")
                   if not pagination_key:
                       break
-              time.sleep(0.2)
+              time.sleep(1.0)
 
-          print(f"jq_v3 elapsed={time.monotonic()-t0:.1f}s targets={len(targets)} records={len(records)}")
-          if not records:
-              raise SystemExit(0)
+          if records:
+              df = pd.DataFrame(records)
+              date_col = "Date" if "Date" in df.columns else "date"
+              code_col = "Code" if "Code" in df.columns else "code"
+              close_col = "AdjustmentClose" if "AdjustmentClose" in df.columns else ("C" if "C" in df.columns else "Close")
+              turn_col = "TurnoverValue" if "TurnoverValue" in df.columns else ("Va" if "Va" in df.columns else None)
 
-          df = pd.DataFrame(records)
-          date_col = "Date" if "Date" in df.columns else "date"
-          code_col = "Code" if "Code" in df.columns else "code"
-          close_col = "AdjustmentClose" if "AdjustmentClose" in df.columns else ("C" if "C" in df.columns else "Close")
-          turn_col = "TurnoverValue" if "TurnoverValue" in df.columns else ("Va" if "Va" in df.columns else None)
+              df[date_col] = pd.to_datetime(df[date_col])
+              df["ticker"] = df[code_col].astype(str).str.replace(".T", "", regex=False).str[:4] + ".T"
 
-          df[date_col] = pd.to_datetime(df[date_col])
-          df["ticker"] = df[code_col].astype(str).str.replace(".T", "", regex=False).str[:4] + ".T"
+              new_close = df.pivot_table(index=date_col, columns="ticker", values=close_col, aggfunc="last").sort_index()
+              close_piv = pd.concat([old_close, new_close], axis=0) if not old_close.empty else new_close
+              close_piv = close_piv[~close_piv.index.duplicated(keep="last")].sort_index()
+              # 列ごとに最新値をマージ
+              if not old_close.empty:
+                  close_piv = old_close.combine_first(new_close).sort_index()
+                  close_piv.update(new_close)
+              close_piv.to_csv(close_path)
 
-          close_piv = df.pivot_table(index=date_col, columns="ticker", values=close_col, aggfunc="last").sort_index()
-          close_piv.to_csv("/tmp/jq_close_v3.csv")
+              if turn_col and turn_col in df.columns:
+                  new_turn = df.pivot_table(index=date_col, columns="ticker", values=turn_col, aggfunc="last").sort_index()
+                  if not old_turn.empty:
+                      turn_piv = old_turn.combine_first(new_turn).sort_index()
+                      turn_piv.update(new_turn)
+                  else:
+                      turn_piv = new_turn
+                  turn_piv.to_csv(turn_path)
+                  turn_rows = len(turn_piv)
+              else:
+                  turn_rows = len(old_turn)
+          else:
+              close_piv = old_close
+              turn_rows = len(old_turn)
 
-          turn_rows = 0
-          if turn_col and turn_col in df.columns:
-              turn_piv = df.pivot_table(index=date_col, columns="ticker", values=turn_col, aggfunc="last").sort_index()
-              turn_piv.to_csv("/tmp/jq_turnover_v3.csv")
-              turn_rows = len(turn_piv)
+          if not close_piv.empty:
+              na_rate = round(float(close_piv.isna().mean().mean()), 4)
+              has_1306 = "1306.T" in close_piv.columns
+              rng_min = str(close_piv.index.min().date())
+              rng_max = str(close_piv.index.max().date())
+              close_days = len(close_piv)
+              cols = len(close_piv.columns)
+          else:
+              na_rate, has_1306, rng_min, rng_max, close_days, cols = 1.0, False, None, None, 0, 0
 
-          na_rate = round(float(close_piv.isna().mean().mean()), 4)
-          has_1306 = "1306.T" in close_piv.columns
+          manifest = {
+              "jquants_subscription_cap": str(max_sub_date),
+              "requested_window": [str(date_from), str(date_to)],
+              "jquants_range": [rng_min, rng_max],
+              "targets_this_run": targets,
+              "new_records_this_run": len(records),
+              "aborted_codes": sorted(set(aborted_codes)),
+              "pending_remaining": max(0, len(codes) - len({str(c).replace(".T", "").strip()[:4] for c in (close_piv.columns if not close_piv.empty else [])})),
+              "yahoo_backfill_required_from": "2026-10-04",
+              "fred_included_in_training_csv": False,
+          }
+          manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+
           print(
-              f"jq_v3 fetched: rows={len(df)} close_days={len(close_piv)} "
-              f"cols={len(close_piv.columns)} turnover_rows={turn_rows} "
-              f"has_1306={has_1306} na_rate={na_rate} "
-              f"range={close_piv.index.min().date()}..{close_piv.index.max().date()}"
+              f"jq_v3 elapsed={time.monotonic()-t0:.1f}s new_records={len(records)} "
+              f"close_days={close_days} cols={cols} turnover_rows={turn_rows} "
+              f"has_1306={has_1306} na_rate={na_rate} range={rng_min}..{rng_max} "
+              f"pending={manifest['pending_remaining']}"
           )
           EOF
+
+      - name: Save J-Quants staging cache (v3)
+        if: matrix.horizon == 5 && always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            /tmp/jq_close_v3.csv
+            /tmp/jq_turnover_v3.csv
+            /tmp/v3_manifest.json
+          key: heatmap-hybrid-csv-v3-${{ github.run_id }}
 
       - name: Inspect backfill tiles schema (${{ matrix.horizon }}D)
         run: |
@@ -534,6 +605,14 @@ jobs:
           name: baseline-${{ matrix.horizon }}d
           path: artifacts/models/${{ matrix.horizon }}d/*.json
           if-no-files-found: warn
+
+      - name: Upload v3 staging manifest
+        if: matrix.horizon == 5 && always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v3-staging-manifest
+          path: /tmp/v3_manifest.json
+          if-no-files-found: ignore
 
   summarize:
     needs: horizons
