@@ -52,12 +52,15 @@ jobs:
               obj = json.load(f)
           frames = obj.get("frames", [])
           total_tiles = sum(len(fr.get("tiles", [])) for fr in frames if isinstance(fr, dict))
-          print("frames:", len(frames), "total_tiles:", total_tiles)
+          dates = [fr.get("date") for fr in frames if isinstance(fr, dict)]
+          print("frames:", len(frames), "total_tiles:", total_tiles, "dates:", dates[:2], "...", dates[-2:])
           if frames and frames[0].get("tiles"):
               t0 = frames[0]["tiles"][0]
               print("tile0_type:", type(t0).__name__)
               if isinstance(t0, dict):
                   print("tile0_keys:", list(t0.keys())[:40])
+                  h0 = t0.get("horizons")
+                  print("tile0_horizons:", json.dumps(h0, ensure_ascii=False)[:1200])
           EOF
 
       - name: Run baseline script (${{ matrix.horizon }}D)
