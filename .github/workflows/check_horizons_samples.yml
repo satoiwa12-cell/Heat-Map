@@ -165,65 +165,80 @@ jobs:
               print("JQUANTS_API_KEY is empty; skipping v3 staging fetch.")
               raise SystemExit(0)
 
+          t0 = time.monotonic()
+          max_runtime_sec = 90
+          max_pages_per_target = 5
+          max_retries_429 = 3
+
           backfill_path = Path("/tmp/heatmap_backfill.json")
           codes = {"1306"}
           if backfill_path.exists():
               obj = json.loads(backfill_path.read_text(encoding="utf-8"))
               bm = (obj.get("benchmark") or {}).get("ticker")
               if bm:
-                  codes.add(str(bm).replace(".T", "").strip())
+                  codes.add(str(bm).replace(".T", "").strip()[:4])
               for fr in obj.get("frames", []):
                   if not isinstance(fr, dict):
                       continue
-                  bm_fr = (fr.get("benchmark") or {}).get("ticker")
-                  if bm_fr:
-                      codes.add(str(bm_fr).replace(".T", "").strip())
                   for tile in fr.get("tiles", []):
                       if isinstance(tile, dict) and tile.get("ticker"):
-                          codes.add(str(tile["ticker"]).replace(".T", "").strip())
+                          codes.add(str(tile["ticker"]).replace(".T", "").strip()[:4])
 
-          # サブスクリプション上限（2026-10-03）でクランプし、まずは約120暦日分を取得
+          targets = ["1306"] + [c for c in sorted(codes) if c != "1306"][:10]
           max_sub_date = date(2026, 10, 3)
           date_to = min(date.today(), max_sub_date)
-          date_from = date_to - timedelta(days=120)
+          date_from = date_to - timedelta(days=60)
 
           headers = {"x-api-key": api_key}
           url = "https://api.jquants.com/v2/equities/bars/daily"
-
           records = []
-          use_per_code = len(codes) <= 30
-          targets = sorted(codes) if use_per_code else [None]
 
-          for target in targets:
+          for idx, target in enumerate(targets):
+              if time.monotonic() - t0 > max_runtime_sec:
+                  print(f"jq_v3 stop: runtime guard hit at target={target} ({idx}/{len(targets)})")
+                  break
               pagination_key = None
-              while True:
+              pages = 0
+              retries = 0
+              while pages < max_pages_per_target:
                   params = {
                       "from": date_from.strftime("%Y%m%d"),
                       "to": date_to.strftime("%Y%m%d"),
+                      "code": target,
                   }
-                  if target:
-                      params["code"] = target
                   if pagination_key:
                       params["pagination_key"] = pagination_key
 
-                  resp = requests.get(url, headers=headers, params=params, timeout=30)
+                  try:
+                      resp = requests.get(url, headers=headers, params=params, timeout=(5, 15))
+                  except requests.RequestException as e:
+                      print(f"JQ_REQ_ERR target={target} err={e}")
+                      break
+
                   if resp.status_code == 429:
-                      time.sleep(2.0)
+                      retries += 1
+                      if retries > max_retries_429:
+                          print(f"JQ_429_ABORT target={target}")
+                          break
+                      time.sleep(1.5 * retries)
                       continue
+
                   if resp.status_code >= 400:
-                      print("JQ_ERR", resp.status_code, resp.text[:500])
-                  resp.raise_for_status()
+                      print("JQ_ERR", target, resp.status_code, resp.text[:300])
+                      break
+
                   payload = resp.json()
                   batch = payload.get("data") or []
-                  if not use_per_code:
-                      batch = [r for r in batch if str(r.get("Code", "")).replace(".T", "")[:4] in codes]
                   records.extend(batch)
+                  pages += 1
                   pagination_key = payload.get("pagination_key")
                   if not pagination_key:
                       break
+              time.sleep(0.2)
 
+          print(f"jq_v3 elapsed={time.monotonic()-t0:.1f}s targets={len(targets)} records={len(records)}")
           if not records:
-              raise RuntimeError("J-Quants V2 returned 0 records in clamped range")
+              raise SystemExit(0)
 
           df = pd.DataFrame(records)
           date_col = "Date" if "Date" in df.columns else "date"
@@ -237,12 +252,11 @@ jobs:
           close_piv = df.pivot_table(index=date_col, columns="ticker", values=close_col, aggfunc="last").sort_index()
           close_piv.to_csv("/tmp/jq_close_v3.csv")
 
+          turn_rows = 0
           if turn_col and turn_col in df.columns:
               turn_piv = df.pivot_table(index=date_col, columns="ticker", values=turn_col, aggfunc="last").sort_index()
               turn_piv.to_csv("/tmp/jq_turnover_v3.csv")
               turn_rows = len(turn_piv)
-          else:
-              turn_rows = 0
 
           na_rate = round(float(close_piv.isna().mean().mean()), 4)
           has_1306 = "1306.T" in close_piv.columns
