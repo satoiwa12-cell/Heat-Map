@@ -23,6 +23,12 @@ from validators import (
     resolve_low_liquidity_jpy,
 )
 
+from pathlib import Path
+from typing import Any
+import json
+
+from validators import build_quality_summary
+
 BENCHMARK_TICKER = "1306.T"
 BENCHMARK_NAME = "TOPIX連動(基準BM)"
 
@@ -439,7 +445,56 @@ def main() -> None:
         strict_bm=args.strict_bm,
     )
     write_dataset_outputs(payload, latest_path=args.out, archive_dir=args.archive_dir)
+def apply_signal_guardrails(payload: dict[str, Any]) -> None:
+    for frame in payload.get("frames", []):
+        quality = frame.get("quality") or {}
+        bm_status = quality.get("bm_status", "OK")
 
+        for tile in frame.get("tiles", []):
+            horizons = tile.get("horizons", {})
+            for h_key, h_val in horizons.items():
+                if not isinstance(h_val, dict):
+                    continue
+                rs = h_val.get("rs")
+                if bm_status != "OK":
+                    if h_key in ("1D", "20D"):
+                        h_val["signal"] = "NONE"
+                    h_val["rs_audit"] = {
+                        "method": f"BM_{bm_status}",
+                        "coverage_ratio": tile.get("coverage_ratio"),
+                    }
+                else:
+                    h_val["rs_audit"] = {
+                        "method": "BM_EXACT" if rs is not None else "MISSING_RS",
+                        "coverage_ratio": tile.get("coverage_ratio"),
+                    }
+
+
+def write_dataset_and_audit(
+    payload: dict[str, Any],
+    output_json_path: str | Path,
+) -> Path:
+    out_path = Path(output_json_path)
+    summary = build_quality_summary(payload.get("frames", []))
+    apply_signal_guardrails(payload)
+
+    payload.setdefault("meta", {})["quality_summary"] = {
+        "frame_count": summary["frame_count"],
+        "bm_status_counts": summary["bm_status_counts"],
+        "excluded_for_training_count": summary["excluded_for_training_count"],
+    }
+
+    out_path.write_text(
+        json.dumps(payload, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+
+    audit_path = out_path.with_name(f"{out_path.stem}_quality.json")
+    audit_path.write_text(
+        json.dumps(summary, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+    return audit_path
 
 if __name__ == "__main__":
     main()
