@@ -64,8 +64,10 @@ jobs:
         run: |
           python - <<'EOF'
           import json
+          import os
           import pandas as pd
 
+          horizon = int(os.environ["HORIZON"])
           with open("/tmp/heatmap_backfill.json", "r", encoding="utf-8") as f:
               obj = json.load(f)
 
@@ -98,18 +100,25 @@ jobs:
                   })
 
           df = pd.DataFrame(rows)
+          valid_target_rows = 0
           if not df.empty:
               df["date_dt"] = pd.to_datetime(df["date"], errors="coerce")
               df = df.sort_values(["ticker", "date_dt"]).reset_index(drop=True)
               for h, col in [(3, "ret_3d"), (5, "ret_5d"), (20, "ret_20d")]:
                   df[f"target_ret_{h}d"] = df.groupby("ticker")[col].shift(-h)
               df = df.drop(columns=["date_dt"])
+              target_col = f"target_ret_{horizon}d"
+              valid_target_rows = int(df[target_col].notna().sum())
 
           out_obj = {"rows": df.to_dict(orient="records")}
           with open("/tmp/heatmap_backfill_rows.json", "w", encoding="utf-8") as f:
               json.dump(out_obj, f, ensure_ascii=False)
-          print("adapted rows:", len(df), "columns:", list(df.columns))
+          print(f"adapted rows: {len(df)}, valid target_ret_{horizon}d: {valid_target_rows}")
+          with open("/tmp/valid_target_rows.txt", "w", encoding="utf-8") as f:
+              f.write(str(valid_target_rows))
           EOF
+        env:
+          HORIZON: ${{ matrix.horizon }}
 
       - name: Run baseline script (${{ matrix.horizon }}D)
         env:
@@ -118,6 +127,12 @@ jobs:
         run: |
           INPUT_PATH="/tmp/heatmap_backfill_rows.json"
           OUT_DIR="artifacts/models/${{ matrix.horizon }}d"
+          mkdir -p "${OUT_DIR}"
+          VALID_ROWS="$(cat /tmp/valid_target_rows.txt 2>/dev/null || echo 0)"
+          if [ "${VALID_ROWS}" -eq 0 ]; then
+            echo "SKIP train_baseline.py for ${{ matrix.horizon }}D: 0 valid target rows in 15-frame backfill."
+            exit 0
+          fi
           ARGS="--horizon ${{ matrix.horizon }} --input-path ${INPUT_PATH} --output-dir ${OUT_DIR}"
           if [ "$DRY_RUN" = "true" ]; then
             ARGS="$ARGS --dry-run"
