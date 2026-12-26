@@ -19,6 +19,10 @@ on:
         description: "Max allowed lag_bdays for adapter rows (-1 for no limit)"
         required: false
         default: "1"
+      reset_history_cache:
+        description: "Ignore restored CSV history cache for this run (true/false)"
+        required: false
+        default: "false"
   schedule:
     - cron: "0 10 * * 1-5"
 
@@ -44,7 +48,21 @@ jobs:
           python -m pip install --upgrade pip
           pip install numpy pandas pyarrow
 
+      - name: Restore CSV history cache (hybrid store)
+        id: cache_csv
+        uses: actions/cache@v4
+        with:
+          path: |
+            /tmp/history_close.csv
+            /tmp/history_turnover.csv
+          key: heatmap-hybrid-csv-v1-${{ matrix.horizon }}d-${{ github.run_id }}
+          restore-keys: |
+            heatmap-hybrid-csv-v1-${{ matrix.horizon }}d-
+            heatmap-hybrid-csv-v1-
+
       - name: Build non-destructive backfill dataset (${{ matrix.horizon }}D)
+        env:
+          RESET_CACHE: ${{ inputs.reset_history_cache || 'false' }}
         run: |
           BACKFILL_PATH="/tmp/heatmap_backfill.json"
           ARCHIVE_DIR="/tmp/heatmap_archive"
@@ -52,8 +70,12 @@ jobs:
           TURNOVER_CSV="/tmp/history_turnover.csv"
           mkdir -p "${ARCHIVE_DIR}"
 
+          if [ "${RESET_CACHE}" = "true" ]; then
+            rm -f "${CLOSE_CSV}" "${TURNOVER_CSV}"
+          fi
+
           if [ -s "${CLOSE_CSV}" ] && [ -s "${TURNOVER_CSV}" ]; then
-            echo "Using external historical CSVs from /tmp"
+            echo "Using restored hybrid CSV history from /tmp"
             python -u scripts/build_heatmap_dataset.py \
               --close-csv "${CLOSE_CSV}" \
               --turnover-csv "${TURNOVER_CSV}" \
@@ -70,6 +92,69 @@ jobs:
               --archive-dir "${ARCHIVE_DIR}"
           fi
           ls -lh "${BACKFILL_PATH}"
+
+      - name: Update hybrid CSV history from backfill JSON (${{ matrix.horizon }}D)
+        run: |
+          python - <<'EOF'
+          import json
+          from pathlib import Path
+          import pandas as pd
+
+          backfill_path = Path("/tmp/heatmap_backfill.json")
+          close_path = Path("/tmp/history_close.csv")
+          turnover_path = Path("/tmp/history_turnover.csv")
+
+          obj = json.loads(backfill_path.read_text(encoding="utf-8"))
+          close_records = {}
+          turn_records = {}
+
+          for fr in obj.get("frames", []):
+              if not isinstance(fr, dict):
+                  continue
+              dt = fr.get("date")
+              if not dt:
+                  continue
+              bm = fr.get("benchmark") or {}
+              bm_ticker = bm.get("ticker") or "1306.T"
+              bm_ret = ((bm.get("horizons") or {}).get("1D") or {}).get("ret")
+              bm_vol = ((bm.get("horizons") or {}).get("1D") or {}).get("vol_ratio")
+              close_records.setdefault(dt, {})[bm_ticker] = 1.0 + float(bm_ret) if bm_ret is not None else 1.0
+              turn_records.setdefault(dt, {})[bm_ticker] = float(bm_vol) if bm_vol is not None else 1.0
+
+              for tile in fr.get("tiles", []):
+                  if not isinstance(tile, dict):
+                      continue
+                  t = tile.get("ticker")
+                  if not t:
+                      continue
+                  h1 = (tile.get("horizons") or {}).get("1D") or {}
+                  ret1 = h1.get("ret")
+                  vol1 = h1.get("vol_ratio")
+                  close_records[dt][str(t)] = 1.0 + float(ret1) if ret1 is not None else 1.0
+                  turn_records[dt][str(t)] = float(vol1) if vol1 is not None else 1.0
+
+          new_close = pd.DataFrame.from_dict(close_records, orient="index")
+          new_turn = pd.DataFrame.from_dict(turn_records, orient="index")
+          new_close.index = pd.to_datetime(new_close.index)
+          new_turn.index = pd.to_datetime(new_turn.index)
+
+          def merge_csv(path: Path, new_df: pd.DataFrame) -> pd.DataFrame:
+              if path.exists() and path.stat().st_size > 0:
+                  old_df = pd.read_csv(path, index_col=0, parse_dates=True)
+                  merged = pd.concat([old_df, new_df], axis=0)
+                  merged = merged[~merged.index.duplicated(keep="last")].sort_index()
+              else:
+                  merged = new_df.sort_index()
+              merged.to_csv(path)
+              return merged
+
+          c_df = merge_csv(close_path, new_close)
+          t_df = merge_csv(turnover_path, new_turn)
+          print(
+              f"hybrid_csv updated: close_rows={len(c_df)} close_cols={len(c_df.columns)} "
+              f"turnover_rows={len(t_df)} range={c_df.index.min().date()}..{c_df.index.max().date()}"
+          )
+          EOF
 
       - name: Inspect backfill tiles schema (${{ matrix.horizon }}D)
         run: |
@@ -173,7 +258,7 @@ jobs:
           if not df.empty:
               dt = pd.to_datetime(df["date"], errors="coerce").dropna().sort_values().unique()
               if len(dt) >= 2:
-                  diffs = (pd.Series(dt).diff().dt.days.dropna())
+                  diffs = pd.Series(dt).diff().dt.days.dropna()
                   gap_summary = {
                       "unique_dates": int(len(dt)),
                       "min_gap_days": int(diffs.min()),
