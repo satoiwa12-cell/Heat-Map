@@ -11,6 +11,14 @@ on:
         description: "Fail workflow if quality gate fails (true/false)"
         required: false
         default: "false"
+      exclude_provisional:
+        description: "Exclude provisional frames from adapter rows (true/false)"
+        required: false
+        default: "true"
+      max_lag_bdays:
+        description: "Max allowed lag_bdays for adapter rows (-1 for no limit)"
+        required: false
+        default: "1"
   schedule:
     - cron: "0 10 * * 1-5"
 
@@ -40,8 +48,27 @@ jobs:
         run: |
           BACKFILL_PATH="/tmp/heatmap_backfill.json"
           ARCHIVE_DIR="/tmp/heatmap_archive"
+          CLOSE_CSV="/tmp/history_close.csv"
+          TURNOVER_CSV="/tmp/history_turnover.csv"
           mkdir -p "${ARCHIVE_DIR}"
-          python -u scripts/build_heatmap_dataset.py --live --strict-bm --out "${BACKFILL_PATH}" --archive-dir "${ARCHIVE_DIR}"
+
+          if [ -s "${CLOSE_CSV}" ] && [ -s "${TURNOVER_CSV}" ]; then
+            echo "Using external historical CSVs from /tmp"
+            python -u scripts/build_heatmap_dataset.py \
+              --close-csv "${CLOSE_CSV}" \
+              --turnover-csv "${TURNOVER_CSV}" \
+              --strict-bm \
+              --frames 120 \
+              --out "${BACKFILL_PATH}" \
+              --archive-dir "${ARCHIVE_DIR}"
+          else
+            echo "Using live backfill (non-destructive)"
+            python -u scripts/build_heatmap_dataset.py \
+              --live \
+              --strict-bm \
+              --out "${BACKFILL_PATH}" \
+              --archive-dir "${ARCHIVE_DIR}"
+          fi
           ls -lh "${BACKFILL_PATH}"
 
       - name: Inspect backfill tiles schema (${{ matrix.horizon }}D)
@@ -53,14 +80,20 @@ jobs:
           frames = obj.get("frames", [])
           total_tiles = sum(len(fr.get("tiles", [])) for fr in frames if isinstance(fr, dict))
           dates = [fr.get("date") for fr in frames if isinstance(fr, dict)]
-          print("frames:", len(frames), "total_tiles:", total_tiles, "dates:", dates[:2], "...", dates[-2:])
-          if frames and frames[0].get("tiles"):
-              t0 = frames[0]["tiles"][0]
-              print("tile0_keys:", list(t0.keys())[:40])
-              print("tile0_horizons:", json.dumps(t0.get("horizons"), ensure_ascii=False)[:1200])
+          prov_cnt = sum(1 for fr in frames if isinstance(fr, dict) and fr.get("is_provisional"))
+          print(
+              "frames:", len(frames),
+              "provisional_frames:", prov_cnt,
+              "total_tiles:", total_tiles,
+              "dates:", dates[:2], "...", dates[-2:],
+          )
           EOF
 
       - name: Adapt backfill JSON to rows (${{ matrix.horizon }}D)
+        env:
+          HORIZON: ${{ matrix.horizon }}
+          EXCLUDE_PROVISIONAL: ${{ inputs.exclude_provisional || 'true' }}
+          MAX_LAG_BDAYS: ${{ inputs.max_lag_bdays || '1' }}
         run: |
           python - <<'EOF'
           import json
@@ -68,16 +101,37 @@ jobs:
           import pandas as pd
 
           horizon = int(os.environ["HORIZON"])
+          exclude_prov = os.environ.get("EXCLUDE_PROVISIONAL", "true").lower() == "true"
+          max_lag = int(os.environ.get("MAX_LAG_BDAYS", "1"))
+
           with open("/tmp/heatmap_backfill.json", "r", encoding="utf-8") as f:
               obj = json.load(f)
 
           rows = []
+          dropped_prov = 0
+          dropped_lag = 0
+
           for fr in obj.get("frames", []):
+              if not isinstance(fr, dict):
+                  continue
+              if exclude_prov and bool(fr.get("is_provisional")):
+                  dropped_prov += len(fr.get("tiles", []))
+                  continue
               date_val = fr.get("date")
               for tile in fr.get("tiles", []):
+                  if not isinstance(tile, dict):
+                      continue
                   ticker = tile.get("ticker")
                   if not date_val or not ticker:
                       continue
+                  lag = tile.get("lag_bdays")
+                  if max_lag >= 0 and lag is not None:
+                      try:
+                          if int(lag) > max_lag:
+                              dropped_lag += 1
+                              continue
+                      except (TypeError, ValueError):
+                          pass
                   hz = tile.get("horizons") or {}
                   h1 = hz.get("1D") or {}
                   h3 = hz.get("3D") or {}
@@ -103,7 +157,7 @@ jobs:
           valid_target_rows = 0
           if not df.empty:
               df["date_dt"] = pd.to_datetime(df["date"], errors="coerce")
-              df = df.sort_values(["ticker", "date_dt"]).reset_index(drop=True)
+              df = df.dropna(subset=["date_dt"]).sort_values(["ticker", "date_dt"]).reset_index(drop=True)
               for h, col in [(3, "ret_3d"), (5, "ret_5d"), (20, "ret_20d")]:
                   df[f"target_ret_{h}d"] = df.groupby("ticker")[col].shift(-h)
               df = df.drop(columns=["date_dt"])
@@ -113,12 +167,15 @@ jobs:
           out_obj = {"rows": df.to_dict(orient="records")}
           with open("/tmp/heatmap_backfill_rows.json", "w", encoding="utf-8") as f:
               json.dump(out_obj, f, ensure_ascii=False)
-          print(f"adapted rows: {len(df)}, valid target_ret_{horizon}d: {valid_target_rows}")
+
+          print(
+              f"horizon={horizon}D adapted_rows={len(df)} "
+              f"valid_target_rows={valid_target_rows} "
+              f"dropped_prov={dropped_prov} dropped_lag={dropped_lag}"
+          )
           with open("/tmp/valid_target_rows.txt", "w", encoding="utf-8") as f:
               f.write(str(valid_target_rows))
           EOF
-        env:
-          HORIZON: ${{ matrix.horizon }}
 
       - name: Run baseline script (${{ matrix.horizon }}D)
         env:
@@ -130,7 +187,7 @@ jobs:
           mkdir -p "${OUT_DIR}"
           VALID_ROWS="$(cat /tmp/valid_target_rows.txt 2>/dev/null || echo 0)"
           if [ "${VALID_ROWS}" -eq 0 ]; then
-            echo "SKIP train_baseline.py for ${{ matrix.horizon }}D: 0 valid target rows in 15-frame backfill."
+            echo "SKIP train_baseline.py for ${{ matrix.horizon }}D: 0 valid target rows."
             exit 0
           fi
           ARGS="--horizon ${{ matrix.horizon }} --input-path ${INPUT_PATH} --output-dir ${OUT_DIR}"
@@ -141,6 +198,24 @@ jobs:
             ARGS="$ARGS --strict-gate"
           fi
           python -u scripts/train_baseline.py $ARGS
+          python - <<'EOF'
+          import json
+          from pathlib import Path
+          p = Path("artifacts/models/${{ matrix.horizon }}d/metrics_${{ matrix.horizon }}d.json")
+          if p.exists():
+              m = json.loads(p.read_text(encoding="utf-8"))
+              qg = m.get("quality_gate", {})
+              wf = m.get("walk_forward", {})
+              print(
+                  "SUMMARY",
+                  "horizon=${{ matrix.horizon }}d",
+                  "gate_passed=", qg.get("passed"),
+                  "samples=", qg.get("samples"),
+                  "folds=", wf.get("folds"),
+                  "rmse=", wf.get("overall_rmse"),
+                  "hit_rate=", wf.get("overall_hit_rate"),
+              )
+          EOF
           echo "--- Output files in ${OUT_DIR} ---"
           ls -la "${OUT_DIR}" 2>&1 || true
 
