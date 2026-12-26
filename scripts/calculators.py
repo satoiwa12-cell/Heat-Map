@@ -127,8 +127,9 @@ def synthesize_basket_series(
         basket_turnover = pd.Series(np.nan, index=index, dtype=float)
 
     _ = tickers
-    return basket_close, basket_turnover, valid_count
-    
+    return basket_close, basket_turnover, valid_counts
+
+
 from dataclasses import dataclass
 import math
 
@@ -252,4 +253,3 @@ def synthesize_basket_series_v2(
         turnover_coverage_ratio=out_to_cov,
         quality_flags=quality_flags,
     )
-
