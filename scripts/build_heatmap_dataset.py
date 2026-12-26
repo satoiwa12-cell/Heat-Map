@@ -4,6 +4,7 @@ import argparse
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Dict, List, Optional
+import json
 import numpy as np
 import pandas as pd
 
@@ -19,15 +20,10 @@ from validators import (
     DEFAULT_THRESHOLDS,
     build_flags,
     classify_signal,
+    build_quality_summary,
     compute_lag_bdays,
     resolve_low_liquidity_jpy,
 )
-
-from pathlib import Path
-from typing import Any
-import json
-
-from validators import build_quality_summary
 
 BENCHMARK_TICKER = "1306.T"
 BENCHMARK_NAME = "TOPIX連動(基準BM)"
@@ -445,6 +441,7 @@ def main() -> None:
         strict_bm=args.strict_bm,
     )
     write_dataset_outputs(payload, latest_path=args.out, archive_dir=args.archive_dir)
+    write_dataset_and_audit(payload, output_json_path=args.out)
 def apply_signal_guardrails(payload: dict[str, Any]) -> None:
     for frame in payload.get("frames", []):
         quality = frame.get("quality") or {}
