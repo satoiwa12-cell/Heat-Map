@@ -36,19 +36,28 @@ jobs:
           python -m pip install --upgrade pip
           pip install numpy pandas pyarrow
 
+      - name: Debug paths before training (${{ matrix.horizon }}D)
+        run: |
+          pwd
+          ls -la
+          ls -la scripts data artifacts/models 2>&1 || true
+
       - name: Run baseline script (${{ matrix.horizon }}D)
         env:
           DRY_RUN: ${{ inputs.dry_run || 'false' }}
           STRICT_GATE: ${{ inputs.strict_gate || 'false' }}
         run: |
-          ARGS="--horizon ${{ matrix.horizon }} --output-dir artifacts/models/${{ matrix.horizon }}d"
+          OUT_DIR="artifacts/models/${{ matrix.horizon }}d"
+          ARGS="--horizon ${{ matrix.horizon }} --output-dir ${OUT_DIR}"
           if [ "$DRY_RUN" = "true" ]; then
             ARGS="$ARGS --dry-run"
           fi
           if [ "$STRICT_GATE" = "true" ]; then
             ARGS="$ARGS --strict-gate"
           fi
-          python scripts/train_baseline.py $ARGS
+          python -u scripts/train_baseline.py $ARGS
+          echo "--- Output files in ${OUT_DIR} ---"
+          ls -la "${OUT_DIR}" 2>&1 || true
 
       - name: Upload horizon artifacts (${{ matrix.horizon }}D)
         if: always()
@@ -86,10 +95,12 @@ jobs:
               cp -f artifacts/models/baseline-${h}d/*.json "artifacts/models/${h}d/" || true
             fi
           done
-          python scripts/summarize_horizons.py --models-dir artifacts/models --output artifacts/models/summary_horizons.json
+          python -u scripts/summarize_horizons.py --models-dir artifacts/models --output artifacts/models/summary_horizons.json
+          ls -la artifacts/models
 
       - name: Upload summary artifact
         uses: actions/upload-artifact@v4
         with:
           name: summary-horizons
           path: artifacts/models/summary_horizons.json
+          if-no-files-found: warn
