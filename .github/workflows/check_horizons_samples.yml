@@ -89,6 +89,110 @@ jobs:
           )
           EOF
 
+      - name: Audit lag, as_of alignment, and feature coverage (${{ matrix.horizon }}D)
+        env:
+          HORIZON: ${{ matrix.horizon }}
+        run: |
+          python - <<'EOF'
+          import json
+          import os
+          from collections import Counter
+          import pandas as pd
+
+          horizon = int(os.environ["HORIZON"])
+          with open("/tmp/heatmap_backfill.json", "r", encoding="utf-8") as f:
+              obj = json.load(f)
+
+          lag_hist = Counter()
+          as_of_mismatch = 0
+          flag_hist = Counter()
+          rows = []
+
+          for fr in obj.get("frames", []):
+              if not isinstance(fr, dict):
+                  continue
+              date_val = fr.get("date")
+              prov = bool(fr.get("is_provisional"))
+              for tile in fr.get("tiles", []):
+                  if not isinstance(tile, dict):
+                      continue
+                  ticker = tile.get("ticker")
+                  as_of = tile.get("as_of")
+                  if date_val and as_of and str(date_val) != str(as_of):
+                      as_of_mismatch += 1
+                  lag_hist[str(tile.get("lag_bdays"))] += 1
+                  flags = tile.get("flags")
+                  if isinstance(flags, list):
+                      for fl in flags:
+                          flag_hist[str(fl)] += 1
+                  elif flags:
+                      flag_hist[str(flags)] += 1
+
+                  hz = tile.get("horizons") or {}
+                  h1 = hz.get("1D") or {}
+                  h3 = hz.get("3D") or {}
+                  h5 = hz.get("5D") or {}
+                  h20 = hz.get("20D") or {}
+                  rows.append({
+                      "date": date_val,
+                      "is_provisional": prov,
+                      "ticker": str(ticker),
+                      "ret_1d": h1.get("ret"),
+                      "ret_3d": h3.get("ret"),
+                      "ret_5d": h5.get("ret"),
+                      "ret_20d": h20.get("ret"),
+                      "rs_1d": h1.get("rs"),
+                      "rs_3d": h3.get("rs"),
+                      "rs_5d": h5.get("rs"),
+                      "rs_20d": h20.get("rs"),
+                      "vol_ratio_1d": h1.get("vol_ratio"),
+                      "vol_ratio_3d": h3.get("vol_ratio"),
+                      "vol_ratio_5d": h5.get("vol_ratio"),
+                  })
+
+          df = pd.DataFrame(rows)
+          expected_features = {
+              3: ["ret_1d", "ret_3d", "rs_1d", "rs_3d", "vol_ratio_1d", "vol_ratio_3d"],
+              5: ["ret_1d", "ret_3d", "ret_5d", "ret_20d", "rs_3d", "rs_5d", "vol_ratio_1d"],
+              20: ["ret_5d", "ret_20d", "rs_5d", "rs_20d", "vol_ratio_5d"],
+          }[horizon]
+
+          null_rates = {}
+          zero_std = []
+          for col in expected_features:
+              if col not in df.columns:
+                  null_rates[col] = 1.0
+                  zero_std.append(col)
+                  continue
+              s = pd.to_numeric(df[col], errors="coerce")
+              null_rates[col] = round(float(s.isna().mean()), 4)
+              if float(s.dropna().std() or 0.0) < 1e-12:
+                  zero_std.append(col)
+
+          gap_summary = {}
+          if not df.empty:
+              dt = pd.to_datetime(df["date"], errors="coerce").dropna().sort_values().unique()
+              if len(dt) >= 2:
+                  diffs = (pd.Series(dt).diff().dt.days.dropna())
+                  gap_summary = {
+                      "unique_dates": int(len(dt)),
+                      "min_gap_days": int(diffs.min()),
+                      "median_gap_days": float(diffs.median()),
+                      "max_gap_days": int(diffs.max()),
+                  }
+
+          audit = {
+              "horizon": horizon,
+              "lag_bdays_hist": dict(sorted(lag_hist.items())),
+              "as_of_mismatch_tiles": as_of_mismatch,
+              "flags_hist": dict(flag_hist),
+              "calendar_gaps": gap_summary,
+              "feature_null_rates": null_rates,
+              "zero_std_features": zero_std,
+          }
+          print("AUDIT", json.dumps(audit, ensure_ascii=False))
+          EOF
+
       - name: Adapt backfill JSON to rows (${{ matrix.horizon }}D)
         env:
           HORIZON: ${{ matrix.horizon }}
