@@ -12,7 +12,7 @@ on:
         required: false
         default: "false"
   schedule:
-    - cron: "0 10 * * 1-5" # 東証引け後のバッチ想定（UTC調整はリポジトリ基準に合わせる）
+    - cron: "0 10 * * 1-5"
 
 jobs:
   horizons:
@@ -58,3 +58,38 @@ jobs:
           path: artifacts/models/${{ matrix.horizon }}d/*.json
           if-no-files-found: warn
 
+  summarize:
+    needs: horizons
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Download horizon artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts/models
+          pattern: baseline-*
+          merge-multiple: false
+
+      - name: Normalize artifact layout & run summary
+        run: |
+          mkdir -p artifacts/models/3d artifacts/models/5d artifacts/models/20d
+          for h in 3 5 20; do
+            if [ -d "artifacts/models/baseline-${h}d" ]; then
+              cp -f artifacts/models/baseline-${h}d/*.json "artifacts/models/${h}d/" || true
+            fi
+          done
+          python scripts/summarize_horizons.py --models-dir artifacts/models --output artifacts/models/summary_horizons.json
+
+      - name: Upload summary artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: summary-horizons
+          path: artifacts/models/summary_horizons.json
