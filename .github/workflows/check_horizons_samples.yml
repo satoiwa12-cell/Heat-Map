@@ -147,7 +147,6 @@ jobs:
           EOF
 
       - name: Fetch J-Quants V2 daily history (non-destructive, v3 staging)
-        if: ${{ secrets.JQUANTS_API_KEY != '' }}
         continue-on-error: true
         env:
           JQUANTS_API_KEY: ${{ secrets.JQUANTS_API_KEY }}
