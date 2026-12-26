@@ -39,7 +39,9 @@ jobs:
       - name: Build non-destructive backfill dataset (${{ matrix.horizon }}D)
         run: |
           BACKFILL_PATH="/tmp/heatmap_backfill.json"
-          python -u scripts/build_heatmap_dataset.py --live --strict-bm --output "${BACKFILL_PATH}"
+          ARCHIVE_DIR="/tmp/heatmap_archive"
+          mkdir -p "${ARCHIVE_DIR}"
+          python -u scripts/build_heatmap_dataset.py --live --strict-bm --out "${BACKFILL_PATH}" --archive-dir "${ARCHIVE_DIR}"
           ls -lh "${BACKFILL_PATH}"
 
       - name: Run baseline script (${{ matrix.horizon }}D)
