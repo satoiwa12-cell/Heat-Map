@@ -1,1 +1,60 @@
+name: Check & Train Horizons (3D / 5D / 20D)
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Run dry-run diagnostics only (true/false)"
+        required: false
+        default: "false"
+      strict_gate:
+        description: "Fail workflow if quality gate fails (true/false)"
+        required: false
+        default: "false"
+  schedule:
+    - cron: "0 10 * * 1-5" # 東証引け後のバッチ想定（UTC調整はリポジトリ基準に合わせる）
+
+jobs:
+  horizons:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        horizon: [3, 5, 20]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install numpy pandas pyarrow
+
+      - name: Run baseline script (${{ matrix.horizon }}D)
+        env:
+          DRY_RUN: ${{ inputs.dry_run || 'false' }}
+          STRICT_GATE: ${{ inputs.strict_gate || 'false' }}
+        run: |
+          ARGS="--horizon ${{ matrix.horizon }} --output-dir artifacts/models/${{ matrix.horizon }}d"
+          if [ "$DRY_RUN" = "true" ]; then
+            ARGS="$ARGS --dry-run"
+          fi
+          if [ "$STRICT_GATE" = "true" ]; then
+            ARGS="$ARGS --strict-gate"
+          fi
+          python scripts/train_baseline.py $ARGS
+
+      - name: Upload horizon artifacts (${{ matrix.horizon }}D)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: baseline-${{ matrix.horizon }}d
+          path: artifacts/models/${{ matrix.horizon }}d/*.json
+          if-no-files-found: warn
 
