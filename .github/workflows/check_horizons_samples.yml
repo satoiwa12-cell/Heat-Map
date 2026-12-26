@@ -36,19 +36,20 @@ jobs:
           python -m pip install --upgrade pip
           pip install numpy pandas pyarrow
 
-      - name: Debug paths before training (${{ matrix.horizon }}D)
+      - name: Build non-destructive backfill dataset (${{ matrix.horizon }}D)
         run: |
-          pwd
-          ls -la
-          ls -la scripts data artifacts/models 2>&1 || true
+          BACKFILL_PATH="/tmp/heatmap_backfill.json"
+          python -u scripts/build_heatmap_dataset.py --live --strict-bm --output "${BACKFILL_PATH}"
+          ls -lh "${BACKFILL_PATH}"
 
       - name: Run baseline script (${{ matrix.horizon }}D)
         env:
           DRY_RUN: ${{ inputs.dry_run || 'false' }}
           STRICT_GATE: ${{ inputs.strict_gate || 'false' }}
         run: |
+          BACKFILL_PATH="/tmp/heatmap_backfill.json"
           OUT_DIR="artifacts/models/${{ matrix.horizon }}d"
-          ARGS="--horizon ${{ matrix.horizon }} --output-dir ${OUT_DIR}"
+          ARGS="--horizon ${{ matrix.horizon }} --input-path ${BACKFILL_PATH} --output-dir ${OUT_DIR}"
           if [ "$DRY_RUN" = "true" ]; then
             ARGS="$ARGS --dry-run"
           fi
