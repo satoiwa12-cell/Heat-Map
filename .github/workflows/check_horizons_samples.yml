@@ -403,9 +403,9 @@ jobs:
           yf_turn = pd.DataFrame(yf_turn_map).sort_index() if yf_turn_map else pd.DataFrame()
 
           continuity = {}
+          ratios = {}
           if not yf_close.empty:
               common_cols = [c for c in jq_close.columns if c in yf_close.columns]
-              ratios = {}
               for c in common_cols:
                   jq_last = jq_close[c].dropna().iloc[-1] if not jq_close[c].dropna().empty else np.nan
                   yf_first = yf_close[c].dropna().iloc[0] if not yf_close[c].dropna().empty else np.nan
@@ -418,6 +418,8 @@ jobs:
                   continuity["median_ratio"] = round(float(np.median(vals)), 6)
                   continuity["min_ratio"] = round(float(np.min(vals)), 6)
                   continuity["max_ratio"] = round(float(np.max(vals)), 6)
+                  outlier_cols = [c for c, r in ratios.items() if c != "1306.T" and (r < 0.5 or r > 2.0)]
+                  continuity["outlier_ratio_tickers"] = sorted(outlier_cols)
 
           jq_part = jq_close[jq_close.index <= pd.Timestamp("2026-10-03")]
           yf_part = yf_close[yf_close.index >= pd.Timestamp("2026-10-04")] if not yf_close.empty else pd.DataFrame()
@@ -455,7 +457,7 @@ jobs:
               f"v3_yf merged_rows={report['merged_rows']} merged_cols={report['merged_cols']} "
               f"yf_cols={report['yf_cols_fetched']} na_rate={report['merged_na_rate']} "
               f"range={report['merged_range']} ratio_1306={continuity.get('ratio_1306')} "
-              f"failed={len(failed_tickers)}"
+              f"outliers={continuity.get('outlier_ratio_tickers', [])} failed={len(failed_tickers)}"
           )
           EOF
 
@@ -471,6 +473,7 @@ jobs:
 
           merged_path = Path("/tmp/v3_merged_close.csv")
           turn_path = Path("/tmp/v3_merged_turnover.csv")
+          report_path = Path("/tmp/v3_continuity_report.json")
           wf_path = Path("/tmp/v3_walkforward_5d.json")
           manifest_path = Path("/tmp/v3_manifest.json")
 
@@ -485,30 +488,43 @@ jobs:
               else pd.DataFrame(index=close.index)
           )
 
-          horizon = 5
-          bm_col = "1306.T" if "1306.T" in close.columns else close.columns[0]
-          peer_cols = [c for c in close.columns if c != bm_col]
+          outlier_tickers = set()
+          if report_path.exists() and report_path.stat().st_size > 0:
+              rep = json.loads(report_path.read_text(encoding="utf-8"))
+              outlier_tickers = set((rep.get("boundary_continuity") or {}).get("outlier_ratio_tickers") or [])
 
-          log_ret_1d = np.log(close / close.shift(1))
-          ret_1d = close.pct_change(1)
-          ret_5d = close.pct_change(horizon)
-          ret_20d = close.pct_change(20)
-          bm_ret_5d = close[bm_col].pct_change(horizon)
+          horizon = 5
+          boundary_dt = pd.Timestamp("2026-10-03")
+          bm_col = "1306.T" if "1306.T" in close.columns else close.columns[0]
+          peer_cols = [c for c in close.columns if c != bm_col and c not in outlier_tickers]
+
+          # 境界（2026-10-03）を跨ぐリターン計算を遮断してギャップ混入を防ぐ
+          seg_id = (close.index > boundary_dt).astype(int)
+          ret_1d = close.groupby(seg_id).pct_change(1)
+          ret_5d = close.groupby(seg_id).pct_change(horizon)
+          ret_20d = close.groupby(seg_id).pct_change(20)
+          log_ret_1d = np.log((1.0 + ret_1d).clip(lower=1e-6))
+
+          bm_ret_5d = ret_5d[bm_col]
           rs_5d = ret_5d.sub(bm_ret_5d, axis=0)
-          vol_20d = log_ret_1d.rolling(20, min_periods=10).std()
+          vol_20d = log_ret_1d.groupby(seg_id).rolling(20, min_periods=10).std().reset_index(level=0, drop=True)
           risk_adj_5d = ret_5d / (vol_20d + 1e-4)
 
           if not turn.empty:
               common_t_cols = [c for c in close.columns if c in turn.columns]
               t_aligned = turn.reindex(index=close.index, columns=common_t_cols)
-              turn_ratio_5d = np.log((t_aligned.rolling(5, min_periods=3).mean() + 1.0) / (t_aligned.rolling(20, min_periods=10).mean() + 1.0))
+              t_seg = t_aligned.index > boundary_dt
+              t_ma5 = t_aligned.groupby(t_seg).rolling(5, min_periods=3).mean().reset_index(level=0, drop=True)
+              t_ma20 = t_aligned.groupby(t_seg).rolling(20, min_periods=10).mean().reset_index(level=0, drop=True)
+              turn_ratio_5d = np.log((t_ma5 + 1.0) / (t_ma20 + 1.0))
           else:
               turn_ratio_5d = pd.DataFrame(0.0, index=close.index, columns=close.columns)
 
-          # ターゲット: 5日超過リターン（1306.T 対比）
-          fwd_ret_5d = close.pct_change(horizon).shift(-horizon)
+          # ターゲット: 同一セグメント内の 5日超過リターン（1306.T 対比）
+          fwd_ret_5d = ret_5d.shift(-horizon)
           fwd_bm_5d = bm_ret_5d.shift(-horizon)
-          target_excess_5d = fwd_ret_5d.sub(fwd_bm_5d, axis=0)
+          same_seg_target = (pd.Series(seg_id, index=close.index).shift(-horizon) == seg_id)
+          target_excess_5d = fwd_ret_5d.sub(fwd_bm_5d, axis=0).where(same_seg_target)
 
           def build_samples(date_slice):
               X_list, y_list, d_list = [], [], []
@@ -528,7 +544,7 @@ jobs:
                       yt = target_excess_5d.loc[dt, c]
                       if all(np.isfinite(v) for v in vals) and np.isfinite(yt):
                           X_list.append([float(v) for v in vals])
-                          y_list.append(float(yt))
+                          y_list.append(float(np.clip(yt, -0.5, 0.5)))
                           d_list.append(dt)
               if not X_list:
                   return np.empty((0, 6)), np.empty((0,)), []
@@ -543,7 +559,7 @@ jobs:
           dates = close.index
           min_train = 40
           test_step = 10
-          alphas = [10.0, 20.0, 50.0, 100.0]
+          alphas = [50.0, 100.0, 250.0, 500.0]
 
           folds = []
           chosen_alphas = []
@@ -555,12 +571,11 @@ jobs:
               train_dates = dates[:train_end - horizon]
               test_dates = dates[test_start:test_end]
 
-              X_tr, y_tr, d_tr = build_samples(train_dates)
+              X_tr, y_tr, _ = build_samples(train_dates)
               X_te, y_te, _ = build_samples(test_dates)
               if len(y_tr) < 40 or len(y_te) < 5:
                   continue
 
-              # 学習区間内の末尾20%を検証用にして alpha を選択（リーク防止）
               split = max(20, int(len(y_tr) * 0.8))
               X_sub_tr, y_sub_tr = X_tr[:split], y_tr[:split]
               X_val, y_val = X_tr[split:], y_tr[split:]
@@ -571,7 +586,7 @@ jobs:
               X_sub_tr_s = np.clip((X_sub_tr - mu_sub) / sd_sub, -5.0, 5.0)
               X_val_s = np.clip((X_val - mu_sub) / sd_sub, -5.0, 5.0)
 
-              best_alpha = 50.0
+              best_alpha = 100.0
               best_score = -1e9
               for a in alphas:
                   w = fit_ridge(X_sub_tr_s, y_sub_tr, a)
@@ -614,10 +629,12 @@ jobs:
           summary = {
               "horizon": "5d",
               "source": "v3_merged_close",
-              "target": "excess_ret_5d_vs_1306",
+              "target": "excess_ret_5d_vs_1306_seg_guarded",
+              "excluded_outlier_tickers": sorted(outlier_tickers),
               "features": ["ret_1d", "ret_5d", "ret_20d", "rs_5d", "risk_adj_5d", "turn_ratio_5d"],
               "rows": int(len(close)),
               "cols": int(len(close.columns)),
+              "active_peer_cols": int(len(peer_cols)),
               "date_range": [str(dates[0].date()), str(dates[-1].date())],
               "folds_count": int(len(folds)),
               "median_alpha": float(np.median(chosen_alphas)) if chosen_alphas else None,
@@ -632,6 +649,7 @@ jobs:
               manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
               manifest["v3_walkforward_5d"] = {
                   "target": summary["target"],
+                  "excluded_outlier_tickers": summary["excluded_outlier_tickers"],
                   "median_alpha": summary["median_alpha"],
                   "folds_count": summary["folds_count"],
                   "overall_rmse": summary["overall_rmse"],
@@ -643,7 +661,8 @@ jobs:
           print(
               f"v3_wf folds={summary['folds_count']} alpha_med={summary['median_alpha']} "
               f"rmse={summary['overall_rmse']} hit_rate={summary['overall_hit_rate']} "
-              f"corr={summary['overall_corr']} rows={summary['rows']} cols={summary['cols']}"
+              f"corr={summary['overall_corr']} peers={summary['active_peer_cols']} "
+              f"outliers={summary['excluded_outlier_tickers']}"
           )
           EOF
 
