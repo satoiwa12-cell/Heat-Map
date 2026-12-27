@@ -523,9 +523,12 @@ jobs:
           fwd_bm_5d = bm_ret_5d.shift(-horizon)
           same_seg_target = (pd.Series(seg_id, index=close.index).shift(-horizon) == seg_id)
           target_excess_5d = fwd_ret_5d.sub(fwd_bm_5d, axis=0).where(same_seg_target)
+          # 日次クロスセクション中心化（銘柄間の相対超過リターン）
+          cs_mean_5d = target_excess_5d[peer_cols].mean(axis=1)
+          target_cs_5d = target_excess_5d.sub(cs_mean_5d, axis=0)
 
           def build_samples(date_slice):
-              X_list, y_list, d_list = [], [], []
+              X_list, y_list, y_raw_list, d_list = [], [], [], []
               for dt in date_slice:
                   bm_v = fwd_bm_5d.loc[dt] if dt in fwd_bm_5d.index else np.nan
                   if not np.isfinite(bm_v):
@@ -539,14 +542,21 @@ jobs:
                           risk_adj_5d.loc[dt, c],
                           turn_ratio_5d.loc[dt, c] if c in turn_ratio_5d.columns else 0.0,
                       ]
-                      yt = target_excess_5d.loc[dt, c]
-                      if all(np.isfinite(v) for v in vals) and np.isfinite(yt):
+                      yt_cs = target_cs_5d.loc[dt, c]
+                      yt_raw = target_excess_5d.loc[dt, c]
+                      if all(np.isfinite(v) for v in vals) and np.isfinite(yt_cs) and np.isfinite(yt_raw):
                           X_list.append([float(v) for v in vals])
-                          y_list.append(float(np.clip(yt, -0.5, 0.5)))
+                          y_list.append(float(np.clip(yt_cs, -0.5, 0.5)))
+                          y_raw_list.append(float(np.clip(yt_raw, -0.5, 0.5)))
                           d_list.append(dt)
               if not X_list:
-                  return np.empty((0, 6)), np.empty((0,)), []
-              return np.asarray(X_list, dtype=float), np.asarray(y_list, dtype=float), d_list
+                  return np.empty((0, 6)), np.empty((0,)), np.empty((0,)), []
+              return (
+                  np.asarray(X_list, dtype=float),
+                  np.asarray(y_list, dtype=float),
+                  np.asarray(y_raw_list, dtype=float),
+                  d_list,
+              )
 
           def fit_ridge(X, y, alpha):
               _, p = X.shape
@@ -569,8 +579,8 @@ jobs:
               train_dates = dates[:train_end - horizon]
               test_dates = dates[test_start:test_end]
 
-              X_tr, y_tr, _ = build_samples(train_dates)
-              X_te, y_te, _ = build_samples(test_dates)
+              X_tr, y_tr, _, _ = build_samples(train_dates)
+              X_te, y_te, y_te_raw, d_te = build_samples(test_dates)
               if len(y_tr) < 40 or len(y_te) < 5:
                   continue
 
@@ -584,15 +594,11 @@ jobs:
               X_sub_tr_s = np.clip((X_sub_tr - mu_sub) / sd_sub, -5.0, 5.0)
               X_val_s = np.clip((X_val - mu_sub) / sd_sub, -5.0, 5.0)
 
-              # ターゲット中心化（切片補正）
-              y_sub_mu = float(np.mean(y_sub_tr))
-              y_sub_tr_c = y_sub_tr - y_sub_mu
-
               best_alpha = 150.0
               best_score = -1e9
               for a in alphas:
-                  w = fit_ridge(X_sub_tr_s, y_sub_tr_c, a)
-                  pred_val = (X_val_s @ w) + y_sub_mu
+                  w = fit_ridge(X_sub_tr_s, y_sub_tr, a)
+                  pred_val = X_val_s @ w
                   rmse_val = float(np.sqrt(np.mean((y_val - pred_val) ** 2)))
                   hit_val = float(np.mean(np.sign(pred_val) == np.sign(y_val)))
                   corr_val = (
@@ -611,14 +617,19 @@ jobs:
               X_tr_s = np.clip((X_tr - mu) / sd, -5.0, 5.0)
               X_te_s = np.clip((X_te - mu) / sd, -5.0, 5.0)
 
-              y_tr_mu = float(np.mean(y_tr))
-              w_final = fit_ridge(X_tr_s, y_tr - y_tr_mu, best_alpha)
-              pred = (X_te_s @ w_final) + y_tr_mu
+              w_final = fit_ridge(X_tr_s, y_tr, best_alpha)
+              pred_cs = X_te_s @ w_final
 
-              err = y_te - pred
+              # テスト区間の日次クロスセクション平均を戻した絶対超過リターン評価も併記
+              pred_df = pd.DataFrame({"dt": d_te, "pred_cs": pred_cs})
+              cs_te_mean = pd.Series(y_te_raw, index=d_te).groupby(level=0).mean()
+              pred_abs = pred_cs + pred_df["dt"].map(cs_te_mean).to_numpy(dtype=float)
+
+              err = y_te - pred_cs
               rmse = float(np.sqrt(np.mean(err ** 2)))
-              hit = float(np.mean(np.sign(pred) == np.sign(y_te)))
-              corr = float(np.corrcoef(pred, y_te)[0, 1]) if np.std(pred) > 1e-12 and np.std(y_te) > 1e-12 else 0.0
+              hit_cs = float(np.mean(np.sign(pred_cs) == np.sign(y_te)))
+              hit_abs = float(np.mean(np.sign(pred_abs) == np.sign(y_te_raw)))
+              corr = float(np.corrcoef(pred_cs, y_te)[0, 1]) if np.std(pred_cs) > 1e-12 and np.std(y_te) > 1e-12 else 0.0
 
               chosen_alphas.append(best_alpha)
               folds.append({
@@ -629,9 +640,10 @@ jobs:
                   "train_samples": int(len(y_tr)),
                   "test_samples": int(len(y_te)),
                   "rmse": round(rmse, 6),
-                  "hit_rate": round(hit, 4),
+                  "hit_rate": round(hit_cs, 4),
+                  "hit_rate_abs_ref": round(hit_abs, 4),
                   "corr": round(corr, 4),
-                  "pred_mean": round(float(np.mean(pred)), 6),
+                  "pred_mean": round(float(np.mean(pred_cs)), 6),
                   "y_mean": round(float(np.mean(y_te)), 6),
               })
               fold_idx += 1
@@ -639,7 +651,7 @@ jobs:
           summary = {
               "horizon": "5d",
               "source": "v3_merged_close",
-              "target": "excess_ret_5d_vs_1306_seg_guarded_centered",
+              "target": "excess_ret_5d_vs_1306_seg_guarded_cs_demeaned",
               "excluded_outlier_tickers": sorted(outlier_tickers),
               "features": ["ret_1d", "ret_5d", "ret_20d", "rs_5d", "risk_adj_5d", "turn_ratio_5d"],
               "rows": int(len(close)),
@@ -650,6 +662,7 @@ jobs:
               "median_alpha": float(np.median(chosen_alphas)) if chosen_alphas else None,
               "overall_rmse": round(float(np.mean([f["rmse"] for f in folds])), 6) if folds else None,
               "overall_hit_rate": round(float(np.mean([f["hit_rate"] for f in folds])), 4) if folds else None,
+              "overall_hit_rate_abs_ref": round(float(np.mean([f["hit_rate_abs_ref"] for f in folds])), 4) if folds else None,
               "overall_corr": round(float(np.mean([f["corr"] for f in folds])), 4) if folds else None,
               "folds": folds,
           }
@@ -664,6 +677,7 @@ jobs:
                   "folds_count": summary["folds_count"],
                   "overall_rmse": summary["overall_rmse"],
                   "overall_hit_rate": summary["overall_hit_rate"],
+                  "overall_hit_rate_abs_ref": summary["overall_hit_rate_abs_ref"],
                   "overall_corr": summary["overall_corr"],
               }
               manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -671,8 +685,8 @@ jobs:
           print(
               f"v3_wf folds={summary['folds_count']} alpha_med={summary['median_alpha']} "
               f"rmse={summary['overall_rmse']} hit_rate={summary['overall_hit_rate']} "
-              f"corr={summary['overall_corr']} peers={summary['active_peer_cols']} "
-              f"outliers={summary['excluded_outlier_tickers']}"
+              f"hit_abs={summary['overall_hit_rate_abs_ref']} corr={summary['overall_corr']} "
+              f"peers={summary['active_peer_cols']} outliers={summary['excluded_outlier_tickers']}"
           )
           EOF
 
