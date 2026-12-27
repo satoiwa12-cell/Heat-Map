@@ -20,6 +20,7 @@ from validators import (
     build_flags,
     classify_signal,
     compute_lag_bdays,
+    evaluate_frame_quality,
     resolve_low_liquidity_jpy,
 )
 
@@ -178,8 +179,8 @@ UNIVERSE: List[Dict[str, object]] = [
     {"band": "bottomOuter", "ticker": "1627.T", "name": "電力ガス", "src": "PX", "corr": 0.34, "th": 1.5},
     {"band": "bottomOuter", "ticker": "1489.T", "name": "高配当50", "src": "TH", "corr": 0.51, "th": 1.2},
     {"band": "bottomOuter", "ticker": "200A.T", "name": "日経半導", "src": "TH", "corr": 0.78, "th": 1.2},
-    {"band": "bottomOuter", "ticker": "1540.T", "name": "純金信託", "src": "TH", "corr": 0.15, "th": 1.2},
-    {"band": "bottomOuter", "ticker": "1357.T", "name": "日経ダブルインバース", "src": "TH", "corr": -0.85, "th": 1.2},
+    {"band": "bottomOuter", "ticker": "1540.T", "name": "純金信託", "src": "TH", "corr": -0.18, "th": 1.2},
+    {"band": "bottomOuter", "ticker": "1357.T", "name": "日経ダブルインバース", "src": "TH", "corr": -0.94, "th": 1.2},
     {"band": "bottomOuter", "ticker": "1321.T", "name": "N225参考", "src": "TH", "corr": 0.93, "th": 1.2},
 ]
 
@@ -304,7 +305,10 @@ def build_payload(
         bm_lag, bm_missing = compute_lag_bdays(trading_index, dt, bm_last_dt)
         bm_turnover = (
             float(calc_turnover_df.loc[dt, BENCHMARK_TICKER])
-            if (BENCHMARK_TICKER in calc_turnover_df.columns and pd.notna(calc_turnover_df.loc[dt, BENCHMARK_TICKER]))
+            if (
+                BENCHMARK_TICKER in calc_turnover_df.columns
+                and pd.notna(calc_turnover_df.loc[dt, BENCHMARK_TICKER])
+            )
             else None
         )
         bm_flags = build_flags(
@@ -316,7 +320,11 @@ def build_payload(
         bm_horizons: Dict[str, object] = {}
         for h in HORIZON_WINDOWS:
             ret_raw = metrics_by_horizon[h]["ret"].loc[dt, BENCHMARK_TICKER]
-            vol_raw = vol_ratio_df.loc[dt, BENCHMARK_TICKER] if BENCHMARK_TICKER in vol_ratio_df.columns else np.nan
+            vol_raw = (
+                vol_ratio_df.loc[dt, BENCHMARK_TICKER]
+                if BENCHMARK_TICKER in vol_ratio_df.columns
+                else np.nan
+            )
             ret_val = None if pd.isna(ret_raw) else float(ret_raw)
             vol_val = None if pd.isna(vol_raw) else float(vol_raw)
             sig = classify_signal(
@@ -336,12 +344,19 @@ def build_payload(
             ticker = str(item["ticker"])
             src = str(item["src"])
             th = float(item["th"])
-            series = calc_close_df[ticker].loc[:dt].dropna() if ticker in calc_close_df.columns else pd.Series(dtype=float)
+            series = (
+                calc_close_df[ticker].loc[:dt].dropna()
+                if ticker in calc_close_df.columns
+                else pd.Series(dtype=float)
+            )
             last_dt = series.index[-1] if not series.empty else None
             lag_bdays, is_missing = compute_lag_bdays(trading_index, dt, last_dt)
             turnover_val = (
                 float(calc_turnover_df.loc[dt, ticker])
-                if (ticker in calc_turnover_df.columns and pd.notna(calc_turnover_df.loc[dt, ticker]))
+                if (
+                    ticker in calc_turnover_df.columns
+                    and pd.notna(calc_turnover_df.loc[dt, ticker])
+                )
                 else None
             )
             flags = build_flags(
@@ -353,9 +368,21 @@ def build_payload(
 
             h_map: Dict[str, object] = {}
             for h in HORIZON_WINDOWS:
-                ret_raw = metrics_by_horizon[h]["ret"].loc[dt, ticker] if ticker in metrics_by_horizon[h]["ret"].columns else np.nan
-                rs_raw = metrics_by_horizon[h]["rs"].loc[dt, ticker] if ticker in metrics_by_horizon[h]["rs"].columns else np.nan
-                vol_raw = vol_ratio_df.loc[dt, ticker] if ticker in vol_ratio_df.columns else np.nan
+                ret_raw = (
+                    metrics_by_horizon[h]["ret"].loc[dt, ticker]
+                    if ticker in metrics_by_horizon[h]["ret"].columns
+                    else np.nan
+                )
+                rs_raw = (
+                    metrics_by_horizon[h]["rs"].loc[dt, ticker]
+                    if ticker in metrics_by_horizon[h]["rs"].columns
+                    else np.nan
+                )
+                vol_raw = (
+                    vol_ratio_df.loc[dt, ticker]
+                    if ticker in vol_ratio_df.columns
+                    else np.nan
+                )
                 ret_val = None if pd.isna(ret_raw) else float(ret_raw)
                 rs_val = None if pd.isna(rs_raw) else float(rs_raw)
                 vol_val = None if pd.isna(vol_raw) else float(vol_raw)
@@ -386,21 +413,21 @@ def build_payload(
                 }
             )
 
-        frames.append(
-            {
-                "date": dt_str,
-                "is_provisional": provisional and (dt == calendar_as_of),
-                "benchmark": {
-                    "ticker": BENCHMARK_TICKER,
-                    "name": BENCHMARK_NAME,
-                    "as_of": bm_last_dt.strftime("%Y-%m-%d") if bm_last_dt is not None else dt_str,
-                    "lag_bdays": bm_lag,
-                    "flags": bm_flags,
-                    "horizons": bm_horizons,
-                },
-                "tiles": tiles,
-            }
-        )
+        frame_obj: Dict[str, object] = {
+            "date": dt_str,
+            "is_provisional": provisional and (dt == calendar_as_of),
+            "benchmark": {
+                "ticker": BENCHMARK_TICKER,
+                "name": BENCHMARK_NAME,
+                "as_of": bm_last_dt.strftime("%Y-%m-%d") if bm_last_dt is not None else dt_str,
+                "lag_bdays": bm_lag,
+                "flags": bm_flags,
+                "horizons": bm_horizons,
+            },
+            "tiles": tiles,
+        }
+        evaluate_frame_quality(frame_obj)
+        frames.append(frame_obj)
 
     return {
         "schema_version": "1.0.0",
