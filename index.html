@@ -152,7 +152,7 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 8px 10px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
       display: grid;
       grid-template-columns: auto 1fr auto;
       gap: 8px 10px;
@@ -173,6 +173,53 @@
       gap: 6px;
       font-size: 11px;
       color: var(--muted);
+    }
+
+    .obs-bar {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 10px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px 10px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .obs-pills {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .obs-pill {
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .obs-pill.primary {
+      border-color: rgba(56, 189, 248, 0.55);
+      background: rgba(56, 189, 248, 0.14);
+      color: #bae6fd;
+    }
+
+    .obs-pill.warn {
+      border-color: rgba(245, 158, 11, 0.55);
+      background: rgba(245, 158, 11, 0.16);
+      color: #fde68a;
+    }
+
+    .obs-pill.missing {
+      opacity: 0.7;
     }
 
     .mode-badge {
@@ -499,6 +546,13 @@
       </div>
     </div>
 
+    <div class="obs-bar" id="v3ObsBar" aria-label="v3観測レーン">
+      <div class="obs-pills" id="v3ObsPills">
+        <span class="obs-pill missing">v3観測: 待機中</span>
+      </div>
+      <span id="v3ObsNote">境界: - / 除外: -</span>
+    </div>
+
     <section class="band" data-band="topOuter">
       <button class="band-hdr" type="button">
         <span class="band-title">▼ topOuter（景気感応・代替）</span>
@@ -556,6 +610,7 @@
   <script>
     const DATASET_URL = "./data/heatmap_dataset_v1.json";
     const GLOSSARY_URL = "./data/glossary_v1.json";
+    const V3_OBS_URL = "./data/v3_observation_summary.json";
     const CACHE_KEY = "sector_heatmap_dataset_v1_light";
     const MAX_CACHE_FRAMES = 30;
     const HORIZON_KEYS = ["1D", "3D", "5D", "20D"];
@@ -612,6 +667,7 @@
       palette: "emerald",
       collapsed: { topOuter: false, topInner: false, bottomInner: false, bottomOuter: false },
       dataset: null,
+      v3Observation: null,
       mode: "fallback",
       errorReason: "",
       loading: false,
@@ -769,6 +825,63 @@
       }
     }
 
+    async function loadV3ObservationSafe(signal) {
+      try {
+        const res = await fetch(`${V3_OBS_URL}?t=${Date.now()}`, {
+          cache: "no-store",
+          signal
+        });
+        if (!res.ok) return null;
+        const data = await res.json();
+        if (!data || typeof data !== "object" || !data.horizons || typeof data.horizons !== "object") {
+          return null;
+        }
+        return data;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function renderV3ObservationBar() {
+      const pillsEl = document.getElementById("v3ObsPills");
+      const noteEl = document.getElementById("v3ObsNote");
+      if (!pillsEl || !noteEl) return;
+
+      const obs = state.v3Observation;
+      if (!obs || !obs.horizons) {
+        pillsEl.innerHTML = `<span class="obs-pill missing">v3観測: 未配置（参考）</span>`;
+        noteEl.textContent = "境界: 2026-10-03 / 除外: -";
+        return;
+      }
+
+      const keys = ["1D", "3D", "5D", "20D"];
+      const html = keys.map(h => {
+        const entry = obs.horizons[h] || {};
+        const status = String(entry.status || "MISSING");
+        const isActiveHorizon = state.horizon === h;
+        const cls = [
+          "obs-pill",
+          status === "PRIMARY" ? "primary" : "",
+          status === "WARN" ? "warn" : "",
+          !entry.available || status === "MISSING" ? "missing" : ""
+        ].filter(Boolean).join(" ");
+
+        if (!entry.available) {
+          return `<span class="${cls}" style="${isActiveHorizon ? "outline:1px solid var(--accent);" : ""}">${escapeHtml(h)}: ${escapeHtml(status)}</span>`;
+        }
+        const corr = Number.isFinite(Number(entry.corr)) ? Number(entry.corr).toFixed(2) : "-";
+        const hit = Number.isFinite(Number(entry.hit_rate)) ? `${(Number(entry.hit_rate) * 100).toFixed(1)}%` : "-";
+        return `<span class="${cls}" style="${isActiveHorizon ? "outline:1px solid var(--accent);" : ""}">${escapeHtml(h)} [${escapeHtml(status)}] c=${escapeHtml(corr)} hit=${escapeHtml(hit)}</span>`;
+      }).join("");
+
+      pillsEl.innerHTML = html;
+      const boundary = obs.data_boundary || "2026-10-03";
+      const outliers = Array.isArray(obs.outlier_ratio_tickers) && obs.outlier_ratio_tickers.length
+        ? obs.outlier_ratio_tickers.join(",")
+        : "なし";
+      noteEl.textContent = `境界: ${boundary} / 除外: ${outliers}`;
+    }
+
     function pseudoHorizonEntry(item, di, horizon, isCenter) {
       const hScale = { "1D": 0.45, "3D": 0.78, "5D": 1.0, "20D": 1.85 }[horizon] ?? 1.0;
       const seed = item.ticker.split("").reduce((a, c) => a + c.charCodeAt(0), 0) + di * 17;
@@ -896,29 +1009,33 @@
       if (reloadBtn) reloadBtn.disabled = true;
 
       try {
-        const res = await fetch(`${DATASET_URL}?t=${Date.now()}`, {
-          cache: "no-store",
-          signal: controller.signal
-        });
+        const [res, obs] = await Promise.all([
+          fetch(`${DATASET_URL}?t=${Date.now()}`, {
+            cache: "no-store",
+            signal: controller.signal
+          }),
+          loadV3ObservationSafe(controller.signal)
+        ]);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const raw = await res.json();
         const parsed = validateDataset(raw);
         if (!parsed) throw new Error("schema mismatch");
         saveLightCache(parsed);
-        return { dataset: parsed, mode: "live", errorReason: "" };
+        return { dataset: parsed, v3Observation: obs, mode: "live", errorReason: "" };
       } catch (err) {
         if (err && err.name === "AbortError") {
           return null;
         }
         const reason = err instanceof Error ? err.message : "fetch error";
+        const obs = await loadV3ObservationSafe(undefined);
         try {
           const cachedRaw = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
           const cached = validateDataset(cachedRaw);
           if (cached) {
-            return { dataset: cached, mode: "cache", errorReason: reason };
+            return { dataset: cached, v3Observation: obs, mode: "cache", errorReason: reason };
           }
         } catch (_) {}
-        return { dataset: buildFallbackDataset(), mode: "fallback", errorReason: reason };
+        return { dataset: buildFallbackDataset(), v3Observation: obs, mode: "fallback", errorReason: reason };
       } finally {
         if (state.reloadController === controller) {
           state.reloadController = null;
@@ -1067,7 +1184,7 @@ function resolveMetric(item, frame, isCenter, mode) {
   };
 }
 /* PATCH:RESOLVE_METRIC:END */
-    
+
     function flowStrength(m, isCenter) {
       if (m.isMissing) return 0;
       if (isCenter && state.useRS && !state.useRet && !state.useVol) return 0;
@@ -1122,6 +1239,7 @@ function resolveMetric(item, frame, isCenter, mode) {
       document.getElementById("schemaBadge").textContent = `v${state.dataset.schema_version || "1.0.0"}`;
       document.getElementById("asOfLabel").textContent = `as_of: ${state.dataset.calendar_as_of || frame.date}`;
       document.getElementById("errLabel").textContent = state.errorReason ? `(${state.errorReason})` : "";
+      renderV3ObservationBar();
 
       document.querySelectorAll(".band").forEach(sec => {
         const b = sec.dataset.band;
@@ -1278,6 +1396,7 @@ function resolveMetric(item, frame, isCenter, mode) {
         const res = await loadDatasetSafe();
         if (!res) return;
         state.dataset = res.dataset;
+        state.v3Observation = res.v3Observation;
         state.mode = res.mode;
         state.errorReason = res.errorReason;
         state.idx = Math.max(0, state.dataset.frames.length - 1);
@@ -1317,6 +1436,7 @@ function resolveMetric(item, frame, isCenter, mode) {
       const res = await loadDatasetSafe();
       if (!res) return;
       state.dataset = res.dataset;
+      state.v3Observation = res.v3Observation;
       state.mode = res.mode;
       state.errorReason = res.errorReason;
       state.idx = Math.max(0, state.dataset.frames.length - 1);
