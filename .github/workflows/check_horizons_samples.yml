@@ -75,8 +75,9 @@ jobs:
             /tmp/v3_walkforward_3d.json
             /tmp/v3_walkforward_5d.json
             /tmp/v3_walkforward_20d.json
-          key: heatmap-hybrid-csv-v3-staging-v1
+          key: heatmap-hybrid-csv-v3-staging-v1-${{ github.run_id }}
           restore-keys: |
+            heatmap-hybrid-csv-v3-staging-v1-
             heatmap-hybrid-csv-v3-staging-
             heatmap-hybrid-csv-v3-5d-staging-
             heatmap-hybrid-csv-v3-5d-
