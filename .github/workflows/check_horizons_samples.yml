@@ -69,8 +69,10 @@ jobs:
             /tmp/jq_close_v3.csv
             /tmp/jq_turnover_v3.csv
             /tmp/v3_manifest.json
-          key: heatmap-hybrid-csv-v3-${{ github.run_id }}
+          key: heatmap-hybrid-csv-v3-5d-staging-${{ github.run_id }}
           restore-keys: |
+            heatmap-hybrid-csv-v3-5d-staging-
+            heatmap-hybrid-csv-v3-5d-
             heatmap-hybrid-csv-v3-
 
       - name: Build non-destructive backfill dataset (${{ matrix.horizon }}D)
@@ -182,7 +184,7 @@ jobs:
           max_runtime_sec = 75
           max_pages_per_target = 5
           max_retries_429 = 2
-          batch_limit = 4
+          batch_limit = 8
 
           close_path = Path("/tmp/jq_close_v3.csv")
           turn_path = Path("/tmp/jq_turnover_v3.csv")
@@ -275,12 +277,11 @@ jobs:
               df["ticker"] = df[code_col].astype(str).str.replace(".T", "", regex=False).str[:4] + ".T"
 
               new_close = df.pivot_table(index=date_col, columns="ticker", values=close_col, aggfunc="last").sort_index()
-              close_piv = pd.concat([old_close, new_close], axis=0) if not old_close.empty else new_close
-              close_piv = close_piv[~close_piv.index.duplicated(keep="last")].sort_index()
-              # 列ごとに最新値をマージ
               if not old_close.empty:
                   close_piv = old_close.combine_first(new_close).sort_index()
                   close_piv.update(new_close)
+              else:
+                  close_piv = new_close
               close_piv.to_csv(close_path)
 
               if turn_col and turn_col in df.columns:
@@ -308,24 +309,26 @@ jobs:
           else:
               na_rate, has_1306, rng_min, rng_max, close_days, cols = 1.0, False, None, None, 0, 0
 
+          existing_after = {str(c).replace(".T", "").strip()[:4] for c in (close_piv.columns if not close_piv.empty else [])}
           manifest = {
               "jquants_subscription_cap": str(max_sub_date),
               "requested_window": [str(date_from), str(date_to)],
               "jquants_range": [rng_min, rng_max],
+              "restored_tickers_before": sorted(existing_tickers),
               "targets_this_run": targets,
               "new_records_this_run": len(records),
               "aborted_codes": sorted(set(aborted_codes)),
-              "pending_remaining": max(0, len(codes) - len({str(c).replace(".T", "").strip()[:4] for c in (close_piv.columns if not close_piv.empty else [])})),
+              "pending_remaining": max(0, len(codes) - len(existing_after)),
               "yahoo_backfill_required_from": "2026-10-04",
               "fred_included_in_training_csv": False,
           }
           manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
 
           print(
-              f"jq_v3 elapsed={time.monotonic()-t0:.1f}s new_records={len(records)} "
-              f"close_days={close_days} cols={cols} turnover_rows={turn_rows} "
-              f"has_1306={has_1306} na_rate={na_rate} range={rng_min}..{rng_max} "
-              f"pending={manifest['pending_remaining']}"
+              f"jq_v3 elapsed={time.monotonic()-t0:.1f}s restored_cols={len(existing_tickers)} "
+              f"new_records={len(records)} close_days={close_days} cols={cols} "
+              f"turnover_rows={turn_rows} has_1306={has_1306} na_rate={na_rate} "
+              f"range={rng_min}..{rng_max} pending={manifest['pending_remaining']}"
           )
           EOF
 
@@ -337,7 +340,7 @@ jobs:
             /tmp/jq_close_v3.csv
             /tmp/jq_turnover_v3.csv
             /tmp/v3_manifest.json
-          key: heatmap-hybrid-csv-v3-${{ github.run_id }}
+          key: heatmap-hybrid-csv-v3-5d-staging-${{ github.run_id }}
 
       - name: Inspect backfill tiles schema (${{ matrix.horizon }}D)
         run: |
