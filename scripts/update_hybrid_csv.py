@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Merge backfill JSON 1D metrics into hybrid CSV history files."""
+"""Merge backfill JSON 1D metrics into hybrid CSV history files.
+
+Note: close history stores a relative return index (1.0 + ret_1d), not raw
+exchange close prices. Missing values are preserved as NaN rather than masked
+as flat 1.0 returns.
+"""
 
 from __future__ import annotations
 
@@ -9,6 +14,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import pandas as pd
 
 
@@ -53,14 +59,14 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
-def _safe_float(value: Any, default: float) -> float:
-    if value is None:
-        return default
+def _safe_float_or_nan(value: Any) -> float:
+    if value is None or isinstance(value, bool):
+        return float("nan")
     try:
         num = float(value)
     except (TypeError, ValueError):
-        return default
-    return num if pd.notna(num) else default
+        return float("nan")
+    return num if np.isfinite(num) else float("nan")
 
 
 def extract_records(
@@ -81,13 +87,13 @@ def extract_records(
         benchmark = frame.get("benchmark") or {}
         bm_ticker = str(benchmark.get("ticker") or default_benchmark)
         bm_h1 = ((benchmark.get("horizons") or {}).get("1D")) or {}
-        bm_ret = bm_h1.get("ret")
-        bm_vol = bm_h1.get("vol_ratio")
+        bm_ret = _safe_float_or_nan(bm_h1.get("ret"))
+        bm_vol = _safe_float_or_nan(bm_h1.get("vol_ratio"))
 
         close_records.setdefault(dt_key, {})[bm_ticker] = (
-            1.0 + _safe_float(bm_ret, 0.0) if bm_ret is not None else 1.0
+            1.0 + bm_ret if np.isfinite(bm_ret) else float("nan")
         )
-        turn_records.setdefault(dt_key, {})[bm_ticker] = _safe_float(bm_vol, 1.0)
+        turn_records.setdefault(dt_key, {})[bm_ticker] = bm_vol
 
         for tile in frame.get("tiles") or []:
             if not isinstance(tile, dict):
@@ -97,13 +103,13 @@ def extract_records(
                 continue
             ticker_key = str(ticker)
             h1 = ((tile.get("horizons") or {}).get("1D")) or {}
-            ret_1d = h1.get("ret")
-            vol_1d = h1.get("vol_ratio")
+            ret_1d = _safe_float_or_nan(h1.get("ret"))
+            vol_1d = _safe_float_or_nan(h1.get("vol_ratio"))
 
             close_records[dt_key][ticker_key] = (
-                1.0 + _safe_float(ret_1d, 0.0) if ret_1d is not None else 1.0
+                1.0 + ret_1d if np.isfinite(ret_1d) else float("nan")
             )
-            turn_records[dt_key][ticker_key] = _safe_float(vol_1d, 1.0)
+            turn_records[dt_key][ticker_key] = vol_1d
 
     close_df = pd.DataFrame.from_dict(close_records, orient="index")
     turn_df = pd.DataFrame.from_dict(turn_records, orient="index")
@@ -175,4 +181,3 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-
