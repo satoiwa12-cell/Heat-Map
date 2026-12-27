@@ -407,6 +407,70 @@ jobs:
           )
           EOF
 
+      - name: Diagnose 1D daily input quality (non-destructive)
+        if: matrix.horizon == 5
+        continue-on-error: true
+        run: |
+          python - <<'EOF'
+          import json
+          from collections import Counter
+          from pathlib import Path
+          import pandas as pd
+
+          close_p = Path("/tmp/v3_merged_close.csv")
+          turn_p = Path("/tmp/v3_merged_turnover.csv")
+          rep_p = Path("/tmp/v3_continuity_report.json")
+          bf_p = Path("/tmp/heatmap_backfill.json")
+
+          if rep_p.exists() and rep_p.stat().st_size > 0:
+              rep = json.loads(rep_p.read_text(encoding="utf-8"))
+              print("CONTINUITY", json.dumps(rep.get("boundary_continuity", {}), ensure_ascii=False))
+              print("FAILED_TICKERS", rep.get("failed_tickers", []))
+
+          if close_p.exists() and close_p.stat().st_size > 0:
+              c = pd.read_csv(close_p, index_col=0, parse_dates=True).sort_index()
+              seg = (c.index > pd.Timestamp("2026-10-03")).astype(int)
+              ret_1d = c.groupby(seg).pct_change(1)
+              valid_cols = [col for col in c.columns if ret_1d[col].notna().sum() >= 30]
+              print(
+                  f"V3_CLOSE rows={len(c)} cols={len(c.columns)} "
+                  f"range={c.index.min().date()}..{c.index.max().date()} "
+                  f"ret1d_valid_cols(>=30)={len(valid_cols)} cols={valid_cols}"
+              )
+              print("CLOSE_NA_RATE", c.isna().mean().round(4).to_dict())
+
+          if turn_p.exists() and turn_p.stat().st_size > 0:
+              t = pd.read_csv(turn_p, index_col=0, parse_dates=True).sort_index()
+              print(f"V3_TURN rows={len(t)} cols={len(t.columns)} na_rate={round(float(t.isna().mean().mean()), 4)}")
+
+          if bf_p.exists() and bf_p.stat().st_size > 0:
+              obj = json.loads(bf_p.read_text(encoding="utf-8"))
+              lags = Counter()
+              rets, vols = [], []
+              prov_frames = 0
+              for fr in obj.get("frames", []):
+                  if not isinstance(fr, dict):
+                      continue
+                  if fr.get("is_provisional"):
+                      prov_frames += 1
+                      continue
+                  for tile in fr.get("tiles", []):
+                      if not isinstance(tile, dict):
+                          continue
+                      lags[str(tile.get("lag_bdays"))] += 1
+                      h1 = ((tile.get("horizons") or {}).get("1D")) or {}
+                      rets.append(h1.get("ret"))
+                      vols.append(h1.get("vol_ratio"))
+              s_ret = pd.to_numeric(pd.Series(rets), errors="coerce")
+              s_vol = pd.to_numeric(pd.Series(vols), errors="coerce")
+              print(
+                  f"BF_1D non_prov_tiles={len(rets)} prov_frames={prov_frames} "
+                  f"lags={dict(sorted(lags.items()))} "
+                  f"ret_na={round(float(s_ret.isna().mean()), 4)} ret_std={round(float(s_ret.std() or 0.0), 6)} "
+                  f"vol_na={round(float(s_vol.isna().mean()), 4)} vol_std={round(float(s_vol.std() or 0.0), 6)}"
+              )
+          EOF
+
       - name: Evaluate v3 walk-forward folds (${{ matrix.horizon }}D, non-destructive)
         continue-on-error: true
         run: |
