@@ -176,22 +176,16 @@
     }
 
     .obs-bar {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 7px 10px;
-      margin-bottom: 10px;
+      padding: 8px 10px;
       display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px 10px;
+      flex-direction: column;
+      gap: 8px;
       font-size: 11px;
       color: var(--muted);
     }
 
     .obs-pills {
-      display: inline-flex;
+      display: flex;
       flex-wrap: wrap;
       gap: 5px;
       align-items: center;
@@ -259,6 +253,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
       background: var(--panel-2);
       color: var(--text);
       border: 0;
@@ -273,6 +268,7 @@
       color: var(--muted);
       font-weight: 500;
       font-size: 11px;
+      text-align: right;
     }
 
     .grid {
@@ -283,22 +279,17 @@
     }
 
     .band.collapsed .grid,
-    .band.collapsed .meta-card-body { display: none; }
+    .band.collapsed .obs-bar { display: none; }
 
-    .meta-card-body {
-      padding: 8px 10px;
-      font-size: 11px;
-      line-height: 1.65;
-      color: var(--muted);
-    }
-
-    .meta-card-grid {
+    .obs-meta-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 4px 12px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
     }
 
-    .meta-card-item strong {
+    .obs-meta-item strong {
       color: var(--text);
       font-weight: 600;
     }
@@ -565,13 +556,6 @@
       </div>
     </div>
 
-    <div class="obs-bar" id="v3ObsBar" aria-label="v3観測レーン">
-      <div class="obs-pills" id="v3ObsPills">
-        <span class="obs-pill missing">v3観測: 待機中</span>
-      </div>
-      <span id="v3ObsNote">v3主観測: -</span>
-    </div>
-
     <section class="band" data-band="topOuter">
       <button class="band-hdr" type="button">
         <span class="band-title">▼ topOuter（景気感応・代替）</span>
@@ -606,19 +590,23 @@
       <div class="grid" id="grid-bottomOuter"></div>
     </section>
 
-    <section class="band collapsed" id="v3MetaCard">
-      <button class="band-hdr" id="btnToggleV3Meta" type="button">
-        <span class="band-title">▲ v3観測メタ情報（境界・除外・連続性）</span>
-        <span class="band-sub" id="v3MetaSummary">標準折りたたみ</span>
+    <section class="band collapsed" id="v3ObsSection" aria-label="v3観測レーン">
+      <button class="band-hdr" id="btnToggleV3Obs" type="button">
+        <span class="band-title">▲ v3観測レーン（最下部・標準折りたたみ）</span>
+        <span class="band-sub" id="v3ObsSummary">v3観測: 待機中</span>
       </button>
-      <div class="meta-card-body" id="v3MetaBody">
-        <div class="meta-card-grid">
-          <div class="meta-card-item">境界: <strong>2026-10-03</strong></div>
-          <div class="meta-card-item">除外: <strong>-</strong></div>
-          <div class="meta-card-item">期間: <strong>-</strong></div>
-          <div class="meta-card-item">更新: <strong>-</strong></div>
-          <div class="meta-card-item">1306比率: <strong>-</strong></div>
-          <div class="meta-card-item">中央値比率: <strong>-</strong></div>
+      <div class="obs-bar" id="v3ObsBar">
+        <div class="obs-pills" id="v3ObsPills">
+          <span class="obs-pill missing">v3観測: 待機中</span>
+        </div>
+        <span id="v3ObsNote">v3主観測: -</span>
+        <div class="obs-meta-grid" id="v3ObsMeta">
+          <div class="obs-meta-item">境界: <strong>2026-10-03</strong></div>
+          <div class="obs-meta-item">除外: <strong>-</strong></div>
+          <div class="obs-meta-item">期間: <strong>-</strong></div>
+          <div class="obs-meta-item">更新: <strong>-</strong></div>
+          <div class="obs-meta-item">1306比率: <strong>-</strong></div>
+          <div class="obs-meta-item">中央値比率: <strong>-</strong></div>
         </div>
       </div>
     </section>
@@ -702,7 +690,7 @@
       eventFilter: "ALL",
       palette: "emerald",
       collapsed: { topOuter: false, topInner: false, bottomInner: false, bottomOuter: false },
-      v3MetaCollapsed: true,
+      v3ObsCollapsed: true,
       dataset: null,
       v3Observation: null,
       mode: "fallback",
@@ -880,18 +868,19 @@
     }
 
     function renderV3ObservationBar() {
+      const secEl = document.getElementById("v3ObsSection");
+      const titleEl = secEl?.querySelector(".band-title");
+      const summaryEl = document.getElementById("v3ObsSummary");
       const pillsEl = document.getElementById("v3ObsPills");
       const noteEl = document.getElementById("v3ObsNote");
-      const metaCardEl = document.getElementById("v3MetaCard");
-      const metaTitleEl = metaCardEl?.querySelector(".band-title");
-      const metaSummaryEl = document.getElementById("v3MetaSummary");
-      const metaBodyEl = document.getElementById("v3MetaBody");
+      const metaEl = document.getElementById("v3ObsMeta");
       if (!pillsEl || !noteEl) return;
 
       const obs = state.v3Observation;
       if (!obs || !obs.horizons) {
         pillsEl.innerHTML = `<span class="obs-pill missing">v3観測: 未配置（参考）</span>`;
         noteEl.textContent = "v3主観測: -";
+        if (summaryEl) summaryEl.textContent = "未配置（参考）";
       } else {
         const keys = ["1D", "3D", "5D", "20D"];
         const html = keys.map(h => {
@@ -917,13 +906,25 @@
         const activeEntry = obs.horizons[state.horizon] || {};
         const activeNote = activeEntry.note ? String(activeEntry.note) : `${state.horizon} 観測`;
         noteEl.textContent = `v3主観測: ${activeNote}`;
+
+        if (summaryEl) {
+          if (!activeEntry.available) {
+            summaryEl.textContent = `${state.horizon}: ${String(activeEntry.status || "MISSING")}`;
+          } else {
+            const corr = Number.isFinite(Number(activeEntry.corr)) ? Number(activeEntry.corr).toFixed(2) : "-";
+            const hit = Number.isFinite(Number(activeEntry.hit_rate)) ? `${(Number(activeEntry.hit_rate) * 100).toFixed(1)}%` : "-";
+            summaryEl.textContent = `${state.horizon} [${String(activeEntry.status || "OBSERVE_ONLY")}] c=${corr} hit=${hit}`;
+          }
+        }
       }
 
-      if (metaCardEl && metaTitleEl && metaSummaryEl && metaBodyEl) {
-        const isCol = !!state.v3MetaCollapsed;
-        metaCardEl.classList.toggle("collapsed", isCol);
-        metaTitleEl.textContent = `${isCol ? "▲" : "▼"} v3観測メタ情報（境界・除外・連続性）`;
+      if (secEl && titleEl) {
+        const isCol = !!state.v3ObsCollapsed;
+        secEl.classList.toggle("collapsed", isCol);
+        titleEl.textContent = `${isCol ? "▲" : "▼"} v3観測レーン（最下部・標準折りたたみ）`;
+      }
 
+      if (metaEl) {
         const boundary = obs?.data_boundary || "2026-10-03";
         const outliers = Array.isArray(obs?.outlier_ratio_tickers) && obs.outlier_ratio_tickers.length
           ? obs.outlier_ratio_tickers.join(",")
@@ -939,16 +940,13 @@
           ? Number(obs.continuity.median_ratio).toFixed(4)
           : "-";
 
-        metaSummaryEl.textContent = `境界 ${boundary} / 除外 ${outliers}`;
-        metaBodyEl.innerHTML = `
-          <div class="meta-card-grid">
-            <div class="meta-card-item">境界: <strong>${escapeHtml(boundary)}</strong></div>
-            <div class="meta-card-item">除外: <strong>${escapeHtml(outliers)}</strong></div>
-            <div class="meta-card-item">期間: <strong>${escapeHtml(mergedRange)}</strong></div>
-            <div class="meta-card-item">更新: <strong>${escapeHtml(updatedAt)}</strong></div>
-            <div class="meta-card-item">1306比率: <strong>${escapeHtml(ratio1306)}</strong></div>
-            <div class="meta-card-item">中央値比率: <strong>${escapeHtml(medianRatio)}</strong></div>
-          </div>
+        metaEl.innerHTML = `
+          <div class="obs-meta-item">境界: <strong>${escapeHtml(boundary)}</strong></div>
+          <div class="obs-meta-item">除外: <strong>${escapeHtml(outliers)}</strong></div>
+          <div class="obs-meta-item">期間: <strong>${escapeHtml(mergedRange)}</strong></div>
+          <div class="obs-meta-item">更新: <strong>${escapeHtml(updatedAt)}</strong></div>
+          <div class="obs-meta-item">1306比率: <strong>${escapeHtml(ratio1306)}</strong></div>
+          <div class="obs-meta-item">中央値比率: <strong>${escapeHtml(medianRatio)}</strong></div>
         `;
       }
     }
@@ -1416,13 +1414,13 @@ function resolveMetric(item, frame, isCenter, mode) {
 
       document.getElementById("btnExpandAll").addEventListener("click", () => {
         Object.keys(state.collapsed).forEach(k => { state.collapsed[k] = false; });
-        state.v3MetaCollapsed = false;
+        state.v3ObsCollapsed = false;
         render();
       });
 
       document.getElementById("btnCollapseAll").addEventListener("click", () => {
         Object.keys(state.collapsed).forEach(k => { state.collapsed[k] = true; });
-        state.v3MetaCollapsed = true;
+        state.v3ObsCollapsed = true;
         render();
       });
 
@@ -1434,8 +1432,8 @@ function resolveMetric(item, frame, isCenter, mode) {
         });
       });
 
-      document.getElementById("btnToggleV3Meta").addEventListener("click", () => {
-        state.v3MetaCollapsed = !state.v3MetaCollapsed;
+      document.getElementById("btnToggleV3Obs").addEventListener("click", () => {
+        state.v3ObsCollapsed = !state.v3ObsCollapsed;
         renderV3ObservationBar();
       });
 
