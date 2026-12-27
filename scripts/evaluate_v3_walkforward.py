@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Evaluate J-Quants v3 walk-forward folds for 3D / 5D / 20D horizons."""
+"""Evaluate J-Quants v3 walk-forward folds for 1D / 3D / 5D / 20D horizons."""
 
 from __future__ import annotations
 
@@ -15,6 +15,7 @@ import pandas as pd
 BOUNDARY_DATE = pd.Timestamp("2026-10-03")
 DEFAULT_ALPHAS = [50.0, 100.0, 250.0, 500.0]
 HORIZON_DEFAULTS: dict[int, tuple[int, int]] = {
+    1: (45, 10),
     3: (35, 8),
     5: (40, 10),
     20: (30, 5),
@@ -49,7 +50,7 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Run non-destructive v3 walk-forward evaluation for a horizon."
     )
-    parser.add_argument("--horizon", type=int, required=True, choices=[3, 5, 20])
+    parser.add_argument("--horizon", type=int, required=True, choices=[1, 3, 5, 20])
     parser.add_argument("--merged-close", type=Path, default=Path("/tmp/v3_merged_close.csv"))
     parser.add_argument("--merged-turnover", type=Path, default=Path("/tmp/v3_merged_turnover.csv"))
     parser.add_argument(
@@ -163,7 +164,7 @@ def build_panels(
         t_seg = t_aligned.index > BOUNDARY_DATE
         t_ma_h = (
             t_aligned.groupby(t_seg)
-            .rolling(horizon, min_periods=max(2, horizon // 2))
+            .rolling(horizon, min_periods=max(2, horizon // 2) if horizon >= 4 else 1)
             .mean()
             .reset_index(level=0, drop=True)
         )
@@ -399,4 +400,3 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-
