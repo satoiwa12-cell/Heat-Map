@@ -61,7 +61,6 @@ jobs:
             heatmap-hybrid-csv-v2-
 
       - name: Restore J-Quants staging cache (v3)
-        if: matrix.horizon == 5
         id: cache_v3
         uses: actions/cache@v4
         with:
@@ -72,8 +71,10 @@ jobs:
             /tmp/v3_merged_close.csv
             /tmp/v3_merged_turnover.csv
             /tmp/v3_continuity_report.json
+            /tmp/v3_walkforward_3d.json
             /tmp/v3_walkforward_5d.json
-          key: heatmap-hybrid-csv-v3-5d-staging-${{ github.run_id }}
+            /tmp/v3_walkforward_20d.json
+          key: heatmap-hybrid-csv-v3-5d-staging-${{ matrix.horizon }}d-${{ github.run_id }}
           restore-keys: |
             heatmap-hybrid-csv-v3-5d-staging-
             heatmap-hybrid-csv-v3-5d-
@@ -461,24 +462,27 @@ jobs:
           )
           EOF
 
-      - name: Evaluate v3 walk-forward folds (5D, non-destructive)
-        if: matrix.horizon == 5
+      - name: Evaluate v3 walk-forward folds (${{ matrix.horizon }}D, non-destructive)
         continue-on-error: true
+        env:
+          HORIZON: ${{ matrix.horizon }}
         run: |
           python - <<'EOF'
           import json
+          import os
           from pathlib import Path
           import numpy as np
           import pandas as pd
 
+          horizon = int(os.environ["HORIZON"])
           merged_path = Path("/tmp/v3_merged_close.csv")
           turn_path = Path("/tmp/v3_merged_turnover.csv")
           report_path = Path("/tmp/v3_continuity_report.json")
-          wf_path = Path("/tmp/v3_walkforward_5d.json")
+          wf_path = Path(f"/tmp/v3_walkforward_{horizon}d.json")
           manifest_path = Path("/tmp/v3_manifest.json")
 
           if not merged_path.exists() or merged_path.stat().st_size == 0:
-              print("v3_wf skip: /tmp/v3_merged_close.csv not found")
+              print(f"v3_wf({horizon}d) skip: /tmp/v3_merged_close.csv not found")
               raise SystemExit(0)
 
           close = pd.read_csv(merged_path, index_col=0, parse_dates=True).sort_index()
@@ -493,57 +497,63 @@ jobs:
               rep = json.loads(report_path.read_text(encoding="utf-8"))
               outlier_tickers = set((rep.get("boundary_continuity") or {}).get("outlier_ratio_tickers") or [])
 
-          horizon = 5
+          horizon_cfg = {
+              3: {"min_train": 35, "test_step": 8},
+              5: {"min_train": 40, "test_step": 10},
+              20: {"min_train": 30, "test_step": 5},
+          }[horizon]
+          min_train = horizon_cfg["min_train"]
+          test_step = horizon_cfg["test_step"]
+
           boundary_dt = pd.Timestamp("2026-10-03")
           bm_col = "1306.T" if "1306.T" in close.columns else close.columns[0]
           peer_cols = [c for c in close.columns if c != bm_col and c not in outlier_tickers]
 
           seg_id = (close.index > boundary_dt).astype(int)
           ret_1d = close.groupby(seg_id).pct_change(1)
-          ret_5d = close.groupby(seg_id).pct_change(horizon)
+          ret_h = close.groupby(seg_id).pct_change(horizon)
           ret_20d = close.groupby(seg_id).pct_change(20)
           log_ret_1d = np.log((1.0 + ret_1d).clip(lower=1e-6))
 
-          bm_ret_5d = ret_5d[bm_col]
-          rs_5d = ret_5d.sub(bm_ret_5d, axis=0)
+          bm_ret_h = ret_h[bm_col]
+          rs_h = ret_h.sub(bm_ret_h, axis=0)
           vol_20d = log_ret_1d.groupby(seg_id).rolling(20, min_periods=10).std().reset_index(level=0, drop=True)
-          risk_adj_5d = ret_5d / (vol_20d + 1e-4)
+          risk_adj_h = ret_h / (vol_20d + 1e-4)
 
           if not turn.empty:
               common_t_cols = [c for c in close.columns if c in turn.columns]
               t_aligned = turn.reindex(index=close.index, columns=common_t_cols)
               t_seg = t_aligned.index > boundary_dt
-              t_ma5 = t_aligned.groupby(t_seg).rolling(5, min_periods=3).mean().reset_index(level=0, drop=True)
+              t_ma_h = t_aligned.groupby(t_seg).rolling(horizon, min_periods=max(2, horizon // 2)).mean().reset_index(level=0, drop=True)
               t_ma20 = t_aligned.groupby(t_seg).rolling(20, min_periods=10).mean().reset_index(level=0, drop=True)
-              turn_ratio_5d = np.log((t_ma5 + 1.0) / (t_ma20 + 1.0))
+              turn_ratio_h = np.log((t_ma_h + 1.0) / (t_ma20 + 1.0))
           else:
-              turn_ratio_5d = pd.DataFrame(0.0, index=close.index, columns=close.columns)
+              turn_ratio_h = pd.DataFrame(0.0, index=close.index, columns=close.columns)
 
-          fwd_ret_5d = ret_5d.shift(-horizon)
-          fwd_bm_5d = bm_ret_5d.shift(-horizon)
+          fwd_ret_h = ret_h.shift(-horizon)
+          fwd_bm_h = bm_ret_h.shift(-horizon)
           same_seg_target = (pd.Series(seg_id, index=close.index).shift(-horizon) == seg_id)
-          target_excess_5d = fwd_ret_5d.sub(fwd_bm_5d, axis=0).where(same_seg_target)
-          # 日次クロスセクション中心化（銘柄間の相対超過リターン）
-          cs_mean_5d = target_excess_5d[peer_cols].mean(axis=1)
-          target_cs_5d = target_excess_5d.sub(cs_mean_5d, axis=0)
+          target_excess_h = fwd_ret_h.sub(fwd_bm_h, axis=0).where(same_seg_target)
+          cs_mean_h = target_excess_h[peer_cols].mean(axis=1)
+          target_cs_h = target_excess_h.sub(cs_mean_h, axis=0)
 
           def build_samples(date_slice):
               X_list, y_list, y_raw_list, d_list = [], [], [], []
               for dt in date_slice:
-                  bm_v = fwd_bm_5d.loc[dt] if dt in fwd_bm_5d.index else np.nan
+                  bm_v = fwd_bm_h.loc[dt] if dt in fwd_bm_h.index else np.nan
                   if not np.isfinite(bm_v):
                       continue
                   for c in peer_cols:
                       vals = [
                           ret_1d.loc[dt, c],
-                          ret_5d.loc[dt, c],
+                          ret_h.loc[dt, c],
                           ret_20d.loc[dt, c],
-                          rs_5d.loc[dt, c],
-                          risk_adj_5d.loc[dt, c],
-                          turn_ratio_5d.loc[dt, c] if c in turn_ratio_5d.columns else 0.0,
+                          rs_h.loc[dt, c],
+                          risk_adj_h.loc[dt, c],
+                          turn_ratio_h.loc[dt, c] if c in turn_ratio_h.columns else 0.0,
                       ]
-                      yt_cs = target_cs_5d.loc[dt, c]
-                      yt_raw = target_excess_5d.loc[dt, c]
+                      yt_cs = target_cs_h.loc[dt, c]
+                      yt_raw = target_excess_h.loc[dt, c]
                       if all(np.isfinite(v) for v in vals) and np.isfinite(yt_cs) and np.isfinite(yt_raw):
                           X_list.append([float(v) for v in vals])
                           y_list.append(float(np.clip(yt_cs, -0.5, 0.5)))
@@ -565,8 +575,6 @@ jobs:
               return np.linalg.solve(A, b)
 
           dates = close.index
-          min_train = 40
-          test_step = 10
           alphas = [50.0, 100.0, 250.0, 500.0]
 
           folds = []
@@ -594,7 +602,7 @@ jobs:
               X_sub_tr_s = np.clip((X_sub_tr - mu_sub) / sd_sub, -5.0, 5.0)
               X_val_s = np.clip((X_val - mu_sub) / sd_sub, -5.0, 5.0)
 
-              best_alpha = 150.0
+              best_alpha = 250.0
               best_score = -1e9
               for a in alphas:
                   w = fit_ridge(X_sub_tr_s, y_sub_tr, a)
@@ -620,7 +628,6 @@ jobs:
               w_final = fit_ridge(X_tr_s, y_tr, best_alpha)
               pred_cs = X_te_s @ w_final
 
-              # テスト区間の日次クロスセクション平均を戻した絶対超過リターン評価も併記
               pred_df = pd.DataFrame({"dt": d_te, "pred_cs": pred_cs})
               cs_te_mean = pd.Series(y_te_raw, index=d_te).groupby(level=0).mean()
               pred_abs = pred_cs + pred_df["dt"].map(cs_te_mean).to_numpy(dtype=float)
@@ -649,11 +656,11 @@ jobs:
               fold_idx += 1
 
           summary = {
-              "horizon": "5d",
+              "horizon": f"{horizon}d",
               "source": "v3_merged_close",
-              "target": "excess_ret_5d_vs_1306_seg_guarded_cs_demeaned",
+              "target": f"excess_ret_{horizon}d_vs_1306_seg_guarded_cs_demeaned",
               "excluded_outlier_tickers": sorted(outlier_tickers),
-              "features": ["ret_1d", "ret_5d", "ret_20d", "rs_5d", "risk_adj_5d", "turn_ratio_5d"],
+              "features": ["ret_1d", f"ret_{horizon}d", "ret_20d", f"rs_{horizon}d", f"risk_adj_{horizon}d", f"turn_ratio_{horizon}d"],
               "rows": int(len(close)),
               "cols": int(len(close.columns)),
               "active_peer_cols": int(len(peer_cols)),
@@ -670,7 +677,8 @@ jobs:
 
           if manifest_path.exists():
               manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-              manifest["v3_walkforward_5d"] = {
+              wf_blocks = manifest.setdefault("v3_walkforward", {})
+              wf_blocks[f"{horizon}d"] = {
                   "target": summary["target"],
                   "excluded_outlier_tickers": summary["excluded_outlier_tickers"],
                   "median_alpha": summary["median_alpha"],
@@ -680,10 +688,12 @@ jobs:
                   "overall_hit_rate_abs_ref": summary["overall_hit_rate_abs_ref"],
                   "overall_corr": summary["overall_corr"],
               }
+              if horizon == 5:
+                  manifest["v3_walkforward_5d"] = wf_blocks["5d"]
               manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
 
           print(
-              f"v3_wf folds={summary['folds_count']} alpha_med={summary['median_alpha']} "
+              f"v3_wf({horizon}d) folds={summary['folds_count']} alpha_med={summary['median_alpha']} "
               f"rmse={summary['overall_rmse']} hit_rate={summary['overall_hit_rate']} "
               f"hit_abs={summary['overall_hit_rate_abs_ref']} corr={summary['overall_corr']} "
               f"peers={summary['active_peer_cols']} outliers={summary['excluded_outlier_tickers']}"
@@ -701,7 +711,9 @@ jobs:
             /tmp/v3_merged_close.csv
             /tmp/v3_merged_turnover.csv
             /tmp/v3_continuity_report.json
+            /tmp/v3_walkforward_3d.json
             /tmp/v3_walkforward_5d.json
+            /tmp/v3_walkforward_20d.json
           key: heatmap-hybrid-csv-v3-5d-staging-${{ github.run_id }}
 
       - name: Inspect backfill tiles schema (${{ matrix.horizon }}D)
@@ -972,14 +984,14 @@ jobs:
           if-no-files-found: warn
 
       - name: Upload v3 staging manifest
-        if: matrix.horizon == 5 && always()
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: v3-staging-manifest
+          name: v3-staging-manifest-${{ matrix.horizon }}d
           path: |
             /tmp/v3_manifest.json
             /tmp/v3_continuity_report.json
-            /tmp/v3_walkforward_5d.json
+            /tmp/v3_walkforward_${{ matrix.horizon }}d.json
           if-no-files-found: ignore
 
   summarize:
