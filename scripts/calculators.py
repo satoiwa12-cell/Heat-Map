@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from dataclasses import dataclass
 import math
 from typing import Dict, Mapping, Tuple
 import numpy as np
@@ -11,6 +12,16 @@ HORIZON_WINDOWS: Dict[str, int] = {
     "5D": 5,
     "20D": 20,
 }
+
+
+@dataclass(frozen=True)
+class BasketResult:
+    close: pd.Series
+    turnover: pd.Series
+    valid_counts: pd.Series
+    coverage_ratio: pd.Series
+    turnover_coverage_ratio: pd.Series
+    quality_flags: dict
 
 
 def compute_returns_and_rs(
@@ -63,7 +74,6 @@ def synthesize_basket_series(
         empty_cnt = pd.Series(0, index=index, dtype=int)
         return empty_nan, empty_nan.copy(), empty_cnt
 
-    tickers = [str(t) for t in weights.keys()]
     raw_weights = pd.Series({str(k): float(v) for k, v in weights.items()}, dtype=float)
     raw_weights = raw_weights[raw_weights > 0.0]
     if raw_weights.empty:
@@ -102,7 +112,7 @@ def synthesize_basket_series(
     # First valid observation seeds base_level; subsequent valid days compound.
     basket_close = pd.Series(np.nan, index=index, dtype=float)
     first_valid_pos = None
-    for pos, dt in enumerate(index):
+    for pos in range(len(index)):
         if pd.notna(basket_ret.iloc[pos]):
             first_valid_pos = pos
             break
@@ -122,26 +132,13 @@ def synthesize_basket_series(
     if t_cols:
         t_sub = aligned_turnover[t_cols].astype(float)
         t_valid_cnt = t_sub.notna().sum(axis=1)
-        basket_turnover = t_sub.sum(axis=1, min_count=1).where(t_valid_cnt >= int(min_constituents), np.nan)
+        basket_turnover = t_sub.sum(axis=1, min_count=1).where(
+            t_valid_cnt >= int(min_constituents), np.nan
+        )
     else:
         basket_turnover = pd.Series(np.nan, index=index, dtype=float)
 
-    _ = tickers
     return basket_close, basket_turnover, valid_counts
-
-
-from dataclasses import dataclass
-import math
-
-
-@dataclass(frozen=True)
-class BasketResult:
-    close: pd.Series
-    turnover: pd.Series
-    valid_counts: pd.Series
-    coverage_ratio: pd.Series
-    turnover_coverage_ratio: pd.Series
-    quality_flags: dict
 
 
 def calc_coverage_ratio(valid_count: int, total_count: int) -> float:
@@ -151,7 +148,13 @@ def calc_coverage_ratio(valid_count: int, total_count: int) -> float:
     return max(0.0, min(1.0, ratio))
 
 
-def calc_rs_safe(ret, bm_ret, bm_status: str, allow_carry_audit: bool = False, bm_carry_ret=None):
+def calc_rs_safe(
+    ret,
+    bm_ret,
+    bm_status: str,
+    allow_carry_audit: bool = False,
+    bm_carry_ret=None,
+):
     if ret is None or not math.isfinite(float(ret)):
         return None, "MISSING_RET"
     if bm_status == "OK" and bm_ret is not None and math.isfinite(float(bm_ret)):
@@ -170,13 +173,18 @@ def synthesize_basket_series_v2(
     min_turnover_coverage: float = 0.50,
     base_level: float = 100.0,
 ) -> BasketResult:
+    """Audit-oriented basket synthesizer with explicit coverage and carry flags."""
     index = pd.DatetimeIndex(close_df.index)
     tickers = [str(t) for t in weights.keys() if str(t) in close_df.columns]
     total_cnt = len(weights)
 
     aligned_close = close_df.reindex(index)
     aligned_turnover = turnover_df.reindex(index)
-    ret_df = aligned_close[tickers].pct_change(fill_method=None) if tickers else pd.DataFrame(index=index)
+    ret_df = (
+        aligned_close[tickers].pct_change(fill_method=None)
+        if tickers
+        else pd.DataFrame(index=index)
+    )
 
     out_close = pd.Series(index=index, dtype="float64")
     out_turnover = pd.Series(index=index, dtype="float64")
@@ -199,8 +207,11 @@ def synthesize_basket_series_v2(
 
         if i == 0:
             valid_px = [
-                t for t in tickers
-                if pd.notna(aligned_close.loc[dt, t]) and math.isfinite(float(aligned_close.loc[dt, t])) and float(aligned_close.loc[dt, t]) > 0.0
+                t
+                for t in tickers
+                if pd.notna(aligned_close.loc[dt, t])
+                and math.isfinite(float(aligned_close.loc[dt, t]))
+                and float(aligned_close.loc[dt, t]) > 0.0
             ]
             cnt = len(valid_px)
             cov = calc_coverage_ratio(cnt, total_cnt)
@@ -232,7 +243,8 @@ def synthesize_basket_series_v2(
         valid_to = [
             float(aligned_turnover.loc[dt, t])
             for t in to_cols
-            if pd.notna(aligned_turnover.loc[dt, t]) and math.isfinite(float(aligned_turnover.loc[dt, t]))
+            if pd.notna(aligned_turnover.loc[dt, t])
+            and math.isfinite(float(aligned_turnover.loc[dt, t]))
         ]
         to_cov = calc_coverage_ratio(len(valid_to), total_cnt)
         out_to_cov.iloc[i] = to_cov
