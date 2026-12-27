@@ -42,7 +42,9 @@ jobs:
         with:
           path: data/cache
           key: heatmap-market-cache-v2-${{ runner.os }}-${{ github.run_id }}
-          #restore-keys: heatmap-market-cache-${{ runner.os }}-
+          restore-keys: |
+            heatmap-market-cache-v2-${{ runner.os }}-
+            heatmap-market-cache-${{ runner.os }}-
 
       - name: Build dataset JSON
         env:
@@ -58,13 +60,12 @@ jobs:
             ARGS="$ARGS --live --strict-bm"
           fi
           python scripts/build_heatmap_dataset.py $ARGS
-          
+
       - name: Commit and push updated dataset
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/heatmap_dataset_v1.json data/archive/
-          git add data/heatmap_dataset_v1.json data/heatmap_dataset_v1_quality.json data/archive/
           if git diff --staged --quiet; then
             echo "No dataset changes"
           else
