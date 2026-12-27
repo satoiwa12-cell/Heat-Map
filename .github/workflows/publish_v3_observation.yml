@@ -1,1 +1,66 @@
+name: Publish v3 Observation Summary
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Source run ID of Check & Train Horizons (3D / 5D / 20D)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Download v3 observation summary artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: v3-observation-summary
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: /tmp/v3_obs_artifact
+
+      - name: Validate and place data/v3_observation_summary.json
+        run: |
+          python - <<'EOF'
+          import json
+          from pathlib import Path
+
+          src = Path("/tmp/v3_obs_artifact/v3_observation_summary.json")
+          if not src.exists() or src.stat().st_size == 0:
+              raise SystemExit("v3_observation_summary.json not found in artifact")
+
+          obj = json.loads(src.read_text(encoding="utf-8"))
+          if not isinstance(obj, dict) or not isinstance(obj.get("horizons"), dict):
+              raise SystemExit("Invalid v3_observation_summary.json schema")
+
+          dst = Path("data/v3_observation_summary.json")
+          dst.parent.mkdir(parents=True, exist_ok=True)
+          dst.write_text(json.dumps(obj, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          print("Published", dst, "horizons=", sorted(obj["horizons"].keys()))
+          EOF
+
+      - name: Commit and push v3 observation summary
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/v3_observation_summary.json
+          if git diff --staged --quiet; then
+            echo "No changes to data/v3_observation_summary.json"
+          else
+            git commit -m "chore: publish v3 observation summary"
+            git push
+          fi
 
