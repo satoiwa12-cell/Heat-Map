@@ -46,7 +46,7 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install numpy pandas pyarrow requests
+          pip install numpy pandas pyarrow requests yfinance
 
       - name: Restore CSV history cache (hybrid store v2)
         id: cache_csv
@@ -69,6 +69,9 @@ jobs:
             /tmp/jq_close_v3.csv
             /tmp/jq_turnover_v3.csv
             /tmp/v3_manifest.json
+            /tmp/v3_merged_close.csv
+            /tmp/v3_merged_turnover.csv
+            /tmp/v3_continuity_report.json
           key: heatmap-hybrid-csv-v3-5d-staging-${{ github.run_id }}
           restore-keys: |
             heatmap-hybrid-csv-v3-5d-staging-
@@ -332,6 +335,131 @@ jobs:
           )
           EOF
 
+      - name: Backfill v3 with Yahoo Finance from 2026-10-04 (non-destructive)
+        if: matrix.horizon == 5
+        continue-on-error: true
+        run: |
+          python - <<'EOF'
+          import json
+          from datetime import date, timedelta
+          from pathlib import Path
+          import numpy as np
+          import pandas as pd
+          import yfinance as yf
+
+          jq_close_path = Path("/tmp/jq_close_v3.csv")
+          jq_turn_path = Path("/tmp/jq_turnover_v3.csv")
+          manifest_path = Path("/tmp/v3_manifest.json")
+          merged_close_path = Path("/tmp/v3_merged_close.csv")
+          merged_turn_path = Path("/tmp/v3_merged_turnover.csv")
+          report_path = Path("/tmp/v3_continuity_report.json")
+
+          if not jq_close_path.exists() or jq_close_path.stat().st_size == 0:
+              print("v3_yf skip: /tmp/jq_close_v3.csv not found")
+              raise SystemExit(0)
+
+          jq_close = pd.read_csv(jq_close_path, index_col=0, parse_dates=True).sort_index()
+          jq_turn = pd.read_csv(jq_turn_path, index_col=0, parse_dates=True).sort_index() if jq_turn_path.exists() and jq_turn_path.stat().st_size > 0 else pd.DataFrame()
+
+          tickers = [str(c) for c in jq_close.columns]
+          start_dt = date(2026, 10, 4)
+          end_dt = date.today() + timedelta(days=1)
+
+          yf_close_map = {}
+          yf_turn_map = {}
+          failed_tickers = []
+
+          for t in tickers:
+              try:
+                  hist = yf.download(
+                      t,
+                      start=start_dt.isoformat(),
+                      end=end_dt.isoformat(),
+                      interval="1d",
+                      auto_adjust=True,
+                      progress=False,
+                      threads=False,
+                  )
+                  if hist is None or hist.empty:
+                      failed_tickers.append(t)
+                      continue
+                  if isinstance(hist.columns, pd.MultiIndex):
+                      close_s = hist["Close"].iloc[:, 0]
+                      vol_s = hist["Volume"].iloc[:, 0] if "Volume" in hist.columns else pd.Series(dtype=float)
+                  else:
+                      close_s = hist["Close"]
+                      vol_s = hist["Volume"] if "Volume" in hist.columns else pd.Series(dtype=float)
+
+                  close_s.index = pd.to_datetime(close_s.index).tz_localize(None)
+                  yf_close_map[t] = close_s.astype(float)
+                  if not vol_s.empty:
+                      vol_s.index = pd.to_datetime(vol_s.index).tz_localize(None)
+                      yf_turn_map[t] = (vol_s.astype(float) * close_s.astype(float))
+              except Exception as e:
+                  failed_tickers.append(f"{t}:{type(e).__name__}")
+
+          yf_close = pd.DataFrame(yf_close_map).sort_index() if yf_close_map else pd.DataFrame()
+          yf_turn = pd.DataFrame(yf_turn_map).sort_index() if yf_turn_map else pd.DataFrame()
+
+          # 境界（J-Quants最終日）のスケール連続性を確認（1306.T 優先）
+          continuity = {}
+          if not yf_close.empty:
+              common_cols = [c for c in jq_close.columns if c in yf_close.columns]
+              ratios = {}
+              for c in common_cols:
+                  jq_last = jq_close[c].dropna().iloc[-1] if not jq_close[c].dropna().empty else np.nan
+                  yf_first = yf_close[c].dropna().iloc[0] if not yf_close[c].dropna().empty else np.nan
+                  if np.isfinite(jq_last) and np.isfinite(yf_first) and yf_first != 0:
+                      ratios[c] = float(jq_last / yf_first)
+              if "1306.T" in ratios:
+                  continuity["ratio_1306"] = round(ratios["1306.T"], 6)
+              if ratios:
+                  vals = np.array(list(ratios.values()), dtype=float)
+                  continuity["median_ratio"] = round(float(np.median(vals)), 6)
+                  continuity["min_ratio"] = round(float(np.min(vals)), 6)
+                  continuity["max_ratio"] = round(float(np.max(vals)), 6)
+
+          # 真値（<= 2026-10-03）と補完（>= 2026-10-04）を非混在で結合
+          jq_part = jq_close[jq_close.index <= pd.Timestamp("2026-10-03")]
+          yf_part = yf_close[yf_close.index >= pd.Timestamp("2026-10-04")] if not yf_close.empty else pd.DataFrame()
+          merged_close = pd.concat([jq_part, yf_part], axis=0)
+          merged_close = merged_close[~merged_close.index.duplicated(keep="first")].sort_index()
+          merged_close.to_csv(merged_close_path)
+
+          jq_t_part = jq_turn[jq_turn.index <= pd.Timestamp("2026-10-03")] if not jq_turn.empty else pd.DataFrame()
+          yf_t_part = yf_turn[yf_turn.index >= pd.Timestamp("2026-10-04")] if not yf_turn.empty else pd.DataFrame()
+          merged_turn = pd.concat([jq_t_part, yf_t_part], axis=0)
+          if not merged_turn.empty:
+              merged_turn = merged_turn[~merged_turn.index.duplicated(keep="first")].sort_index()
+              merged_turn.to_csv(merged_turn_path)
+
+          report = {
+              "jquants_range": [str(jq_close.index.min().date()), str(jq_close.index.max().date())],
+              "yf_range": [str(yf_close.index.min().date()), str(yf_close.index.max().date())] if not yf_close.empty else None,
+              "merged_range": [str(merged_close.index.min().date()), str(merged_close.index.max().date())] if not merged_close.empty else None,
+              "merged_rows": int(len(merged_close)),
+              "merged_cols": int(len(merged_close.columns)),
+              "yf_cols_fetched": int(len(yf_close.columns)) if not yf_close.empty else 0,
+              "failed_tickers": failed_tickers,
+              "merged_na_rate": round(float(merged_close.isna().mean().mean()), 4) if not merged_close.empty else 1.0,
+              "boundary_continuity": continuity,
+          }
+          report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+
+          if manifest_path.exists():
+              manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+              manifest["yahoo_backfill_completed"] = True
+              manifest["v3_continuity_report"] = report
+              manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+
+          print(
+              f"v3_yf merged_rows={report['merged_rows']} merged_cols={report['merged_cols']} "
+              f"yf_cols={report['yf_cols_fetched']} na_rate={report['merged_na_rate']} "
+              f"range={report['merged_range']} ratio_1306={continuity.get('ratio_1306')} "
+              f"failed={len(failed_tickers)}"
+          )
+          EOF
+
       - name: Save J-Quants staging cache (v3)
         if: matrix.horizon == 5 && always()
         uses: actions/cache/save@v4
@@ -340,6 +468,9 @@ jobs:
             /tmp/jq_close_v3.csv
             /tmp/jq_turnover_v3.csv
             /tmp/v3_manifest.json
+            /tmp/v3_merged_close.csv
+            /tmp/v3_merged_turnover.csv
+            /tmp/v3_continuity_report.json
           key: heatmap-hybrid-csv-v3-5d-staging-${{ github.run_id }}
 
       - name: Inspect backfill tiles schema (${{ matrix.horizon }}D)
@@ -614,7 +745,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: v3-staging-manifest
-          path: /tmp/v3_manifest.json
+          path: |
+            /tmp/v3_manifest.json
+            /tmp/v3_continuity_report.json
           if-no-files-found: ignore
 
   summarize:
