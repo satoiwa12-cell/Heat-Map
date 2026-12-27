@@ -71,6 +71,7 @@ jobs:
             /tmp/v3_merged_close.csv
             /tmp/v3_merged_turnover.csv
             /tmp/v3_continuity_report.json
+            /tmp/v3_walkforward_1d.json
             /tmp/v3_walkforward_3d.json
             /tmp/v3_walkforward_5d.json
             /tmp/v3_walkforward_20d.json
@@ -505,6 +506,7 @@ jobs:
             /tmp/v3_merged_close.csv
             /tmp/v3_merged_turnover.csv
             /tmp/v3_continuity_report.json
+            /tmp/v3_walkforward_1d.json
             /tmp/v3_walkforward_3d.json
             /tmp/v3_walkforward_5d.json
             /tmp/v3_walkforward_20d.json
