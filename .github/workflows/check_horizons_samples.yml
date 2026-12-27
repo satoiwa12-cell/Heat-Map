@@ -74,8 +74,9 @@ jobs:
             /tmp/v3_walkforward_3d.json
             /tmp/v3_walkforward_5d.json
             /tmp/v3_walkforward_20d.json
-          key: heatmap-hybrid-csv-v3-5d-staging-${{ matrix.horizon }}d-${{ github.run_id }}
+          key: heatmap-hybrid-csv-v3-staging-v1
           restore-keys: |
+            heatmap-hybrid-csv-v3-staging-
             heatmap-hybrid-csv-v3-5d-staging-
             heatmap-hybrid-csv-v3-5d-
             heatmap-hybrid-csv-v3-
@@ -714,7 +715,7 @@ jobs:
             /tmp/v3_walkforward_3d.json
             /tmp/v3_walkforward_5d.json
             /tmp/v3_walkforward_20d.json
-          key: heatmap-hybrid-csv-v3-5d-staging-${{ github.run_id }}
+          key: heatmap-hybrid-csv-v3-staging-v1
 
       - name: Inspect backfill tiles schema (${{ matrix.horizon }}D)
         run: |
