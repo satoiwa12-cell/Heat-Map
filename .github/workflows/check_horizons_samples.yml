@@ -498,7 +498,6 @@ jobs:
           bm_col = "1306.T" if "1306.T" in close.columns else close.columns[0]
           peer_cols = [c for c in close.columns if c != bm_col and c not in outlier_tickers]
 
-          # 境界（2026-10-03）を跨ぐリターン計算を遮断してギャップ混入を防ぐ
           seg_id = (close.index > boundary_dt).astype(int)
           ret_1d = close.groupby(seg_id).pct_change(1)
           ret_5d = close.groupby(seg_id).pct_change(horizon)
@@ -520,7 +519,6 @@ jobs:
           else:
               turn_ratio_5d = pd.DataFrame(0.0, index=close.index, columns=close.columns)
 
-          # ターゲット: 同一セグメント内の 5日超過リターン（1306.T 対比）
           fwd_ret_5d = ret_5d.shift(-horizon)
           fwd_bm_5d = bm_ret_5d.shift(-horizon)
           same_seg_target = (pd.Series(seg_id, index=close.index).shift(-horizon) == seg_id)
@@ -551,7 +549,7 @@ jobs:
               return np.asarray(X_list, dtype=float), np.asarray(y_list, dtype=float), d_list
 
           def fit_ridge(X, y, alpha):
-              n, p = X.shape
+              _, p = X.shape
               A = X.T @ X + alpha * np.eye(p)
               b = X.T @ y
               return np.linalg.solve(A, b)
@@ -586,14 +584,23 @@ jobs:
               X_sub_tr_s = np.clip((X_sub_tr - mu_sub) / sd_sub, -5.0, 5.0)
               X_val_s = np.clip((X_val - mu_sub) / sd_sub, -5.0, 5.0)
 
-              best_alpha = 100.0
+              # ターゲット中心化（切片補正）
+              y_sub_mu = float(np.mean(y_sub_tr))
+              y_sub_tr_c = y_sub_tr - y_sub_mu
+
+              best_alpha = 150.0
               best_score = -1e9
               for a in alphas:
-                  w = fit_ridge(X_sub_tr_s, y_sub_tr, a)
-                  pred_val = X_val_s @ w
+                  w = fit_ridge(X_sub_tr_s, y_sub_tr_c, a)
+                  pred_val = (X_val_s @ w) + y_sub_mu
                   rmse_val = float(np.sqrt(np.mean((y_val - pred_val) ** 2)))
                   hit_val = float(np.mean(np.sign(pred_val) == np.sign(y_val)))
-                  score = hit_val - 0.25 * rmse_val
+                  corr_val = (
+                      float(np.corrcoef(pred_val, y_val)[0, 1])
+                      if np.std(pred_val) > 1e-12 and np.std(y_val) > 1e-12
+                      else 0.0
+                  )
+                  score = hit_val + 0.15 * corr_val - 0.25 * rmse_val
                   if score > best_score:
                       best_score = score
                       best_alpha = a
@@ -604,8 +611,9 @@ jobs:
               X_tr_s = np.clip((X_tr - mu) / sd, -5.0, 5.0)
               X_te_s = np.clip((X_te - mu) / sd, -5.0, 5.0)
 
-              w_final = fit_ridge(X_tr_s, y_tr, best_alpha)
-              pred = X_te_s @ w_final
+              y_tr_mu = float(np.mean(y_tr))
+              w_final = fit_ridge(X_tr_s, y_tr - y_tr_mu, best_alpha)
+              pred = (X_te_s @ w_final) + y_tr_mu
 
               err = y_te - pred
               rmse = float(np.sqrt(np.mean(err ** 2)))
@@ -623,13 +631,15 @@ jobs:
                   "rmse": round(rmse, 6),
                   "hit_rate": round(hit, 4),
                   "corr": round(corr, 4),
+                  "pred_mean": round(float(np.mean(pred)), 6),
+                  "y_mean": round(float(np.mean(y_te)), 6),
               })
               fold_idx += 1
 
           summary = {
               "horizon": "5d",
               "source": "v3_merged_close",
-              "target": "excess_ret_5d_vs_1306_seg_guarded",
+              "target": "excess_ret_5d_vs_1306_seg_guarded_centered",
               "excluded_outlier_tickers": sorted(outlier_tickers),
               "features": ["ret_1d", "ret_5d", "ret_20d", "rs_5d", "risk_adj_5d", "turn_ratio_5d"],
               "rows": int(len(close)),
