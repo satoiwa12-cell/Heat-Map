@@ -75,7 +75,7 @@
       overflow: hidden;
     }
 
-    .seg button, .btn, select, input.search-input {
+    .seg button, .btn, select, input.search-input, input.cfg-input {
       background: transparent;
       color: var(--text);
       border: 0;
@@ -116,7 +116,7 @@
 
     .chk input { margin: 0; accent-color: var(--accent); }
 
-    .btn, select, input.search-input {
+    .btn, select, input.search-input, input.cfg-input {
       background: var(--panel-2);
       border: 1px solid var(--border);
       border-radius: 7px;
@@ -126,6 +126,13 @@
       cursor: text;
       min-width: 180px;
       flex: 1 1 180px;
+    }
+
+    input.cfg-input {
+      cursor: text;
+      min-width: 0;
+      width: 100%;
+      color: var(--text);
     }
 
     .legend {
@@ -215,6 +222,36 @@
     .obs-pill.missing {
       opacity: 0.7;
     }
+
+    .ops-panel {
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .ops-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .ops-cfg-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .ops-status {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .ops-status.ok { color: #86efac; }
+    .ops-status.err { color: #fca5a5; }
 
     .mode-badge {
       padding: 1px 6px;
@@ -608,6 +645,21 @@
           <div class="obs-meta-item">1306比率: <strong>-</strong></div>
           <div class="obs-meta-item">中央値比率: <strong>-</strong></div>
         </div>
+
+        <div class="ops-panel" aria-label="ワンクリック更新（2ボタン分離）">
+          <div class="ops-actions">
+            <button class="btn" id="btnDispatchV1" type="button">v1更新（本番）</button>
+            <button class="btn" id="btnDispatchV3" type="button">v3同期（観測）</button>
+            <button class="btn" id="btnSavePat" type="button">PAT保存</button>
+            <button class="btn" id="btnClearPat" type="button">PAT削除</button>
+          </div>
+          <div class="ops-cfg-grid">
+            <input class="cfg-input" id="patInput" type="password" autocomplete="off" placeholder="Fine-grained PAT (Actions R/W)" aria-label="Fine-grained PAT" />
+            <input class="cfg-input" id="repoOwnerInput" type="text" placeholder="owner (satoiwa12-cell)" aria-label="GitHub Owner" />
+            <input class="cfg-input" id="repoNameRefInput" type="text" placeholder="Heat-Map@main" aria-label="Repo@Ref" />
+          </div>
+          <div class="ops-status" id="dispatchStatus">待機中（PATはブラウザのlocalStorageにのみ保存）</div>
+        </div>
       </div>
     </section>
   </div>
@@ -636,6 +688,8 @@
     const GLOSSARY_URL = "./data/glossary_v1.json";
     const V3_OBS_URL = "./data/v3_observation_summary.json";
     const CACHE_KEY = "sector_heatmap_dataset_v1_light";
+    const PAT_STORAGE_KEY = "heatmap_gh_dispatch_pat_v1";
+    const REPO_CFG_STORAGE_KEY = "heatmap_gh_dispatch_cfg_v1";
     const MAX_CACHE_FRAMES = 30;
     const HORIZON_KEYS = ["1D", "3D", "5D", "20D"];
 
@@ -697,6 +751,7 @@
       errorReason: "",
       loading: false,
       reloadController: null,
+      dispatching: false,
       playing: false,
       timer: null,
       glossaryQuery: "",
@@ -722,6 +777,141 @@
       }
       const btn = document.getElementById("btnPlay");
       if (btn) btn.textContent = "再生";
+    }
+
+    function getRepoCfg() {
+      const fallback = { owner: "satoiwa12-cell", repo: "Heat-Map", ref: "main" };
+      try {
+        const raw = JSON.parse(localStorage.getItem(REPO_CFG_STORAGE_KEY) || "null");
+        if (!raw || typeof raw !== "object") return fallback;
+        return {
+          owner: String(raw.owner || fallback.owner).trim() || fallback.owner,
+          repo: String(raw.repo || fallback.repo).trim() || fallback.repo,
+          ref: String(raw.ref || fallback.ref).trim() || fallback.ref
+        };
+      } catch (_) {
+        return fallback;
+      }
+    }
+
+    function saveRepoCfgFromInputs() {
+      const ownerEl = document.getElementById("repoOwnerInput");
+      const repoRefEl = document.getElementById("repoNameRefInput");
+      const owner = (ownerEl?.value || "satoiwa12-cell").trim() || "satoiwa12-cell";
+      const rawRepoRef = (repoRefEl?.value || "Heat-Map@main").trim();
+      const [repoPart, refPart] = rawRepoRef.split("@");
+      const cfg = {
+        owner,
+        repo: (repoPart || "Heat-Map").trim() || "Heat-Map",
+        ref: (refPart || "main").trim() || "main"
+      };
+      try {
+        localStorage.setItem(REPO_CFG_STORAGE_KEY, JSON.stringify(cfg));
+      } catch (_) {}
+      return cfg;
+    }
+
+    function initDispatchInputs() {
+      const cfg = getRepoCfg();
+      const ownerEl = document.getElementById("repoOwnerInput");
+      const repoRefEl = document.getElementById("repoNameRefInput");
+      const patEl = document.getElementById("patInput");
+      const statusEl = document.getElementById("dispatchStatus");
+
+      if (ownerEl) ownerEl.value = cfg.owner;
+      if (repoRefEl) repoRefEl.value = `${cfg.repo}@${cfg.ref}`;
+
+      let hasPat = false;
+      try {
+        hasPat = Boolean((localStorage.getItem(PAT_STORAGE_KEY) || "").trim());
+      } catch (_) {}
+      if (patEl && hasPat) patEl.placeholder = "PAT保存済み（再入力で上書き）";
+      if (statusEl) {
+        statusEl.className = "ops-status";
+        statusEl.textContent = hasPat
+          ? "PAT保存済み（localStorage）。v1更新 / v3同期 を実行できます。"
+          : "待機中（PATはブラウザのlocalStorageにのみ保存）";
+      }
+    }
+
+    function setDispatchStatus(msg, kind = "") {
+      const el = document.getElementById("dispatchStatus");
+      if (!el) return;
+      el.className = kind ? `ops-status ${kind}` : "ops-status";
+      el.textContent = msg;
+    }
+
+    function setDispatchButtonsDisabled(disabled) {
+      for (const id of ["btnDispatchV1", "btnDispatchV3", "btnSavePat", "btnClearPat"]) {
+        const btn = document.getElementById(id);
+        if (btn) btn.disabled = disabled;
+      }
+    }
+
+    async function triggerWorkflowDispatch(kind) {
+      if (state.dispatching) return;
+
+      const patInput = document.getElementById("patInput");
+      const typedPat = (patInput?.value || "").trim();
+      let storedPat = "";
+      try {
+        storedPat = (localStorage.getItem(PAT_STORAGE_KEY) || "").trim();
+      } catch (_) {}
+      const pat = typedPat || storedPat;
+
+      if (!pat) {
+        setDispatchStatus("PATが未設定です。Fine-grained PATを入力して「PAT保存」を押してください。", "err");
+        return;
+      }
+
+      const cfg = saveRepoCfgFromInputs();
+      const workflowFile = kind === "v1" ? "build_heatmap.yml" : "publish_v3_observation.yml";
+      const body = kind === "v1"
+        ? { ref: cfg.ref, inputs: { use_live: "true", provisional: "false" } }
+        : { ref: cfg.ref, inputs: { run_id: "" } };
+
+      const url = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/actions/workflows/${encodeURIComponent(workflowFile)}/dispatches`;
+
+      state.dispatching = true;
+      setDispatchButtonsDisabled(true);
+      setDispatchStatus(`${kind === "v1" ? "v1更新" : "v3同期"}（${workflowFile}）を送信中...`);
+
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: {
+            "Authorization": `Bearer ${pat}`,
+            "Accept": "application/vnd.github+json",
+            "X-GitHub-Api-Version": "2022-11-28",
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(body)
+        });
+
+        if (res.status === 204) {
+          const now = new Date().toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+          setDispatchStatus(
+            `${kind === "v1" ? "v1更新" : "v3同期"} 起動済み（HTTP 204 / ${now}）。Actions完了後に「再読込」を押してください。`,
+            "ok"
+          );
+          return;
+        }
+
+        const detail = await res.text().catch(() => "");
+        const hint = res.status === 401 || res.status === 403
+          ? "PATの権限（Actions: Read and write）または有効期限を確認してください。"
+          : res.status === 404
+            ? "owner/repo/ref または workflow ファイル名を確認してください。"
+            : res.status === 422
+              ? "workflow_dispatch の inputs 定義を確認してください。"
+              : "GitHub API 応答を確認してください。";
+        setDispatchStatus(`起動失敗（HTTP ${res.status}）: ${hint} ${detail.slice(0, 120)}`, "err");
+      } catch (err) {
+        setDispatchStatus(`通信エラー: ${err instanceof Error ? err.message : "network error"}`, "err");
+      } finally {
+        state.dispatching = false;
+        setDispatchButtonsDisabled(false);
+      }
     }
 
     function normalizeGlossaryEntries(raw) {
@@ -1437,6 +1627,39 @@ function resolveMetric(item, frame, isCenter, mode) {
         renderV3ObservationBar();
       });
 
+      document.getElementById("btnDispatchV1").addEventListener("click", () => triggerWorkflowDispatch("v1"));
+      document.getElementById("btnDispatchV3").addEventListener("click", () => triggerWorkflowDispatch("v3"));
+
+      document.getElementById("btnSavePat").addEventListener("click", () => {
+        const patInput = document.getElementById("patInput");
+        const val = (patInput?.value || "").trim();
+        saveRepoCfgFromInputs();
+        if (!val) {
+          setDispatchStatus("リポジトリ設定（owner/repo@ref）を保存しました。PATは未入力のため変更なし。", "ok");
+          return;
+        }
+        try {
+          localStorage.setItem(PAT_STORAGE_KEY, val);
+          patInput.value = "";
+          patInput.placeholder = "PAT保存済み（再入力で上書き）";
+          setDispatchStatus("PATとリポジトリ設定をlocalStorageに保存しました。", "ok");
+        } catch (_) {
+          setDispatchStatus("localStorageへの保存に失敗しました。", "err");
+        }
+      });
+
+      document.getElementById("btnClearPat").addEventListener("click", () => {
+        try {
+          localStorage.removeItem(PAT_STORAGE_KEY);
+        } catch (_) {}
+        const patInput = document.getElementById("patInput");
+        if (patInput) {
+          patInput.value = "";
+          patInput.placeholder = "Fine-grained PAT (Actions R/W)";
+        }
+        setDispatchStatus("保存済みPATを削除しました。", "ok");
+      });
+
       document.getElementById("paletteSelect").addEventListener("change", e => {
         state.palette = e.target.value;
         document.body.dataset.palette = state.palette;
@@ -1509,6 +1732,7 @@ function resolveMetric(item, frame, isCenter, mode) {
 
     (async function init() {
       bindEvents();
+      initDispatchInputs();
       const res = await loadDatasetSafe();
       if (!res) return;
       state.dataset = res.dataset;
