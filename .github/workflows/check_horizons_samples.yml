@@ -812,16 +812,28 @@ jobs:
           pattern: baseline-*
           merge-multiple: false
 
+      - name: Download v3 staging artifacts
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          path: artifacts/v3_staging
+          pattern: v3-staging-manifest-*
+          merge-multiple: false
+
       - name: Normalize artifact layout & run summary
         run: |
-          mkdir -p artifacts/models/3d artifacts/models/5d artifacts/models/20d
+          mkdir -p artifacts/models/3d artifacts/models/5d artifacts/models/20d artifacts/observation
           for h in 3 5 20; do
             if [ -d "artifacts/models/baseline-${h}d" ]; then
               cp -f artifacts/models/baseline-${h}d/*.json "artifacts/models/${h}d/" || true
             fi
           done
-          python -u scripts/summarize_horizons.py --models-dir artifacts/models --output artifacts/models/summary_horizons.json
-          ls -la artifacts/models
+          python -u scripts/summarize_horizons.py \
+            --models-dir artifacts/models \
+            --output artifacts/models/summary_horizons.json \
+            --v3-dir artifacts/v3_staging \
+            --observation-output artifacts/observation/v3_observation_summary.json
+          ls -la artifacts/models artifacts/observation
 
       - name: Upload summary artifact
         uses: actions/upload-artifact@v4
@@ -829,3 +841,10 @@ jobs:
           name: summary-horizons
           path: artifacts/models/summary_horizons.json
           if-no-files-found: warn
+
+      - name: Upload v3 observation summary artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: v3-observation-summary
+          path: artifacts/observation/v3_observation_summary.json
+          if-no-files-found: ignore
