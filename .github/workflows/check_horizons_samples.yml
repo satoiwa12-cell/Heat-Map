@@ -72,6 +72,7 @@ jobs:
             /tmp/v3_merged_close.csv
             /tmp/v3_merged_turnover.csv
             /tmp/v3_continuity_report.json
+            /tmp/v3_walkforward_5d.json
           key: heatmap-hybrid-csv-v3-5d-staging-${{ github.run_id }}
           restore-keys: |
             heatmap-hybrid-csv-v3-5d-staging-
@@ -401,7 +402,6 @@ jobs:
           yf_close = pd.DataFrame(yf_close_map).sort_index() if yf_close_map else pd.DataFrame()
           yf_turn = pd.DataFrame(yf_turn_map).sort_index() if yf_turn_map else pd.DataFrame()
 
-          # 境界（J-Quants最終日）のスケール連続性を確認（1306.T 優先）
           continuity = {}
           if not yf_close.empty:
               common_cols = [c for c in jq_close.columns if c in yf_close.columns]
@@ -419,7 +419,6 @@ jobs:
                   continuity["min_ratio"] = round(float(np.min(vals)), 6)
                   continuity["max_ratio"] = round(float(np.max(vals)), 6)
 
-          # 真値（<= 2026-10-03）と補完（>= 2026-10-04）を非混在で結合
           jq_part = jq_close[jq_close.index <= pd.Timestamp("2026-10-03")]
           yf_part = yf_close[yf_close.index >= pd.Timestamp("2026-10-04")] if not yf_close.empty else pd.DataFrame()
           merged_close = pd.concat([jq_part, yf_part], axis=0)
@@ -460,6 +459,133 @@ jobs:
           )
           EOF
 
+      - name: Evaluate v3 walk-forward folds (5D, non-destructive)
+        if: matrix.horizon == 5
+        continue-on-error: true
+        run: |
+          python - <<'EOF'
+          import json
+          from pathlib import Path
+          import numpy as np
+          import pandas as pd
+
+          merged_path = Path("/tmp/v3_merged_close.csv")
+          wf_path = Path("/tmp/v3_walkforward_5d.json")
+          manifest_path = Path("/tmp/v3_manifest.json")
+
+          if not merged_path.exists() or merged_path.stat().st_size == 0:
+              print("v3_wf skip: /tmp/v3_merged_close.csv not found")
+              raise SystemExit(0)
+
+          close = pd.read_csv(merged_path, index_col=0, parse_dates=True).sort_index()
+          horizon = 5
+          bm_col = "1306.T" if "1306.T" in close.columns else close.columns[0]
+          peer_cols = [c for c in close.columns if c != bm_col]
+
+          # 5日リターンとベンチマーク相対強度（RS）を特徴量として構築
+          ret_1d = close.pct_change(1)
+          ret_5d = close.pct_change(horizon)
+          bm_ret_5d = close[bm_col].pct_change(horizon)
+          rs_5d = ret_5d.sub(bm_ret_5d, axis=0)
+          target_5d = close.pct_change(horizon).shift(-horizon)
+
+          # Expanding walk-forward folds (min_train=40, test_step=10)
+          dates = close.index
+          min_train = 40
+          test_step = 10
+          folds = []
+          fold_idx = 0
+
+          for train_end in range(min_train, len(dates) - horizon, test_step):
+              test_start = train_end
+              test_end = min(train_end + test_step, len(dates) - horizon)
+              train_dates = dates[:train_end]
+              test_dates = dates[test_start:test_end]
+
+              X_tr, y_tr = [], []
+              for dt in train_dates[:-horizon]:
+                  for c in peer_cols:
+                      f1 = ret_1d.loc[dt, c]
+                      f5 = ret_5d.loc[dt, c]
+                      frs = rs_5d.loc[dt, c]
+                      yt = target_5d.loc[dt, c]
+                      if np.isfinite(f1) and np.isfinite(f5) and np.isfinite(frs) and np.isfinite(yt):
+                          X_tr.append([1.0, float(f1), float(f5), float(frs)])
+                          y_tr.append(float(yt))
+
+              X_te, y_te = [], []
+              for dt in test_dates:
+                  for c in peer_cols:
+                      f1 = ret_1d.loc[dt, c]
+                      f5 = ret_5d.loc[dt, c]
+                      frs = rs_5d.loc[dt, c]
+                      yt = target_5d.loc[dt, c]
+                      if np.isfinite(f1) and np.isfinite(f5) and np.isfinite(frs) and np.isfinite(yt):
+                          X_te.append([1.0, float(f1), float(f5), float(frs)])
+                          y_te.append(float(yt))
+
+              if len(X_tr) < 30 or len(X_te) < 5:
+                  continue
+
+              X_tr_a = np.asarray(X_tr, dtype=float)
+              y_tr_a = np.asarray(y_tr, dtype=float)
+              X_te_a = np.asarray(X_te, dtype=float)
+              y_te_a = np.asarray(y_te, dtype=float)
+
+              # Ridge 回帰（正則化で特異行列を回避）
+              reg = 1e-2 * np.eye(X_tr_a.shape[1])
+              reg[0, 0] = 0.0
+              beta = np.linalg.solve(X_tr_a.T @ X_tr_a + reg, X_tr_a.T @ y_tr_a)
+              pred = X_te_a @ beta
+
+              err = y_te_a - pred
+              rmse = float(np.sqrt(np.mean(err ** 2)))
+              hit = float(np.mean(np.sign(pred) == np.sign(y_te_a)))
+              corr = float(np.corrcoef(pred, y_te_a)[0, 1]) if np.std(pred) > 1e-12 and np.std(y_te_a) > 1e-12 else 0.0
+
+              folds.append({
+                  "fold": fold_idx,
+                  "train_end": str(train_dates[-1].date()),
+                  "test_range": [str(test_dates[0].date()), str(test_dates[-1].date())],
+                  "train_samples": int(len(y_tr_a)),
+                  "test_samples": int(len(y_te_a)),
+                  "rmse": round(rmse, 6),
+                  "hit_rate": round(hit, 4),
+                  "corr": round(corr, 4),
+              })
+              fold_idx += 1
+
+          summary = {
+              "horizon": "5d",
+              "source": "v3_merged_close",
+              "rows": int(len(close)),
+              "cols": int(len(close.columns)),
+              "date_range": [str(dates[0].date()), str(dates[-1].date())],
+              "folds_count": int(len(folds)),
+              "overall_rmse": round(float(np.mean([f["rmse"] for f in folds])), 6) if folds else None,
+              "overall_hit_rate": round(float(np.mean([f["hit_rate"] for f in folds])), 4) if folds else None,
+              "overall_corr": round(float(np.mean([f["corr"] for f in folds])), 4) if folds else None,
+              "folds": folds,
+          }
+          wf_path.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
+
+          if manifest_path.exists():
+              manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+              manifest["v3_walkforward_5d"] = {
+                  "folds_count": summary["folds_count"],
+                  "overall_rmse": summary["overall_rmse"],
+                  "overall_hit_rate": summary["overall_hit_rate"],
+                  "overall_corr": summary["overall_corr"],
+              }
+              manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+
+          print(
+              f"v3_wf folds={summary['folds_count']} rmse={summary['overall_rmse']} "
+              f"hit_rate={summary['overall_hit_rate']} corr={summary['overall_corr']} "
+              f"rows={summary['rows']} cols={summary['cols']}"
+          )
+          EOF
+
       - name: Save J-Quants staging cache (v3)
         if: matrix.horizon == 5 && always()
         uses: actions/cache/save@v4
@@ -471,6 +597,7 @@ jobs:
             /tmp/v3_merged_close.csv
             /tmp/v3_merged_turnover.csv
             /tmp/v3_continuity_report.json
+            /tmp/v3_walkforward_5d.json
           key: heatmap-hybrid-csv-v3-5d-staging-${{ github.run_id }}
 
       - name: Inspect backfill tiles schema (${{ matrix.horizon }}D)
@@ -748,6 +875,7 @@ jobs:
           path: |
             /tmp/v3_manifest.json
             /tmp/v3_continuity_report.json
+            /tmp/v3_walkforward_5d.json
           if-no-files-found: ignore
 
   summarize:
