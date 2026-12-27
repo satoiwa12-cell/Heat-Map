@@ -543,7 +543,7 @@ jobs:
           dates = close.index
           min_train = 40
           test_step = 10
-          alphas = [0.1, 1.0, 5.0, 20.0]
+          alphas = [10.0, 20.0, 50.0, 100.0]
 
           folds = []
           chosen_alphas = []
@@ -571,7 +571,7 @@ jobs:
               X_sub_tr_s = np.clip((X_sub_tr - mu_sub) / sd_sub, -5.0, 5.0)
               X_val_s = np.clip((X_val - mu_sub) / sd_sub, -5.0, 5.0)
 
-              best_alpha = 5.0
+              best_alpha = 50.0
               best_score = -1e9
               for a in alphas:
                   w = fit_ridge(X_sub_tr_s, y_sub_tr, a)
