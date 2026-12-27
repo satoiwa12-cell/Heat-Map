@@ -510,7 +510,7 @@ jobs:
             /tmp/v3_walkforward_3d.json
             /tmp/v3_walkforward_5d.json
             /tmp/v3_walkforward_20d.json
-          key: heatmap-hybrid-csv-v3-staging-v1
+          key: heatmap-hybrid-csv-v3-staging-v1-${{ github.run_id }}-save
 
       - name: Inspect backfill tiles schema (${{ matrix.horizon }}D)
         run: |
