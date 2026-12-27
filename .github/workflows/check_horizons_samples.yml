@@ -482,6 +482,18 @@ jobs:
             --manifest-path /tmp/v3_manifest.json \
             --out-json /tmp/v3_walkforward_${{ matrix.horizon }}d.json
 
+      - name: Evaluate v3 walk-forward folds (1D probe, non-destructive)
+        if: matrix.horizon == 5
+        continue-on-error: true
+        run: |
+          python -u scripts/evaluate_v3_walkforward.py \
+            --horizon 1 \
+            --merged-close /tmp/v3_merged_close.csv \
+            --merged-turnover /tmp/v3_merged_turnover.csv \
+            --continuity-report /tmp/v3_continuity_report.json \
+            --manifest-path /tmp/v3_manifest.json \
+            --out-json /tmp/v3_walkforward_1d.json
+
       - name: Save J-Quants staging cache (v3)
         if: matrix.horizon == 5 && always()
         uses: actions/cache/save@v4
@@ -774,6 +786,7 @@ jobs:
             /tmp/v3_manifest.json
             /tmp/v3_continuity_report.json
             /tmp/v3_walkforward_${{ matrix.horizon }}d.json
+            /tmp/v3_walkforward_1d.json
           if-no-files-found: ignore
 
   summarize:
