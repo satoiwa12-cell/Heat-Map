@@ -70,5 +70,6 @@ jobs:
             echo "No dataset changes"
           else
             git commit -m "chore: update sector heatmap dataset"
+            git pull --rebase --autostash origin main
             git push
           fi
