@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-12-25T23:50:42.865440+00:00",
+  "generated_at": "2026-12-28T08:49:54.153347+00:00",
   "calendar_as_of": "2026-12-21",
   "thresholds": {
     "ETF": 1.2,
@@ -80,7 +80,9 @@
               "vol_ratio": 1.1611,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topOuter",
@@ -117,7 +119,9 @@
               "vol_ratio": 0.8274,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topOuter",
@@ -154,7 +158,9 @@
               "vol_ratio": 0.7205,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topOuter",
@@ -191,7 +197,9 @@
               "vol_ratio": 1.0135,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topInner",
@@ -228,7 +236,9 @@
               "vol_ratio": 1.1401,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topInner",
@@ -265,7 +275,9 @@
               "vol_ratio": 0.3081,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topInner",
@@ -302,7 +314,9 @@
               "vol_ratio": 1.0608,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topInner",
@@ -339,7 +353,9 @@
               "vol_ratio": 0.8913,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -376,7 +392,9 @@
               "vol_ratio": 0.682,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -413,7 +431,9 @@
               "vol_ratio": 0.8889,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -450,7 +470,9 @@
               "vol_ratio": 0.8051,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -487,7 +509,9 @@
               "vol_ratio": 0.8378,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -524,7 +548,9 @@
               "vol_ratio": 1.4575,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -561,7 +587,9 @@
               "vol_ratio": 1.1598,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -598,7 +626,9 @@
               "vol_ratio": 0.8426,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -635,7 +665,9 @@
               "vol_ratio": 1.092,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
@@ -672,7 +704,9 @@
               "vol_ratio": 0.961,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
@@ -709,7 +743,9 @@
               "vol_ratio": 0.9482,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
@@ -746,14 +782,16 @@
               "vol_ratio": 0.3606,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
           "ticker": "1540.T",
           "name": "純金信託",
           "src": "TH",
-          "corr": 0.15,
+          "corr": -0.18,
           "th": 1.2,
           "as_of": "2026-12-01",
           "lag_bdays": 0,
@@ -783,14 +821,16 @@
               "vol_ratio": 0.3505,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
           "ticker": "1357.T",
           "name": "日経ダブルインバース",
           "src": "TH",
-          "corr": -0.85,
+          "corr": -0.94,
           "th": 1.2,
           "as_of": "2026-12-01",
           "lag_bdays": 0,
@@ -820,7 +860,9 @@
               "vol_ratio": 0.4046,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
@@ -857,9 +899,22 @@
               "vol_ratio": 0.2575,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         }
-      ]
+      ],
+      "quality": {
+        "bm_ticker": "1306.T",
+        "bm_status": "OK",
+        "bm_has_ret_1d": true,
+        "valid_tile_count": 22,
+        "total_tile_count": 22,
+        "frame_coverage_ratio": 1.0,
+        "low_coverage_tile_count": 0,
+        "vol_ratio_identical_tile_count": 22,
+        "excluded_for_training": false
+      }
     },
     {
       "date": "2026-12-02",
@@ -933,7 +988,9 @@
               "vol_ratio": 1.1897,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topOuter",
@@ -970,7 +1027,9 @@
               "vol_ratio": 1.0594,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topOuter",
@@ -1007,7 +1066,9 @@
               "vol_ratio": 0.7095,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topOuter",
@@ -1044,7 +1105,9 @@
               "vol_ratio": 1.3898,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topInner",
@@ -1081,7 +1144,9 @@
               "vol_ratio": 0.7497,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topInner",
@@ -1118,7 +1183,9 @@
               "vol_ratio": 0.9655,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topInner",
@@ -1155,7 +1222,9 @@
               "vol_ratio": 1.1862,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topInner",
@@ -1192,7 +1261,9 @@
               "vol_ratio": 0.8324,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -1229,7 +1300,9 @@
               "vol_ratio": 0.3223,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -1266,7 +1339,9 @@
               "vol_ratio": 1.5611,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -1303,7 +1378,9 @@
               "vol_ratio": 0.8573,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -1340,7 +1417,9 @@
               "vol_ratio": 0.4501,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -1377,7 +1456,9 @@
               "vol_ratio": 0.4552,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -1414,7 +1495,9 @@
               "vol_ratio": 1.1059,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -1451,7 +1534,9 @@
               "vol_ratio": 1.0592,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -1488,7 +1573,9 @@
               "vol_ratio": 0.715,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
@@ -1525,7 +1612,9 @@
               "vol_ratio": 0.9776,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
@@ -1562,7 +1651,9 @@
               "vol_ratio": 1.0271,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
@@ -1599,14 +1690,16 @@
               "vol_ratio": 0.5795,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
           "ticker": "1540.T",
           "name": "純金信託",
           "src": "TH",
-          "corr": 0.15,
+          "corr": -0.18,
           "th": 1.2,
           "as_of": "2026-12-02",
           "lag_bdays": 0,
@@ -1636,14 +1729,16 @@
               "vol_ratio": 1.3796,
               "signal": "SELL"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
           "ticker": "1357.T",
           "name": "日経ダブルインバース",
           "src": "TH",
-          "corr": -0.85,
+          "corr": -0.94,
           "th": 1.2,
           "as_of": "2026-12-02",
           "lag_bdays": 0,
@@ -1673,7 +1768,9 @@
               "vol_ratio": 0.3251,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
@@ -1710,9 +1807,22 @@
               "vol_ratio": 0.8137,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         }
-      ]
+      ],
+      "quality": {
+        "bm_ticker": "1306.T",
+        "bm_status": "OK",
+        "bm_has_ret_1d": true,
+        "valid_tile_count": 22,
+        "total_tile_count": 22,
+        "frame_coverage_ratio": 1.0,
+        "low_coverage_tile_count": 0,
+        "vol_ratio_identical_tile_count": 22,
+        "excluded_for_training": false
+      }
     },
     {
       "date": "2026-12-03",
@@ -1786,7 +1896,9 @@
               "vol_ratio": 0.9738,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topOuter",
@@ -1823,7 +1935,9 @@
               "vol_ratio": 0.847,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topOuter",
@@ -1860,7 +1974,9 @@
               "vol_ratio": 0.853,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topOuter",
@@ -1897,7 +2013,9 @@
               "vol_ratio": 1.0633,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topInner",
@@ -1934,7 +2052,9 @@
               "vol_ratio": 1.2919,
               "signal": "BUY"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topInner",
@@ -1971,7 +2091,9 @@
               "vol_ratio": 1.3261,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topInner",
@@ -2008,7 +2130,9 @@
               "vol_ratio": 0.9323,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topInner",
@@ -2045,7 +2169,9 @@
               "vol_ratio": 1.13,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -2082,7 +2208,9 @@
               "vol_ratio": 1.1912,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -2119,7 +2247,9 @@
               "vol_ratio": 0.6685,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -2156,7 +2286,9 @@
               "vol_ratio": 0.6706,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -2193,7 +2325,9 @@
               "vol_ratio": 0.9446,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -2230,7 +2364,9 @@
               "vol_ratio": 1.7107,
               "signal": "SELL"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -2267,7 +2403,9 @@
               "vol_ratio": 1.2172,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -2304,7 +2442,9 @@
               "vol_ratio": 0.8322,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -2341,7 +2481,9 @@
               "vol_ratio": 1.2371,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
@@ -2378,7 +2520,9 @@
               "vol_ratio": 1.3549,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
@@ -2415,7 +2559,9 @@
               "vol_ratio": 1.2731,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
@@ -2452,14 +2598,16 @@
               "vol_ratio": 0.9753,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
           "ticker": "1540.T",
           "name": "純金信託",
           "src": "TH",
-          "corr": 0.15,
+          "corr": -0.18,
           "th": 1.2,
           "as_of": "2026-12-03",
           "lag_bdays": 0,
@@ -2489,14 +2637,16 @@
               "vol_ratio": 0.3015,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
           "ticker": "1357.T",
           "name": "日経ダブルインバース",
           "src": "TH",
-          "corr": -0.85,
+          "corr": -0.94,
           "th": 1.2,
           "as_of": "2026-12-03",
           "lag_bdays": 0,
@@ -2526,7 +2676,9 @@
               "vol_ratio": 1.1918,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
@@ -2563,9 +2715,22 @@
               "vol_ratio": 0.5415,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         }
-      ]
+      ],
+      "quality": {
+        "bm_ticker": "1306.T",
+        "bm_status": "OK",
+        "bm_has_ret_1d": true,
+        "valid_tile_count": 22,
+        "total_tile_count": 22,
+        "frame_coverage_ratio": 1.0,
+        "low_coverage_tile_count": 0,
+        "vol_ratio_identical_tile_count": 22,
+        "excluded_for_training": false
+      }
     },
     {
       "date": "2026-12-04",
@@ -2639,7 +2804,9 @@
               "vol_ratio": 0.985,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topOuter",
@@ -2676,7 +2843,9 @@
               "vol_ratio": 1.1448,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topOuter",
@@ -2713,7 +2882,9 @@
               "vol_ratio": 1.1096,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topOuter",
@@ -2750,7 +2921,9 @@
               "vol_ratio": 1.0708,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topInner",
@@ -2787,7 +2960,9 @@
               "vol_ratio": 0.9019,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topInner",
@@ -2824,7 +2999,9 @@
               "vol_ratio": 1.462,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topInner",
@@ -2861,7 +3038,9 @@
               "vol_ratio": 1.239,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topInner",
@@ -2898,7 +3077,9 @@
               "vol_ratio": 1.1049,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -2935,7 +3116,9 @@
               "vol_ratio": 2.1096,
               "signal": "SELL"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -2972,7 +3155,9 @@
               "vol_ratio": 0.9442,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -3009,7 +3194,9 @@
               "vol_ratio": 0.9308,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -3046,7 +3233,9 @@
               "vol_ratio": 0.5269,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -3083,7 +3272,9 @@
               "vol_ratio": 0.9197,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -3120,7 +3311,9 @@
               "vol_ratio": 1.3277,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -3157,7 +3350,9 @@
               "vol_ratio": 0.7256,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -3194,7 +3389,9 @@
               "vol_ratio": 1.0538,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
@@ -3231,7 +3428,9 @@
               "vol_ratio": 0.9122,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
@@ -3268,7 +3467,9 @@
               "vol_ratio": 0.2105,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
@@ -3305,14 +3506,16 @@
               "vol_ratio": 1.4688,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
           "ticker": "1540.T",
           "name": "純金信託",
           "src": "TH",
-          "corr": 0.15,
+          "corr": -0.18,
           "th": 1.2,
           "as_of": "2026-12-04",
           "lag_bdays": 0,
@@ -3342,14 +3545,16 @@
               "vol_ratio": 1.9959,
               "signal": "SELL"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
           "ticker": "1357.T",
           "name": "日経ダブルインバース",
           "src": "TH",
-          "corr": -0.85,
+          "corr": -0.94,
           "th": 1.2,
           "as_of": "2026-12-04",
           "lag_bdays": 0,
@@ -3379,7 +3584,9 @@
               "vol_ratio": 0.7155,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
@@ -3416,9 +3623,22 @@
               "vol_ratio": 1.3206,
               "signal": "SELL"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         }
-      ]
+      ],
+      "quality": {
+        "bm_ticker": "1306.T",
+        "bm_status": "OK",
+        "bm_has_ret_1d": true,
+        "valid_tile_count": 22,
+        "total_tile_count": 22,
+        "frame_coverage_ratio": 1.0,
+        "low_coverage_tile_count": 0,
+        "vol_ratio_identical_tile_count": 22,
+        "excluded_for_training": false
+      }
     },
     {
       "date": "2026-12-07",
@@ -3492,7 +3712,9 @@
               "vol_ratio": 0.9342,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topOuter",
@@ -3529,7 +3751,9 @@
               "vol_ratio": 1.4654,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topOuter",
@@ -3566,7 +3790,9 @@
               "vol_ratio": 1.2622,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topOuter",
@@ -3603,7 +3829,9 @@
               "vol_ratio": 1.2183,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topInner",
@@ -3640,7 +3868,9 @@
               "vol_ratio": 0.6169,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topInner",
@@ -3677,7 +3907,9 @@
               "vol_ratio": 1.2883,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topInner",
@@ -3714,7 +3946,9 @@
               "vol_ratio": 0.6344,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topInner",
@@ -3751,7 +3985,9 @@
               "vol_ratio": 1.0901,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -3788,7 +4024,9 @@
               "vol_ratio": 1.415,
               "signal": "SELL"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -3825,7 +4063,9 @@
               "vol_ratio": 0.9206,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -3862,7 +4102,9 @@
               "vol_ratio": 1.4932,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -3899,7 +4141,9 @@
               "vol_ratio": 1.4269,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -3936,7 +4180,9 @@
               "vol_ratio": 0.939,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -3973,7 +4219,9 @@
               "vol_ratio": 0.5744,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -4010,7 +4258,9 @@
               "vol_ratio": 0.9955,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -4047,7 +4297,9 @@
               "vol_ratio": 0.6256,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
@@ -4084,7 +4336,9 @@
               "vol_ratio": 0.9864,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
@@ -4121,7 +4375,9 @@
               "vol_ratio": 0.4955,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
@@ -4158,14 +4414,16 @@
               "vol_ratio": 0.5976,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
           "ticker": "1540.T",
           "name": "純金信託",
           "src": "TH",
-          "corr": 0.15,
+          "corr": -0.18,
           "th": 1.2,
           "as_of": "2026-12-07",
           "lag_bdays": 0,
@@ -4195,14 +4453,16 @@
               "vol_ratio": 0.5659,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
           "ticker": "1357.T",
           "name": "日経ダブルインバース",
           "src": "TH",
-          "corr": -0.85,
+          "corr": -0.94,
           "th": 1.2,
           "as_of": "2026-12-07",
           "lag_bdays": 0,
@@ -4232,7 +4492,9 @@
               "vol_ratio": 0.3215,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
@@ -4269,9 +4531,22 @@
               "vol_ratio": 0.5067,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         }
-      ]
+      ],
+      "quality": {
+        "bm_ticker": "1306.T",
+        "bm_status": "OK",
+        "bm_has_ret_1d": true,
+        "valid_tile_count": 22,
+        "total_tile_count": 22,
+        "frame_coverage_ratio": 1.0,
+        "low_coverage_tile_count": 0,
+        "vol_ratio_identical_tile_count": 22,
+        "excluded_for_training": false
+      }
     },
     {
       "date": "2026-12-08",
@@ -4345,7 +4620,9 @@
               "vol_ratio": 0.9598,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topOuter",
@@ -4382,7 +4659,9 @@
               "vol_ratio": 1.0309,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topOuter",
@@ -4419,7 +4698,9 @@
               "vol_ratio": 0.855,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topOuter",
@@ -4456,7 +4737,9 @@
               "vol_ratio": 0.5464,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topInner",
@@ -4493,7 +4776,9 @@
               "vol_ratio": 0.8223,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topInner",
@@ -4530,7 +4815,9 @@
               "vol_ratio": 0.2303,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topInner",
@@ -4567,7 +4854,9 @@
               "vol_ratio": 0.9406,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topInner",
@@ -4604,7 +4893,9 @@
               "vol_ratio": 0.9147,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -4641,7 +4932,9 @@
               "vol_ratio": 1.106,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -4678,7 +4971,9 @@
               "vol_ratio": 0.939,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -4715,7 +5010,9 @@
               "vol_ratio": 0.9613,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -4752,7 +5049,9 @@
               "vol_ratio": 0.976,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -4789,7 +5088,9 @@
               "vol_ratio": 1.7057,
               "signal": "SELL"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -4826,7 +5127,9 @@
               "vol_ratio": 1.3483,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -4863,7 +5166,9 @@
               "vol_ratio": 1.2294,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -4900,7 +5205,9 @@
               "vol_ratio": 1.4441,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
@@ -4937,7 +5244,9 @@
               "vol_ratio": 0.8875,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
@@ -4974,7 +5283,9 @@
               "vol_ratio": 1.2451,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
@@ -5011,14 +5322,16 @@
               "vol_ratio": 1.6039,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
           "ticker": "1540.T",
           "name": "純金信託",
           "src": "TH",
-          "corr": 0.15,
+          "corr": -0.18,
           "th": 1.2,
           "as_of": "2026-12-08",
           "lag_bdays": 0,
@@ -5048,14 +5361,16 @@
               "vol_ratio": 1.5289,
               "signal": "SELL"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
           "ticker": "1357.T",
           "name": "日経ダブルインバース",
           "src": "TH",
-          "corr": -0.85,
+          "corr": -0.94,
           "th": 1.2,
           "as_of": "2026-12-08",
           "lag_bdays": 0,
@@ -5085,7 +5400,9 @@
               "vol_ratio": 0.9696,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
@@ -5122,9 +5439,22 @@
               "vol_ratio": 1.2845,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         }
-      ]
+      ],
+      "quality": {
+        "bm_ticker": "1306.T",
+        "bm_status": "OK",
+        "bm_has_ret_1d": true,
+        "valid_tile_count": 22,
+        "total_tile_count": 22,
+        "frame_coverage_ratio": 1.0,
+        "low_coverage_tile_count": 0,
+        "vol_ratio_identical_tile_count": 22,
+        "excluded_for_training": false
+      }
     },
     {
       "date": "2026-12-09",
@@ -5198,7 +5528,9 @@
               "vol_ratio": 1.1329,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topOuter",
@@ -5235,7 +5567,9 @@
               "vol_ratio": 1.3845,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topOuter",
@@ -5272,7 +5606,9 @@
               "vol_ratio": 0.7083,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topOuter",
@@ -5309,7 +5645,9 @@
               "vol_ratio": 0.8505,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topInner",
@@ -5346,7 +5684,9 @@
               "vol_ratio": 1.0466,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topInner",
@@ -5383,7 +5723,9 @@
               "vol_ratio": 0.7209,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topInner",
@@ -5420,7 +5762,9 @@
               "vol_ratio": 1.2687,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topInner",
@@ -5457,7 +5801,9 @@
               "vol_ratio": 1.11,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -5494,7 +5840,9 @@
               "vol_ratio": 0.4287,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -5531,7 +5879,9 @@
               "vol_ratio": 0.9492,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -5568,7 +5918,9 @@
               "vol_ratio": 1.1031,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -5605,7 +5957,9 @@
               "vol_ratio": 1.1173,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -5642,7 +5996,9 @@
               "vol_ratio": 0.7465,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -5679,7 +6035,9 @@
               "vol_ratio": 0.8041,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -5716,7 +6074,9 @@
               "vol_ratio": 1.0952,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -5753,7 +6113,9 @@
               "vol_ratio": 1.4255,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
@@ -5790,7 +6152,9 @@
               "vol_ratio": 0.956,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
@@ -5827,7 +6191,9 @@
               "vol_ratio": 1.0009,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
@@ -5864,14 +6230,16 @@
               "vol_ratio": 1.1401,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
           "ticker": "1540.T",
           "name": "純金信託",
           "src": "TH",
-          "corr": 0.15,
+          "corr": -0.18,
           "th": 1.2,
           "as_of": "2026-12-09",
           "lag_bdays": 0,
@@ -5901,14 +6269,16 @@
               "vol_ratio": 1.1631,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
           "ticker": "1357.T",
           "name": "日経ダブルインバース",
           "src": "TH",
-          "corr": -0.85,
+          "corr": -0.94,
           "th": 1.2,
           "as_of": "2026-12-09",
           "lag_bdays": 0,
@@ -5938,7 +6308,9 @@
               "vol_ratio": 1.3783,
               "signal": "SELL"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
@@ -5975,9 +6347,22 @@
               "vol_ratio": 0.6208,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         }
-      ]
+      ],
+      "quality": {
+        "bm_ticker": "1306.T",
+        "bm_status": "OK",
+        "bm_has_ret_1d": true,
+        "valid_tile_count": 22,
+        "total_tile_count": 22,
+        "frame_coverage_ratio": 1.0,
+        "low_coverage_tile_count": 0,
+        "vol_ratio_identical_tile_count": 22,
+        "excluded_for_training": false
+      }
     },
     {
       "date": "2026-12-10",
@@ -6051,7 +6436,9 @@
               "vol_ratio": 1.0479,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topOuter",
@@ -6088,7 +6475,9 @@
               "vol_ratio": 0.8754,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topOuter",
@@ -6125,7 +6514,9 @@
               "vol_ratio": 1.3926,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topOuter",
@@ -6162,7 +6553,9 @@
               "vol_ratio": 1.0193,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topInner",
@@ -6199,7 +6592,9 @@
               "vol_ratio": 1.116,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topInner",
@@ -6236,7 +6631,9 @@
               "vol_ratio": 0.274,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topInner",
@@ -6273,7 +6670,9 @@
               "vol_ratio": 0.9445,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topInner",
@@ -6310,7 +6709,9 @@
               "vol_ratio": 1.1715,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -6347,7 +6748,9 @@
               "vol_ratio": 0.6758,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -6384,7 +6787,9 @@
               "vol_ratio": 1.4172,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -6421,7 +6826,9 @@
               "vol_ratio": 1.0283,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -6458,7 +6865,9 @@
               "vol_ratio": 0.9192,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -6495,7 +6904,9 @@
               "vol_ratio": 0.7558,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -6532,7 +6943,9 @@
               "vol_ratio": 0.8222,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -6569,7 +6982,9 @@
               "vol_ratio": 1.0346,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -6606,7 +7021,9 @@
               "vol_ratio": 1.0464,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
@@ -6643,7 +7060,9 @@
               "vol_ratio": 1.0806,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
@@ -6680,7 +7099,9 @@
               "vol_ratio": 0.9086,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
@@ -6717,14 +7138,16 @@
               "vol_ratio": 1.468,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
           "ticker": "1540.T",
           "name": "純金信託",
           "src": "TH",
-          "corr": 0.15,
+          "corr": -0.18,
           "th": 1.2,
           "as_of": "2026-12-10",
           "lag_bdays": 0,
@@ -6754,14 +7177,16 @@
               "vol_ratio": 1.1463,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
           "ticker": "1357.T",
           "name": "日経ダブルインバース",
           "src": "TH",
-          "corr": -0.85,
+          "corr": -0.94,
           "th": 1.2,
           "as_of": "2026-12-10",
           "lag_bdays": 0,
@@ -6791,7 +7216,9 @@
               "vol_ratio": 0.6267,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
@@ -6828,9 +7255,22 @@
               "vol_ratio": 0.8049,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         }
-      ]
+      ],
+      "quality": {
+        "bm_ticker": "1306.T",
+        "bm_status": "OK",
+        "bm_has_ret_1d": true,
+        "valid_tile_count": 22,
+        "total_tile_count": 22,
+        "frame_coverage_ratio": 1.0,
+        "low_coverage_tile_count": 0,
+        "vol_ratio_identical_tile_count": 22,
+        "excluded_for_training": false
+      }
     },
     {
       "date": "2026-12-11",
@@ -6904,7 +7344,9 @@
               "vol_ratio": 1.0292,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topOuter",
@@ -6941,7 +7383,9 @@
               "vol_ratio": 1.0709,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topOuter",
@@ -6978,7 +7422,9 @@
               "vol_ratio": 0.7407,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topOuter",
@@ -7015,7 +7461,9 @@
               "vol_ratio": 0.6894,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topInner",
@@ -7052,7 +7500,9 @@
               "vol_ratio": 1.171,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topInner",
@@ -7089,7 +7539,9 @@
               "vol_ratio": 0.3702,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topInner",
@@ -7126,7 +7578,9 @@
               "vol_ratio": 1.0672,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topInner",
@@ -7163,7 +7617,9 @@
               "vol_ratio": 1.1508,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -7200,7 +7656,9 @@
               "vol_ratio": 0.7436,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -7237,7 +7695,9 @@
               "vol_ratio": 1.0603,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -7274,7 +7734,9 @@
               "vol_ratio": 0.9782,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -7311,7 +7773,9 @@
               "vol_ratio": 1.2409,
               "signal": "BUY"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -7348,7 +7812,9 @@
               "vol_ratio": 1.0009,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -7385,7 +7851,9 @@
               "vol_ratio": 0.924,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -7422,7 +7890,9 @@
               "vol_ratio": 0.9952,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -7459,7 +7929,9 @@
               "vol_ratio": 1.158,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
@@ -7496,7 +7968,9 @@
               "vol_ratio": 0.7726,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
@@ -7533,7 +8007,9 @@
               "vol_ratio": 0.275,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
@@ -7570,14 +8046,16 @@
               "vol_ratio": 0.9814,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
           "ticker": "1540.T",
           "name": "純金信託",
           "src": "TH",
-          "corr": 0.15,
+          "corr": -0.18,
           "th": 1.2,
           "as_of": "2026-12-11",
           "lag_bdays": 0,
@@ -7607,14 +8085,16 @@
               "vol_ratio": 0.3995,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
           "ticker": "1357.T",
           "name": "日経ダブルインバース",
           "src": "TH",
-          "corr": -0.85,
+          "corr": -0.94,
           "th": 1.2,
           "as_of": "2026-12-11",
           "lag_bdays": 0,
@@ -7644,7 +8124,9 @@
               "vol_ratio": 0.7104,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
@@ -7681,9 +8163,22 @@
               "vol_ratio": 0.8042,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         }
-      ]
+      ],
+      "quality": {
+        "bm_ticker": "1306.T",
+        "bm_status": "OK",
+        "bm_has_ret_1d": true,
+        "valid_tile_count": 22,
+        "total_tile_count": 22,
+        "frame_coverage_ratio": 1.0,
+        "low_coverage_tile_count": 0,
+        "vol_ratio_identical_tile_count": 22,
+        "excluded_for_training": false
+      }
     },
     {
       "date": "2026-12-14",
@@ -7757,7 +8252,9 @@
               "vol_ratio": 1.3856,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topOuter",
@@ -7794,7 +8291,9 @@
               "vol_ratio": 0.6954,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topOuter",
@@ -7831,7 +8330,9 @@
               "vol_ratio": 1.0871,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topOuter",
@@ -7868,7 +8369,9 @@
               "vol_ratio": 0.5733,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topInner",
@@ -7905,7 +8408,9 @@
               "vol_ratio": 0.9888,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topInner",
@@ -7942,7 +8447,9 @@
               "vol_ratio": 1.2836,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topInner",
@@ -7979,7 +8486,9 @@
               "vol_ratio": 0.5339,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topInner",
@@ -8016,7 +8525,9 @@
               "vol_ratio": 1.4629,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -8053,7 +8564,9 @@
               "vol_ratio": 1.6083,
               "signal": "SELL"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -8090,7 +8603,9 @@
               "vol_ratio": 1.0529,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -8127,7 +8642,9 @@
               "vol_ratio": 0.6225,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -8164,7 +8681,9 @@
               "vol_ratio": 0.779,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -8201,7 +8720,9 @@
               "vol_ratio": 0.3679,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -8238,7 +8759,9 @@
               "vol_ratio": 1.1093,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -8275,7 +8798,9 @@
               "vol_ratio": 1.1649,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -8312,7 +8837,9 @@
               "vol_ratio": 1.2128,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
@@ -8349,7 +8876,9 @@
               "vol_ratio": 1.2163,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
@@ -8386,7 +8915,9 @@
               "vol_ratio": 0.7456,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
@@ -8423,14 +8954,16 @@
               "vol_ratio": 1.0095,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
           "ticker": "1540.T",
           "name": "純金信託",
           "src": "TH",
-          "corr": 0.15,
+          "corr": -0.18,
           "th": 1.2,
           "as_of": "2026-12-14",
           "lag_bdays": 0,
@@ -8460,14 +8993,16 @@
               "vol_ratio": 1.8228,
               "signal": "SELL"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
           "ticker": "1357.T",
           "name": "日経ダブルインバース",
           "src": "TH",
-          "corr": -0.85,
+          "corr": -0.94,
           "th": 1.2,
           "as_of": "2026-12-14",
           "lag_bdays": 0,
@@ -8497,7 +9032,9 @@
               "vol_ratio": 1.5509,
               "signal": "SELL"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
@@ -8534,9 +9071,22 @@
               "vol_ratio": 1.4908,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         }
-      ]
+      ],
+      "quality": {
+        "bm_ticker": "1306.T",
+        "bm_status": "OK",
+        "bm_has_ret_1d": true,
+        "valid_tile_count": 22,
+        "total_tile_count": 22,
+        "frame_coverage_ratio": 1.0,
+        "low_coverage_tile_count": 0,
+        "vol_ratio_identical_tile_count": 22,
+        "excluded_for_training": false
+      }
     },
     {
       "date": "2026-12-15",
@@ -8610,7 +9160,9 @@
               "vol_ratio": 0.8431,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topOuter",
@@ -8647,7 +9199,9 @@
               "vol_ratio": 1.2312,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topOuter",
@@ -8684,7 +9238,9 @@
               "vol_ratio": 1.1156,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topOuter",
@@ -8721,7 +9277,9 @@
               "vol_ratio": 0.6841,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topInner",
@@ -8758,7 +9316,9 @@
               "vol_ratio": 1.4333,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topInner",
@@ -8795,7 +9355,9 @@
               "vol_ratio": 1.3516,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topInner",
@@ -8832,7 +9394,9 @@
               "vol_ratio": 0.7502,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topInner",
@@ -8869,7 +9433,9 @@
               "vol_ratio": 1.1946,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -8906,7 +9472,9 @@
               "vol_ratio": 1.7419,
               "signal": "SELL"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -8943,7 +9511,9 @@
               "vol_ratio": 1.3376,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -8980,7 +9550,9 @@
               "vol_ratio": 0.6087,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -9017,7 +9589,9 @@
               "vol_ratio": 0.9124,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -9054,7 +9628,9 @@
               "vol_ratio": 0.6362,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -9091,7 +9667,9 @@
               "vol_ratio": 0.8382,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -9128,7 +9706,9 @@
               "vol_ratio": 1.3657,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -9165,7 +9745,9 @@
               "vol_ratio": 0.9927,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
@@ -9202,7 +9784,9 @@
               "vol_ratio": 1.1063,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
@@ -9239,7 +9823,9 @@
               "vol_ratio": 1.511,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
@@ -9276,14 +9862,16 @@
               "vol_ratio": 1.2062,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
           "ticker": "1540.T",
           "name": "純金信託",
           "src": "TH",
-          "corr": 0.15,
+          "corr": -0.18,
           "th": 1.2,
           "as_of": "2026-12-15",
           "lag_bdays": 0,
@@ -9313,14 +9901,16 @@
               "vol_ratio": 2.0074,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
           "ticker": "1357.T",
           "name": "日経ダブルインバース",
           "src": "TH",
-          "corr": -0.85,
+          "corr": -0.94,
           "th": 1.2,
           "as_of": "2026-12-15",
           "lag_bdays": 0,
@@ -9350,7 +9940,9 @@
               "vol_ratio": 1.0276,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
@@ -9387,9 +9979,22 @@
               "vol_ratio": 1.013,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         }
-      ]
+      ],
+      "quality": {
+        "bm_ticker": "1306.T",
+        "bm_status": "OK",
+        "bm_has_ret_1d": true,
+        "valid_tile_count": 22,
+        "total_tile_count": 22,
+        "frame_coverage_ratio": 1.0,
+        "low_coverage_tile_count": 0,
+        "vol_ratio_identical_tile_count": 22,
+        "excluded_for_training": false
+      }
     },
     {
       "date": "2026-12-16",
@@ -9463,7 +10068,9 @@
               "vol_ratio": 0.6992,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topOuter",
@@ -9500,7 +10107,9 @@
               "vol_ratio": 1.0783,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topOuter",
@@ -9537,7 +10146,9 @@
               "vol_ratio": 1.1503,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topOuter",
@@ -9574,7 +10185,9 @@
               "vol_ratio": 0.4804,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topInner",
@@ -9611,7 +10224,9 @@
               "vol_ratio": 0.9658,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topInner",
@@ -9648,7 +10263,9 @@
               "vol_ratio": 1.4068,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topInner",
@@ -9685,7 +10302,9 @@
               "vol_ratio": 0.8545,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topInner",
@@ -9722,7 +10341,9 @@
               "vol_ratio": 0.8824,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -9759,7 +10380,9 @@
               "vol_ratio": 1.7969,
               "signal": "SELL"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -9796,7 +10419,9 @@
               "vol_ratio": 1.0415,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -9833,7 +10458,9 @@
               "vol_ratio": 0.781,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -9870,7 +10497,9 @@
               "vol_ratio": 0.7132,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -9907,7 +10536,9 @@
               "vol_ratio": 0.4759,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -9944,7 +10575,9 @@
               "vol_ratio": 1.0923,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -9981,7 +10614,9 @@
               "vol_ratio": 1.3516,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -10018,7 +10653,9 @@
               "vol_ratio": 0.5146,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
@@ -10055,7 +10692,9 @@
               "vol_ratio": 1.1454,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
@@ -10092,7 +10731,9 @@
               "vol_ratio": 0.244,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
@@ -10129,14 +10770,16 @@
               "vol_ratio": 1.6982,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
           "ticker": "1540.T",
           "name": "純金信託",
           "src": "TH",
-          "corr": 0.15,
+          "corr": -0.18,
           "th": 1.2,
           "as_of": "2026-12-16",
           "lag_bdays": 0,
@@ -10166,14 +10809,16 @@
               "vol_ratio": 0.2754,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
           "ticker": "1357.T",
           "name": "日経ダブルインバース",
           "src": "TH",
-          "corr": -0.85,
+          "corr": -0.94,
           "th": 1.2,
           "as_of": "2026-12-16",
           "lag_bdays": 0,
@@ -10203,7 +10848,9 @@
               "vol_ratio": 1.497,
               "signal": "SELL"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
@@ -10240,9 +10887,22 @@
               "vol_ratio": 0.8389,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         }
-      ]
+      ],
+      "quality": {
+        "bm_ticker": "1306.T",
+        "bm_status": "OK",
+        "bm_has_ret_1d": true,
+        "valid_tile_count": 22,
+        "total_tile_count": 22,
+        "frame_coverage_ratio": 1.0,
+        "low_coverage_tile_count": 0,
+        "vol_ratio_identical_tile_count": 22,
+        "excluded_for_training": false
+      }
     },
     {
       "date": "2026-12-17",
@@ -10316,7 +10976,9 @@
               "vol_ratio": 1.0464,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topOuter",
@@ -10353,7 +11015,9 @@
               "vol_ratio": 0.7639,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topOuter",
@@ -10390,7 +11054,9 @@
               "vol_ratio": 0.8101,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topOuter",
@@ -10427,7 +11093,9 @@
               "vol_ratio": 0.6471,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topInner",
@@ -10464,7 +11132,9 @@
               "vol_ratio": 0.9739,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topInner",
@@ -10501,7 +11171,9 @@
               "vol_ratio": 1.4745,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topInner",
@@ -10538,7 +11210,9 @@
               "vol_ratio": 1.0694,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topInner",
@@ -10575,7 +11249,9 @@
               "vol_ratio": 0.6871,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -10612,7 +11288,9 @@
               "vol_ratio": 1.8358,
               "signal": "SELL"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -10649,7 +11327,9 @@
               "vol_ratio": 1.4521,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -10686,7 +11366,9 @@
               "vol_ratio": 1.0745,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -10723,7 +11405,9 @@
               "vol_ratio": 1.0885,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -10760,7 +11444,9 @@
               "vol_ratio": 0.3607,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -10797,7 +11483,9 @@
               "vol_ratio": 0.9038,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -10834,7 +11522,9 @@
               "vol_ratio": 0.6533,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -10871,7 +11561,9 @@
               "vol_ratio": 0.9612,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
@@ -10908,7 +11600,9 @@
               "vol_ratio": 1.0179,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
@@ -10945,7 +11639,9 @@
               "vol_ratio": 0.8284,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
@@ -10982,14 +11678,16 @@
               "vol_ratio": 0.9775,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
           "ticker": "1540.T",
           "name": "純金信託",
           "src": "TH",
-          "corr": 0.15,
+          "corr": -0.18,
           "th": 1.2,
           "as_of": "2026-12-17",
           "lag_bdays": 0,
@@ -11019,14 +11717,16 @@
               "vol_ratio": 0.6007,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
           "ticker": "1357.T",
           "name": "日経ダブルインバース",
           "src": "TH",
-          "corr": -0.85,
+          "corr": -0.94,
           "th": 1.2,
           "as_of": "2026-12-17",
           "lag_bdays": 0,
@@ -11056,7 +11756,9 @@
               "vol_ratio": 0.8921,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
@@ -11093,9 +11795,22 @@
               "vol_ratio": 1.7401,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         }
-      ]
+      ],
+      "quality": {
+        "bm_ticker": "1306.T",
+        "bm_status": "OK",
+        "bm_has_ret_1d": true,
+        "valid_tile_count": 22,
+        "total_tile_count": 22,
+        "frame_coverage_ratio": 1.0,
+        "low_coverage_tile_count": 0,
+        "vol_ratio_identical_tile_count": 22,
+        "excluded_for_training": false
+      }
     },
     {
       "date": "2026-12-18",
@@ -11169,7 +11884,9 @@
               "vol_ratio": 0.8584,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topOuter",
@@ -11206,7 +11923,9 @@
               "vol_ratio": 1.0331,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topOuter",
@@ -11243,7 +11962,9 @@
               "vol_ratio": 0.9918,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topOuter",
@@ -11280,7 +12001,9 @@
               "vol_ratio": 0.9477,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topInner",
@@ -11317,7 +12040,9 @@
               "vol_ratio": 0.8928,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topInner",
@@ -11354,7 +12079,9 @@
               "vol_ratio": 1.2153,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topInner",
@@ -11391,7 +12118,9 @@
               "vol_ratio": 0.6565,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topInner",
@@ -11428,7 +12157,9 @@
               "vol_ratio": 0.663,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -11465,7 +12196,9 @@
               "vol_ratio": 1.7083,
               "signal": "SELL"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -11502,7 +12235,9 @@
               "vol_ratio": 0.7488,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -11539,7 +12274,9 @@
               "vol_ratio": 1.5609,
               "signal": "BUY"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -11576,7 +12313,9 @@
               "vol_ratio": 1.3354,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -11613,7 +12352,9 @@
               "vol_ratio": 1.5948,
               "signal": "BUY"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -11650,7 +12391,9 @@
               "vol_ratio": 1.2078,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -11687,7 +12430,9 @@
               "vol_ratio": 0.8717,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -11724,7 +12469,9 @@
               "vol_ratio": 1.2277,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
@@ -11761,7 +12508,9 @@
               "vol_ratio": 0.9317,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
@@ -11798,7 +12547,9 @@
               "vol_ratio": 1.667,
               "signal": "SELL"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
@@ -11835,14 +12586,16 @@
               "vol_ratio": 1.0456,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
           "ticker": "1540.T",
           "name": "純金信託",
           "src": "TH",
-          "corr": 0.15,
+          "corr": -0.18,
           "th": 1.2,
           "as_of": "2026-12-18",
           "lag_bdays": 0,
@@ -11872,14 +12625,16 @@
               "vol_ratio": 2.1004,
               "signal": "SELL"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
           "ticker": "1357.T",
           "name": "日経ダブルインバース",
           "src": "TH",
-          "corr": -0.85,
+          "corr": -0.94,
           "th": 1.2,
           "as_of": "2026-12-18",
           "lag_bdays": 0,
@@ -11909,7 +12664,9 @@
               "vol_ratio": 1.659,
               "signal": "SELL"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
@@ -11946,9 +12703,22 @@
               "vol_ratio": 1.2035,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         }
-      ]
+      ],
+      "quality": {
+        "bm_ticker": "1306.T",
+        "bm_status": "OK",
+        "bm_has_ret_1d": true,
+        "valid_tile_count": 22,
+        "total_tile_count": 22,
+        "frame_coverage_ratio": 1.0,
+        "low_coverage_tile_count": 0,
+        "vol_ratio_identical_tile_count": 22,
+        "excluded_for_training": false
+      }
     },
     {
       "date": "2026-12-21",
@@ -12022,7 +12792,9 @@
               "vol_ratio": 1.224,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topOuter",
@@ -12059,7 +12831,9 @@
               "vol_ratio": 1.0133,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topOuter",
@@ -12096,7 +12870,9 @@
               "vol_ratio": 1.0825,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topOuter",
@@ -12133,7 +12909,9 @@
               "vol_ratio": 0.8233,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topInner",
@@ -12170,7 +12948,9 @@
               "vol_ratio": 1.1891,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topInner",
@@ -12207,7 +12987,9 @@
               "vol_ratio": 1.304,
               "signal": "SELL"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topInner",
@@ -12244,7 +13026,9 @@
               "vol_ratio": 1.4482,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "topInner",
@@ -12281,7 +13065,9 @@
               "vol_ratio": 1.3593,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -12318,7 +13104,9 @@
               "vol_ratio": 1.6349,
               "signal": "SELL"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -12355,7 +13143,9 @@
               "vol_ratio": 1.1786,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -12392,7 +13182,9 @@
               "vol_ratio": 1.1027,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -12429,7 +13221,9 @@
               "vol_ratio": 1.4838,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -12466,7 +13260,9 @@
               "vol_ratio": 1.1241,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -12503,7 +13299,9 @@
               "vol_ratio": 1.038,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -12540,7 +13338,9 @@
               "vol_ratio": 0.5705,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomInner",
@@ -12577,7 +13377,9 @@
               "vol_ratio": 0.4334,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
@@ -12614,7 +13416,9 @@
               "vol_ratio": 0.754,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
@@ -12651,7 +13455,9 @@
               "vol_ratio": 0.2851,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
@@ -12688,14 +13494,16 @@
               "vol_ratio": 1.1261,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
           "ticker": "1540.T",
           "name": "純金信託",
           "src": "TH",
-          "corr": 0.15,
+          "corr": -0.18,
           "th": 1.2,
           "as_of": "2026-12-21",
           "lag_bdays": 0,
@@ -12725,14 +13533,16 @@
               "vol_ratio": 1.3375,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
           "ticker": "1357.T",
           "name": "日経ダブルインバース",
           "src": "TH",
-          "corr": -0.85,
+          "corr": -0.94,
           "th": 1.2,
           "as_of": "2026-12-21",
           "lag_bdays": 0,
@@ -12762,7 +13572,9 @@
               "vol_ratio": 1.1896,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         },
         {
           "band": "bottomOuter",
@@ -12799,9 +13611,22 @@
               "vol_ratio": 0.5806,
               "signal": "NONE"
             }
-          }
+          },
+          "tile_status": "OK",
+          "coverage_ratio": 1.0
         }
-      ]
+      ],
+      "quality": {
+        "bm_ticker": "1306.T",
+        "bm_status": "OK",
+        "bm_has_ret_1d": true,
+        "valid_tile_count": 22,
+        "total_tile_count": 22,
+        "frame_coverage_ratio": 1.0,
+        "low_coverage_tile_count": 0,
+        "vol_ratio_identical_tile_count": 22,
+        "excluded_for_training": false
+      }
     }
   ]
 }
